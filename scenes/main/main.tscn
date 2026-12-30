@@ -4,10 +4,17 @@
 [ext_resource type="Script" path="res://scenes/main/follow_camera.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ship/ship_room.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="5"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/craft_panel.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bias_panel.tscn" id="21"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/hover_label.tscn" id="30"]
+
+[ext_resource type="Script" path="res://scenes/ui/panel_backdrop.gd" id="31"]
+
+[ext_resource type="Script" path="res://scenes/main/world_pointer.gd" id="32"]
+
+[ext_resource type="Script" path="res://scenes/main/destination_marker.gd" id="33"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -21,6 +28,15 @@ ssao_radius = 0.6
 glow_enabled = true
 glow_intensity = 0.7
 glow_bloom = 0.03
+
+[sub_resource type="TorusMesh" id="marker_ring"]
+inner_radius = 0.2
+outer_radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="marker_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 1, 0.5, 1)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -49,11 +65,33 @@ fov = 45.0
 script = ExtResource("2")
 target = NodePath("../Player")
 
+[node name="DestinationMarker" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+physics_interpolation_mode = 2
+cast_shadow = 0
+mesh = SubResource("marker_ring")
+surface_material_override/0 = SubResource("marker_material")
+script = ExtResource("33")
+
+[node name="WorldPointer" type="Node3D" parent="." node_paths=PackedStringArray("player", "camera", "marker")]
+unique_name_in_owner = true
+script = ExtResource("32")
+player = NodePath("../Player")
+camera = NodePath("../FollowCamera")
+marker = NodePath("../DestinationMarker")
+
 [node name="UI" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 
-[node name="InteractionPrompt" parent="UI" instance=ExtResource("5")]
+[node name="HoverLabel" parent="UI" instance=ExtResource("30")]
 unique_name_in_owner = true
+
+[node name="PanelBackdrop" type="Control" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("31")
 
 [node name="CraftPanel" parent="UI" instance=ExtResource("20")]
 unique_name_in_owner = true

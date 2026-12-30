@@ -12,9 +12,11 @@ signal machine_used(machine: SimMachine)
 @export var inner_tube_height: float = 2.7
 
 var _simulation: Simulation
+var _bake_queued: bool = false
 var _views: Dictionary[StringName, MachineView] = {}
 
 @onready var _slots: Node3D = %Slots
+@onready var _walkable: NavigationRegion3D = %Walkable
 
 
 func show_simulation(simulation: Simulation) -> void:
@@ -38,6 +40,19 @@ func _add_view(machine: SimMachine) -> void:
 	view.bind(_simulation, machine)
 	view.used.connect(machine_used.emit)
 	_views[machine.instance_id] = view
+	_queue_bake()
+
+
+## Updates the walkable area once, however many machines were added.
+func _queue_bake() -> void:
+	if not _bake_queued:
+		_bake_queued = true
+		_bake.call_deferred()
+
+
+func _bake() -> void:
+	_bake_queued = false
+	_walkable.bake_navigation_mesh(false)
 
 
 ## The tubes are nested: the outer outlet feeds the far silo.

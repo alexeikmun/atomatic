@@ -67,7 +67,8 @@ func setup(assembler: AssemblerSim, recipe: RecipeDef, config: GameConfig) -> vo
 
 
 func focus_button() -> void:
-	_button.grab_focus()
+	# Ready for the keyboard, but without a focus ring for mouse players.
+	_button.grab_focus(true)
 
 
 func refresh() -> void:

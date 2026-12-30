@@ -68,7 +68,19 @@ height = 0.05
 radius = 0.03
 height = 0.06
 
-[node name="ShipRoom" type="Node3D"]
+[sub_resource type="NavigationMesh" id="walkable"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"walkable_source"
+cell_size = 0.1
+cell_height = 0.1
+agent_height = 1.5
+agent_radius = 0.5
+agent_max_climb = 0.2
+region_min_size = 20.0
+
+[node name="ShipRoom" type="Node3D" groups=["walkable_source"]]
 script = ExtResource("20")
 machine_scenes = Dictionary[StringName, PackedScene]({
 &"exchange_tube": ExtResource("23"),
@@ -229,3 +241,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, -2.7)
 
 [node name="tube_slot" type="Marker3D" parent="Slots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -2.7)
+
+[node name="Walkable" type="NavigationRegion3D" parent="."]
+unique_name_in_owner = true
+navigation_mesh = SubResource("walkable")

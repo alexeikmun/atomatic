@@ -9,10 +9,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-# {machine} is one of the MACHINE_* names below.
-msgid "PROMPT_USE"
-msgstr "Use {machine}"
-
 msgid "MACHINE_QUARK_GENERATOR"
 msgstr "Quark Generator"
 
@@ -88,15 +84,6 @@ msgstr "{value}B"
 msgid "NUMBER_TRILLIONS"
 msgstr "{value}T"
 
-msgid "PROMPT_PICK_UP"
-msgstr "Pick up particles"
-
-msgid "PROMPT_TRAY_EMPTY"
-msgstr "The tray is empty"
-
-msgid "PROMPT_HANDS_FULL"
-msgstr "Hands full"
-
 # {item} is a short symbol such as u
 msgid "GAUGE_COUNT"
 msgstr "{item} {count}/{capacity}"
@@ -148,3 +135,13 @@ msgstr "Bias level {level}"
 # Only shown in debug builds.
 msgid "DEBUG_SPEED"
 msgstr "F3 | Speed {speed}x"
+
+msgid "TRAY_NAME"
+msgstr "Output tray"
+
+# Notes under the tray name while hovering it.
+msgid "TRAY_EMPTY"
+msgstr "Empty"
+
+msgid "TRAY_HANDS_FULL"
+msgstr "Hands full"

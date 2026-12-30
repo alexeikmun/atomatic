@@ -11,7 +11,8 @@
 [ext_resource type="Script" path="res://scenes/particles/item_display.gd" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="10"]
 [ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="11"]
-[ext_resource type="Script" path="res://scenes/machines/interactable.gd" id="12"]
+
+[ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
 radius = 0.95
@@ -59,12 +60,6 @@ size = Vector3(0.8, 0.12, 0.92)
 top_radius = 0.46
 bottom_radius = 0.46
 height = 0.12
-
-[sub_resource type="SphereShape3D" id="s13"]
-radius = 1.5
-
-[sub_resource type="SphereShape3D" id="s14"]
-radius = 1.9
 
 [node name="NucleonAssemblerView" type="StaticBody3D"]
 physics_interpolation_mode = 2
@@ -231,29 +226,18 @@ outline_size = 28
 auto_translate_mode = 2
 script = ExtResource("11")
 
-[node name="TrayInteractable" type="Area3D" parent="Tray"]
+[node name="Interactable" parent="." node_paths=PackedStringArray("shape_sources", "highlight_root") instance=ExtResource("90")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
-collision_layer = 2
-collision_mask = 0
-monitoring = false
-script = ExtResource("12")
-prompt_key = &"PROMPT_TRAY_EMPTY"
-is_usable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Tray/TrayInteractable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, 0)
-shape = SubResource("s13")
-
-[node name="Interactable" type="Area3D" parent="."]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
-collision_layer = 2
-collision_mask = 0
-monitoring = false
-script = ExtResource("12")
 name_key = &"MACHINE_NUCLEON_ASSEMBLER"
+label_height = 3.55
+shape_sources = [NodePath("../BodyShape"), NodePath("../LeftShape"), NodePath("../RightShape")]
+highlight_root = NodePath("../Visual")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.05, 0)
-shape = SubResource("s14")
+[node name="TrayInteractable" parent="Tray" node_paths=PackedStringArray("shape_sources", "highlight_root") instance=ExtResource("90")]
+unique_name_in_owner = true
+name_key = &"TRAY_NAME"
+hint_key = &"TRAY_EMPTY"
+standing_offset = Vector3(0, 0, 1.1)
+label_height = 1.75
+shape_sources = [NodePath("../../TrayShape")]
+highlight_root = NodePath("..")

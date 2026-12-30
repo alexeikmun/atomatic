@@ -11,7 +11,8 @@
 [ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="9"]
 [ext_resource type="Material" path="res://scenes/materials/glow_warning.tres" id="10"]
 [ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="11"]
-[ext_resource type="Script" path="res://scenes/machines/interactable.gd" id="12"]
+
+[ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
 radius = 1.0
@@ -58,9 +59,6 @@ height = 0.3
 [sub_resource type="SphereMesh" id="s11"]
 radius = 0.13
 height = 0.26
-
-[sub_resource type="SphereShape3D" id="s12"]
-radius = 1.9
 
 [node name="QuarkGeneratorView" type="StaticBody3D"]
 physics_interpolation_mode = 2
@@ -166,15 +164,8 @@ outline_size = 28
 auto_translate_mode = 2
 script = ExtResource("11")
 
-[node name="Interactable" type="Area3D" parent="."]
+[node name="Interactable" parent="." node_paths=PackedStringArray("highlight_root") instance=ExtResource("90")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
-collision_layer = 2
-collision_mask = 0
-monitoring = false
-script = ExtResource("12")
 name_key = &"MACHINE_QUARK_GENERATOR"
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.05, 0)
-shape = SubResource("s12")
+label_height = 3.55
+highlight_root = NodePath("../Visual")

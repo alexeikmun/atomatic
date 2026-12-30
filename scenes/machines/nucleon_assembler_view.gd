@@ -66,8 +66,8 @@ func _refresh_tray() -> void:
 	_tray_badge.show_message(tr(&"STATUS_TRAY_FULL") if is_full else "")
 	_lamp.set_blocked(is_full)
 	if _assembler.tray.total() == 0:
-		_tray_interactable.set_prompt(&"PROMPT_TRAY_EMPTY", false)
+		_tray_interactable.hint_key = &"TRAY_EMPTY"
 	elif _simulation.carried.total() >= _simulation.carried.capacity:
-		_tray_interactable.set_prompt(&"PROMPT_HANDS_FULL", false)
+		_tray_interactable.hint_key = &"TRAY_HANDS_FULL"
 	else:
-		_tray_interactable.set_prompt(&"PROMPT_PICK_UP", true)
+		_tray_interactable.hint_key = &""

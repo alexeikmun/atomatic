@@ -1,20 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://3o8hc6h7yrr3"]
 
-[sub_resource type="StyleBoxFlat" id="keycap"]
-content_margin_left = 10.0
-content_margin_top = 2.0
-content_margin_right = 10.0
-content_margin_bottom = 2.0
-bg_color = Color(0.97, 0.92, 0.84, 1)
-border_width_bottom = 5
-border_color = Color(0.78, 0.69, 0.6, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 12.0
+content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
@@ -173,10 +160,6 @@ fill_to = Vector2(1, 0.5)
 
 [resource]
 default_font_size = 20
-KeyCap/base_type = &"PanelContainer"
-KeyCap/styles/panel = SubResource("keycap")
-KeyCapLabel/base_type = &"Label"
-KeyCapLabel/colors/font_color = Color(0.16, 0.13, 0.25, 1)
 PanelContainer/styles/panel = SubResource("panel")
 Button/colors/font_color = Color(0.1, 0.16, 0.16, 1)
 Button/colors/font_disabled_color = Color(0.6, 0.58, 0.72, 1)

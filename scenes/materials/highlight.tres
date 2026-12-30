@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dhrl2myyirudy"]
+
+[ext_resource type="Shader" path="res://scenes/materials/highlight_mask.gdshader" id="1"]
+[ext_resource type="Shader" path="res://scenes/materials/highlight.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="outline"]
+render_priority = -9
+shader = ExtResource("2")
+
+[resource]
+render_priority = -10
+next_pass = SubResource("outline")
+shader = ExtResource("1")

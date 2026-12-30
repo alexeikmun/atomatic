@@ -31,7 +31,7 @@ size = Vector2(2, 2)
 physics_interpolation_mode = 2
 script = ExtResource("1")
 
-[node name="Flash" type="MeshInstance3D" parent="."]
+[node name="Flash" type="MeshInstance3D" parent="." groups=["no_highlight"]]
 unique_name_in_owner = true
 material_override = SubResource("s1")
 cast_shadow = 0
