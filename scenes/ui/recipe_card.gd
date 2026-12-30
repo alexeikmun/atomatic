@@ -1,6 +1,7 @@
 class_name RecipeCard
 extends PanelContainer
-## One recipe: its icons, what is missing, and a button that repeats while held.
+## The selected recipe: its icons, what is missing, and a button that repeats
+## while held.
 
 ## Seconds before a held button starts repeating, then between crafts.
 @export var first_repeat_delay: float = 0.35
@@ -34,7 +35,7 @@ func _process(delta: float) -> void:
 	_repeat_in -= delta
 	if _repeat_in <= 0.0:
 		_repeat_in = repeat_interval
-		_assembler.craft(_recipe.id)
+		_assembler.craft()
 
 
 ## The button is disabled whenever crafting is impossible, which would end a
@@ -53,17 +54,10 @@ func _notification(what: int) -> void:
 		_is_held = false
 
 
-func setup(assembler: AssemblerSim, recipe: RecipeDef, config: GameConfig) -> void:
+func setup(assembler: AssemblerSim, config: GameConfig) -> void:
 	_assembler = assembler
-	_recipe = recipe
 	_config = config
-	_button.text = recipe.name_key
-	for input: ItemAmount in recipe.inputs:
-		for i: int in input.count:
-			_input_icons.append(_add_icon(input.item))
-	_icons.move_child(_arrow, -1)
-	for i: int in recipe.output.count:
-		_add_icon(recipe.output.item)
+	_recipe = null
 	refresh()
 
 
@@ -73,8 +67,10 @@ func focus_button() -> void:
 
 
 func refresh() -> void:
-	var result: AssemblerSim.CraftResult = _assembler.check_craft(_recipe.id)
-	var missing: Dictionary[StringName, int] = _assembler.missing_inputs(_recipe)
+	if _recipe != _assembler.selected_recipe:
+		_show_recipe(_assembler.selected_recipe)
+	var result: AssemblerSim.CraftResult = _assembler.check_craft()
+	var missing: Dictionary[StringName, int] = _assembler.missing_inputs()
 	_button.disabled = result != AssemblerSim.CraftResult.OK
 	_status.text = _status_text(result, missing)
 	_status.theme_type_variation = &"SmallWarning" \
@@ -95,7 +91,23 @@ func _needs_help(result: AssemblerSim.CraftResult) -> bool:
 func _on_button_down() -> void:
 	_is_held = true
 	_repeat_in = first_repeat_delay
-	_assembler.craft(_recipe.id)
+	_assembler.craft()
+
+
+func _show_recipe(recipe: RecipeDef) -> void:
+	_recipe = recipe
+	_button.text = recipe.name_key
+	for icon: Node in _icons.get_children():
+		if icon != _arrow:
+			_icons.remove_child(icon)
+			icon.queue_free()
+	_input_icons.clear()
+	for input: ItemAmount in recipe.inputs:
+		for i: int in input.count:
+			_input_icons.append(_add_icon(input.item))
+	_icons.move_child(_arrow, -1)
+	for i: int in recipe.output.count:
+		_add_icon(recipe.output.item)
 
 
 func _add_icon(item: ItemDef) -> ItemIcon:

@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bbektiep70coj"]
+
+[ext_resource type="Script" path="res://scenes/ui/kit/item_switch.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/switch_option.tscn" id="2"]
+
+[node name="ItemSwitch" type="PanelContainer"]
+theme_type_variation = &"Switch"
+script = ExtResource("1")
+option_scene = ExtResource("2")
+
+[node name="Back" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Highlight" type="Panel" parent="Back"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"SwitchHighlight"
+
+[node name="Options" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+theme_override_constants/separation = 4

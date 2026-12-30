@@ -10,11 +10,11 @@
 [ext_resource type="DPITexture" path="res://scenes/ui/icons/input.svg" id="8"]
 [ext_resource type="DPITexture" path="res://scenes/ui/icons/deposit.svg" id="9"]
 [ext_resource type="DPITexture" path="res://scenes/ui/icons/deposit_all.svg" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/item_switch.tscn" id="switch"]
 
 [node name="CraftPanel" instance=ExtResource("1")]
 custom_minimum_size = Vector2(772, 0)
 script = ExtResource("2")
-card_scene = ExtResource("6")
 view_lift = 1.0
 
 [node name="Columns" type="HBoxContainer" parent="Body"]
@@ -57,9 +57,11 @@ offset_top = -9.0
 offset_bottom = -9.0
 grow_vertical = 0
 
-[node name="Cards" type="VBoxContainer" parent="Body/Columns/Middle"]
+[node name="Switch" parent="Body/Columns/Middle" instance=ExtResource("switch")]
 unique_name_in_owner = true
-theme_override_constants/separation = 7
+
+[node name="Card" parent="Body/Columns/Middle" instance=ExtResource("6")]
+unique_name_in_owner = true
 
 [node name="Right" type="VBoxContainer" parent="Body/Columns"]
 theme_override_constants/separation = 0

@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bjlhrxdum72p2"]
+
+[ext_resource type="Script" path="res://scenes/ui/kit/switch_option.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="2"]
+
+[node name="SwitchOption" type="Button"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SwitchOption"
+script = ExtResource("1")
+is_squashy = true
+
+[node name="Content" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="Icon" parent="Content" instance=ExtResource("2")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 26)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Content"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"

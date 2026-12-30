@@ -1,24 +1,23 @@
 class_name CraftPanel
 extends GamePanel
-## An assembler's inputs, live picture, recipes and output.
-
-@export var card_scene: PackedScene
+## An assembler's inputs, live picture, product switch, recipe and output.
 
 var _simulation: Simulation
 var _assembler: AssemblerSim
-var _cards: Array[RecipeCard] = []
 var _refresh_queued: bool = false
 
 @onready var _inputs: StorageSection = %Inputs
 @onready var _output: StorageSection = %Output
 @onready var _preview: MachinePreview = %Preview
 @onready var _status: StatusPill = %Status
-@onready var _card_box: VBoxContainer = %Cards
+@onready var _switch: ItemSwitch = %Switch
+@onready var _card: RecipeCard = %Card
 
 
 func _ready() -> void:
 	super()
 	_output.items_taken.connect(items_taken.emit)
+	_switch.item_chosen.connect(_on_product_chosen)
 
 
 func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) -> void:
@@ -31,7 +30,7 @@ func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) ->
 	_refresh()
 	show()
 	UiMotion.pop_in(self)
-	_cards[0].focus_button()
+	_card.focus_button()
 
 
 ## Anywhere on the panel works for quarks from the inventory.
@@ -52,19 +51,22 @@ func _show_assembler(assembler: AssemblerSim) -> void:
 		_assembler.tray.changed.disconnect(_queue_refresh)
 		_assembler.craft_started.disconnect(_on_craft_event)
 		_assembler.craft_finished.disconnect(_on_craft_event)
-	for card: RecipeCard in _cards:
-		card.queue_free()
-	_cards.clear()
+		_assembler.recipe_changed.disconnect(_queue_refresh)
 	_assembler = assembler
 	_assembler.inputs.changed.connect(_queue_refresh)
 	_assembler.tray.changed.connect(_queue_refresh)
 	_assembler.craft_started.connect(_on_craft_event)
 	_assembler.craft_finished.connect(_on_craft_event)
+	_assembler.recipe_changed.connect(_queue_refresh)
+	var products: Array[ItemDef] = []
 	for recipe: RecipeDef in assembler.definition.recipes:
-		var card: RecipeCard = card_scene.instantiate() as RecipeCard
-		_card_box.add_child(card)
-		card.setup(assembler, recipe, _simulation.config)
-		_cards.append(card)
+		products.append(recipe.output.item)
+	_switch.show_items(products)
+	_card.setup(assembler, _simulation.config)
+
+
+func _on_product_chosen(index: int) -> void:
+	_assembler.select_recipe(_assembler.definition.recipes[index].id)
 
 
 func _on_craft_event(_id: StringName, _amount: float) -> void:
@@ -80,8 +82,8 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
-	for card: RecipeCard in _cards:
-		card.refresh()
+	_switch.select(_assembler.definition.recipes.find(_assembler.selected_recipe))
+	_card.refresh()
 	_refresh_status()
 
 
@@ -90,11 +92,7 @@ func _refresh_status() -> void:
 		_status.show_status(tr(&"CRAFT_BUSY"), false)
 	elif _assembler.is_tray_full():
 		_status.show_status(tr(&"STATUS_OUTPUT_FULL"), true)
-	elif _assembler.definition.recipes.any(_can_craft):
+	elif _assembler.check_craft() == AssemblerSim.CraftResult.OK:
 		_status.show_status(tr(&"STATUS_READY"), false)
 	else:
 		_status.show_status(tr(&"STATUS_NEEDS_QUARKS"), true)
-
-
-func _can_craft(recipe: RecipeDef) -> bool:
-	return _assembler.check_craft(recipe.id) == AssemblerSim.CraftResult.OK

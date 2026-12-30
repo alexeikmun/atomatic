@@ -1,15 +1,19 @@
 class_name AssemblerSim
 extends SimMachine
-## Stores quarks and crafts them into nucleons, which wait in a tray.
+## Stores quarks and crafts them into nucleons, which wait in a tray. It only
+## makes the selected recipe.
 
 signal craft_started(recipe_id: StringName, seconds: float)
 signal craft_finished(item_id: StringName, count: int)
+signal recipe_changed
 
-enum CraftResult { OK, UNKNOWN_RECIPE, BUSY, MISSING_INPUTS, TRAY_FULL }
+enum CraftResult { OK, BUSY, MISSING_INPUTS, TRAY_FULL }
 
 var definition: AssemblerDef
 var inputs: ItemBuffer
 var tray: ItemBuffer
+## What craft() makes. Change it with select_recipe().
+var selected_recipe: RecipeDef
 var _active_recipe: RecipeDef = null
 var _craft_ticks_left: int = 0
 
@@ -19,6 +23,7 @@ func _init(new_definition: AssemblerDef, ticks_per_second: int) -> void:
 	definition = new_definition
 	inputs = ItemBuffer.with_limits(definition.input_storage)
 	tray = ItemBuffer.with_shared_limit(definition.tray_capacity)
+	selected_recipe = definition.recipes[0]
 
 
 func tick() -> void:
@@ -52,10 +57,22 @@ func is_tray_full() -> bool:
 	return tray.total() >= tray.capacity()
 
 
-## How many of each input are lacking for a recipe. Empty if none are.
-func missing_inputs(recipe: RecipeDef) -> Dictionary[StringName, int]:
+## Returns false for an unknown recipe. A craft in progress still finishes, and
+## what is already in the tray stays.
+func select_recipe(recipe_id: StringName) -> bool:
+	var recipe: RecipeDef = _find_recipe(recipe_id)
+	if recipe == null:
+		return false
+	if recipe != selected_recipe:
+		selected_recipe = recipe
+		recipe_changed.emit()
+	return true
+
+
+## How many of each input the selected recipe lacks. Empty if none.
+func missing_inputs() -> Dictionary[StringName, int]:
 	var missing: Dictionary[StringName, int] = {}
-	for input: ItemAmount in recipe.inputs:
+	for input: ItemAmount in selected_recipe.inputs:
 		var lacking: int = input.count - inputs.count(input.item.id)
 		if lacking > 0:
 			missing[input.item.id] = lacking
@@ -75,26 +92,24 @@ func craft_progress() -> float:
 
 ## What craft() would return right now. A full tray is reported before missing
 ## inputs, because more quarks would not help.
-func check_craft(recipe_id: StringName) -> CraftResult:
-	var recipe: RecipeDef = _find_recipe(recipe_id)
-	if recipe == null:
-		return CraftResult.UNKNOWN_RECIPE
+func check_craft() -> CraftResult:
 	if is_crafting():
 		return CraftResult.BUSY
-	if tray.free_space(recipe.output.item.id) < recipe.output.count:
+	var output: ItemAmount = selected_recipe.output
+	if tray.free_space(output.item.id) < output.count:
 		return CraftResult.TRAY_FULL
-	if not missing_inputs(recipe).is_empty():
+	if not missing_inputs().is_empty():
 		return CraftResult.MISSING_INPUTS
 	return CraftResult.OK
 
 
 ## Uses the inputs now. The output reaches the tray after craft_time, or
 ## right away if it is 0.
-func craft(recipe_id: StringName) -> CraftResult:
-	var result: CraftResult = check_craft(recipe_id)
+func craft() -> CraftResult:
+	var result: CraftResult = check_craft()
 	if result != CraftResult.OK:
 		return result
-	var recipe: RecipeDef = _find_recipe(recipe_id)
+	var recipe: RecipeDef = selected_recipe
 	for input: ItemAmount in recipe.inputs:
 		inputs.remove(input.item.id, input.count)
 	_active_recipe = recipe
@@ -106,7 +121,11 @@ func craft(recipe_id: StringName) -> CraftResult:
 
 
 func save_state() -> Dictionary:
-	var data: Dictionary = {"inputs": inputs.save_state(), "tray": tray.save_state()}
+	var data: Dictionary = {
+		"inputs": inputs.save_state(),
+		"tray": tray.save_state(),
+		"selected_recipe": String(selected_recipe.id),
+	}
 	if _active_recipe != null:
 		data["recipe"] = String(_active_recipe.id)
 		data["craft_ticks_left"] = _craft_ticks_left
@@ -116,6 +135,8 @@ func save_state() -> Dictionary:
 func load_state(data: Dictionary, config: GameConfig) -> void:
 	inputs.load_state(SaveReader.get_dictionary(data, "inputs"), config)
 	tray.load_state(SaveReader.get_dictionary(data, "tray"), config)
+	if not select_recipe(StringName(SaveReader.get_text(data, "selected_recipe"))):
+		select_recipe(definition.recipes[0].id)
 	_active_recipe = _find_recipe(StringName(SaveReader.get_text(data, "recipe")))
 	if _active_recipe != null:
 		_craft_ticks_left = clampi(SaveReader.get_int(data, "craft_ticks_left"),

@@ -55,13 +55,23 @@ func test_craft_in_progress_is_saved() -> void:
 	var simulation: Simulation = new_simulation(config)
 	assembler_of(simulation).inputs.add(&"quark_up", 2)
 	assembler_of(simulation).inputs.add(&"quark_down", 1)
-	assembler_of(simulation).craft(&"proton")
+	assembler_of(simulation).craft()
 	run_steps(simulation, 15)
 	var restored: Simulation = _reload(simulation, config)
 	run_steps(restored, 4)
 	check_equal(assembler_of(restored).tray.total(), 0, "not finished yet")
 	run_steps(restored, 1)
 	check_equal(assembler_of(restored).tray.count(&"proton"), 1, "finishes on time")
+
+
+func test_selected_recipe_is_saved() -> void:
+	var simulation: Simulation = new_simulation()
+	check_equal(assembler_of(_reload(simulation, CONFIG)).selected_recipe.id, &"proton", "default")
+	assembler_of(simulation).select_recipe(&"neutron")
+	check_equal(assembler_of(_reload(simulation, CONFIG)).selected_recipe.id, &"neutron", "neutrons")
+	for bad: Dictionary in [{}, {"selected_recipe": "gold"}, {"selected_recipe": 7}]:
+		assembler_of(simulation).load_state(bad, CONFIG)
+		check_equal(assembler_of(simulation).selected_recipe.id, &"proton", "from %s" % bad)
 
 
 func test_unknown_ids_and_bad_values_are_ignored() -> void:
@@ -99,10 +109,12 @@ func _played_simulation(config: GameConfig) -> Simulation:
 	simulation.take_all(generator_of(simulation))
 	simulation.deposit_all(assembler)
 	simulation.take(simulation.find_machine(&"electron_generator_1"), &"electron")
-	assembler.craft(&"proton")
-	assembler.craft(&"neutron")
+	assembler.craft()
+	assembler.select_recipe(&"neutron")
+	assembler.craft()
+	assembler.select_recipe(&"proton")
 	simulation.take_all(assembler)
-	assembler.craft(&"proton")
+	assembler.craft()
 	run_seconds(simulation, 3.0)
 	generator_of(simulation).set_bias_level(3)
 	generator_of(simulation).set_up_chance(0.7)

@@ -1,7 +1,8 @@
 class_name AssemblerDef
 extends MachineDef
-## Stores inputs and crafts recipes into an output tray.
+## Stores inputs and crafts one selected recipe into an output tray.
 
+## The first one is selected in a new game.
 @export var recipes: Array[RecipeDef] = []
 ## How many of each input it can hold.
 @export var input_storage: Array[ItemAmount] = []

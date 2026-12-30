@@ -136,7 +136,9 @@ func _play_random_move(simulation: Simulation, rng: RandomNumberGenerator) -> vo
 		2: simulation.deposit(assembler, quark, slot)
 		3: simulation.deposit_all(assembler)
 		4: simulation.take_back(assembler, quark, slot)
-		5: assembler.craft([&"proton", &"neutron"][rng.randi() % 2])
+		5:
+			assembler.select_recipe([&"proton", &"neutron"][rng.randi() % 2])
+			assembler.craft()
 		6: simulation.take_all(assembler)
 		7: simulation.inventory.move_stack(slot, rng.randi_range(0, 2))
 		8: simulation.sell([&"proton", &"neutron"][rng.randi() % 2], rng.randi_range(-1, 4))

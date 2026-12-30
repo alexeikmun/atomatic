@@ -7,7 +7,6 @@
 [ext_resource type="DPITexture" path="res://scenes/ui/icons/craft.svg" id="5"]
 
 [node name="RecipeCard" type="PanelContainer"]
-size_flags_vertical = 3
 mouse_filter = 1
 theme_type_variation = &"Inset"
 script = ExtResource("1")

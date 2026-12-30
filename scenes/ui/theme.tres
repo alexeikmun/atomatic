@@ -845,6 +845,55 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 corner_detail = 12
 
+[sub_resource type="StyleBoxFlat" id="kit_switch"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.063, 0.051, 0.133, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.365, 0.314, 0.627, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="kit_switch_highlight"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.302, 0.263, 0.537, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.796, 0.722, 1.000, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+corner_detail = 12
+shadow_color = Color(0.659, 0.545, 1.000, 0.400)
+shadow_size = 5
+shadow_offset = Vector2(0, 0)
+
+[sub_resource type="StyleBoxFlat" id="kit_switch_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1.000, 1.000, 1.000, 0.071)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+corner_detail = 12
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -1036,3 +1085,14 @@ AccentButton/styles/disabled = SubResource("kit_accent_disabled")
 AccentButton/styles/focus = SubResource("kit_accent_focus")
 SmallWarning/base_type = &"SmallLabel"
 SmallWarning/colors/font_color = Color(1, 0.76, 0.36, 1)
+Switch/base_type = &"PanelContainer"
+Switch/styles/panel = SubResource("kit_switch")
+SwitchHighlight/base_type = &"Panel"
+SwitchHighlight/styles/panel = SubResource("kit_switch_highlight")
+SwitchOption/base_type = &"Button"
+SwitchOption/styles/normal = SubResource("empty")
+SwitchOption/styles/hover = SubResource("kit_switch_hover")
+SwitchOption/styles/pressed = SubResource("empty")
+SwitchOption/styles/hover_pressed = SubResource("empty")
+SwitchOption/styles/disabled = SubResource("empty")
+SwitchOption/styles/focus = SubResource("kit_accent_focus")
