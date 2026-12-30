@@ -178,10 +178,6 @@ msgstr "In tube"
 msgid "STORAGE_NO_SPACE"
 msgstr "No space"
 
-# {amount} is a number such as 12.5K
-msgid "HUD_COINS"
-msgstr "Coins: {amount}"
-
 msgid "STATUS_WORKING"
 msgstr "Working"
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b4e7ff"/>
+      <stop offset="1" stop-color="#6fbdec"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b639f"/>
+      <stop offset="1" stop-color="#3f82c1"/>
+    </linearGradient>
+  </defs>
+  <!-- rim -->
+  <path fill="url(#rim)" d="M37.6 10Q48 4 58.4 10L75.6 20Q86 26 86 38V58Q86 70 75.6 76L58.4 86Q48 92 37.6 86L20.4 76Q10 70 10 58V38Q10 26 20.4 20Z"/>
+  <!-- inner area, with the shadow of the rim around it -->
+  <path fill="url(#inner)" stroke="#1f4d82" stroke-width="2" d="M40.1 19.1Q48 14.6 55.9 19.1L69 26.7Q76.9 31.3 76.9 40.4V55.6Q76.9 64.7 69 69.3L55.9 76.9Q48 81.4 40.1 76.9L27 69.3Q19.1 64.7 19.1 55.6V40.4Q19.1 31.3 27 26.7Z"/>
+  <!-- alien -->
+  <g transform="translate(48 48)">
+    <g fill="#1f4d82" transform="translate(0 1.6)">
+      <circle cx="-11.7" cy="-18.2" r="3.6"/>
+      <circle cx="11.7" cy="-18.2" r="3.6"/>
+      <path d="M0 -16.2C5 -16.2 7.5 -15 9 -14.2L10.2 -18L13.6 -16.6L12.2 -12.2C15.5 -8 16.2 -1 17 3C17.6 6.5 22.5 10 22.5 14.5C22.5 18 19.5 19.8 16.5 19.2C13.5 18.6 12 17.4 9.5 18.2C6.5 19.2 4 21.3 0 21.3C-4 21.3 -6.5 19.2 -9.5 18.2C-12 17.4 -13.5 18.6 -16.5 19.2C-19.5 19.8 -22.5 18 -22.5 14.5C-22.5 10 -17.6 6.5 -17 3C-16.2 -1 -15.5 -8 -12.2 -12.2L-13.6 -16.6L-10.2 -18L-9 -14.2C-7.5 -15 -5 -16.2 0 -16.2Z"/>
+    </g>
+    <g fill="#8ed3f8">
+      <circle cx="-11.7" cy="-18.2" r="3.4"/>
+      <circle cx="11.7" cy="-18.2" r="3.4"/>
+      <path d="M0 -16.2C5 -16.2 7.5 -15 9 -14.2L10.2 -18L13.6 -16.6L12.2 -12.2C15.5 -8 16.2 -1 17 3C17.6 6.5 22.5 10 22.5 14.5C22.5 18 19.5 19.8 16.5 19.2C13.5 18.6 12 17.4 9.5 18.2C6.5 19.2 4 21.3 0 21.3C-4 21.3 -6.5 19.2 -9.5 18.2C-12 17.4 -13.5 18.6 -16.5 19.2C-19.5 19.8 -22.5 18 -22.5 14.5C-22.5 10 -17.6 6.5 -17 3C-16.2 -1 -15.5 -8 -12.2 -12.2L-13.6 -16.6L-10.2 -18L-9 -14.2C-7.5 -15 -5 -16.2 0 -16.2Z"/>
+    </g>
+    <!-- eye: outline, white, pupil, then the heavy eyelid -->
+    <g transform="translate(0 -2)">
+      <circle r="11.6" fill="#1f4d82"/>
+      <circle r="10" fill="#f4f8ff"/>
+      <circle cy="1.2" r="5" fill="#17406f"/>
+      <circle cx="-2" cy="1.8" r="1.3" fill="#ffffff"/>
+      <path fill="#a9e0fc" d="M-10 0A10 10 0 0 1 10 0Q0 -2 -10 0Z"/>
+      <path fill="none" stroke="#1f4d82" stroke-width="1.6" d="M-10.4 0Q0 -2 10.4 0"/>
+    </g>
+  </g>
+</svg>

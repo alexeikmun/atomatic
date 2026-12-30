@@ -3,6 +3,8 @@ extends Node3D
 ## Shows every simulated machine and the tubes that link them.
 
 signal machine_used(machine: SimMachine)
+## An Exchange Tube paid the player.
+signal coins_paid(earned: BigNumber, from: Vector3)
 
 ## View scene for each machine ID.
 @export var machine_scenes: Dictionary[StringName, PackedScene] = {}
@@ -44,6 +46,8 @@ func _add_view(machine: SimMachine) -> void:
 	slot.add_child(view)
 	view.bind(_simulation, machine)
 	view.used.connect(machine_used.emit)
+	if view is ExchangeTubeView:
+		(view as ExchangeTubeView).paid.connect(coins_paid.emit)
 	_views[machine.instance_id] = view
 	_queue_bake()
 

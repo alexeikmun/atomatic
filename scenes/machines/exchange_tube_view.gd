@@ -3,13 +3,19 @@ extends MachineView
 ## Sells to the captors. Until milestone 4 adds its panel, a click sells
 ## everything they buy.
 
+## The captors paid, and the coins come out here.
+signal paid(earned: BigNumber, from: Vector3)
+
 var _simulation: Simulation
+
+@onready var _coin_outlet: Marker3D = %CoinOutlet
 
 
 func bind(simulation: Simulation, machine: SimMachine) -> void:
 	super(simulation, machine)
 	_simulation = simulation
 	_simulation.inventory.changed.connect(_refresh_hint)
+	_simulation.matter_sold.connect(_on_matter_sold)
 	interactable.interacted.connect(_on_used)
 	_refresh_hint()
 
@@ -17,6 +23,10 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 func _on_used() -> void:
 	squash(0.2)
 	_simulation.sell_all()
+
+
+func _on_matter_sold(_item_id: StringName, _count: int, earned: BigNumber) -> void:
+	paid.emit(earned, _coin_outlet.global_position)
 
 
 func _refresh_hint() -> void:

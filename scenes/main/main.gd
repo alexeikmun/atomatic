@@ -11,12 +11,16 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _hover_label: HoverLabel = %HoverLabel
 @onready var _coin_counter: CoinCounter = %CoinCounter
 @onready var _panels: PanelLayer = %PanelLayer
+@onready var _coin_shower: CoinShower = %CoinShower
 
 
 func _ready() -> void:
 	var simulation: Simulation = Game.simulation
 	_pointer.hovered_changed.connect(_hover_label.show_target)
 	_coin_counter.bind(simulation.wallet)
+	_coin_shower.target = _coin_counter.coin_position
+	_coin_shower.coin_arrived.connect(_coin_counter.bump)
+	_ship.coins_paid.connect(_coin_shower.burst)
 	_panels.bind(simulation, _player)
 	_panels.open_changed.connect(_on_panels_open_changed)
 	_panels.lift_changed.connect(_on_lift_changed)

@@ -6,6 +6,8 @@ const POP_SECONDS: float = 0.16
 const _POP_SCALE: float = 0.9
 const _SQUASH_SCALE: Vector2 = Vector2(1.04, 0.88)
 const _RELEASE_SECONDS: float = 0.18
+const _BUMP_SCALE: float = 1.12
+const _BUMP_SECONDS: float = 0.16
 
 
 ## Grows and fades in from the bottom center.
@@ -30,3 +32,13 @@ static func release(control: Control) -> void:
 	control.create_tween().tween_property(
 			control, ^"offset_transform_scale", Vector2.ONE, _RELEASE_SECONDS) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A quick beat, for something that just received something.
+static func bump(control: Control) -> void:
+	control.offset_transform_enabled = true
+	control.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	control.offset_transform_scale = Vector2.ONE * _BUMP_SCALE
+	control.create_tween().tween_property(
+			control, ^"offset_transform_scale", Vector2.ONE, _BUMP_SECONDS) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

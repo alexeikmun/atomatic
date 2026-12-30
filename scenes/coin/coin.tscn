@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dobc0qrleeskt"]
+
+[ext_resource type="ArrayMesh" path="res://scenes/coin/coin_mesh.res" id="1"]
+
+[node name="Coin" type="MeshInstance3D"]
+mesh = ExtResource("1")
