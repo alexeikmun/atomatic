@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://c0pgiefywp11w"]
+
+[ext_resource type="Script" path="res://scenes/ui/interaction_prompt.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+
+[node name="InteractionPrompt" type="PanelContainer"]
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="KeyCap" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(38, 38)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"KeyCap"
+
+[node name="KeyLabel" type="Label" parent="Row/KeyCap"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"KeyCapLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionLabel" type="Label" parent="Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+size_flags_vertical = 4

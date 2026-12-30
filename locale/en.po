@@ -1,0 +1,23 @@
+# English strings for Atomatic.
+# msgid is a stable key. To add a language, copy this file (e.g. es.po),
+# translate each msgstr and register it in Project Settings > Localization.
+msgid ""
+msgstr ""
+"Project-Id-Version: Atomatic\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# {machine} is one of the MACHINE_* names below.
+msgid "PROMPT_USE"
+msgstr "Use {machine}"
+
+msgid "MACHINE_QUARK_GENERATOR"
+msgstr "Quark Generator"
+
+msgid "MACHINE_NUCLEON_ASSEMBLER"
+msgstr "Nucleon Assembler"
+
+msgid "MACHINE_EXCHANGE_TUBE"
+msgstr "Exchange Tube"

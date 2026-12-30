@@ -1,0 +1,225 @@
+[gd_scene format=3 uid="uid://ij177audd5ck"]
+
+[ext_resource type="PackedScene" path="res://scenes/machines/machine_placeholder.tscn" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/ship_wall.tres" id="2"]
+[ext_resource type="Material" path="res://scenes/materials/ship_floor.tres" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/ship_floor_inlay.tres" id="4"]
+[ext_resource type="Material" path="res://scenes/materials/ship_trim.tres" id="5"]
+[ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="6"]
+[ext_resource type="Material" path="res://scenes/materials/dark_gloss.tres" id="7"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_peach.tres" id="8"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_lilac.tres" id="9"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_mint.tres" id="10"]
+
+[sub_resource type="BoxShape3D" id="shape_floor"]
+size = Vector3(14.8, 1, 9.8)
+
+[sub_resource type="BoxShape3D" id="shape_wall_x"]
+size = Vector3(14.8, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="shape_wall_z"]
+size = Vector3(0.4, 6, 9.8)
+
+[sub_resource type="BoxMesh" id="mesh_floor"]
+size = Vector3(14.8, 1, 9.8)
+
+[sub_resource type="CylinderMesh" id="mesh_inlay"]
+top_radius = 2.6
+bottom_radius = 2.6
+height = 0.02
+
+[sub_resource type="BoxMesh" id="mesh_wall_back"]
+size = Vector3(14.4, 3.4, 0.4)
+
+[sub_resource type="BoxMesh" id="mesh_wall_side"]
+size = Vector3(0.4, 3.4, 9.4)
+
+[sub_resource type="BoxMesh" id="mesh_wall_front"]
+size = Vector3(14.4, 0.35, 0.4)
+
+[sub_resource type="CapsuleMesh" id="mesh_trim_x"]
+radius = 0.28
+height = 14.9
+
+[sub_resource type="CapsuleMesh" id="mesh_trim_z"]
+radius = 0.28
+height = 9.9
+
+[sub_resource type="CapsuleMesh" id="mesh_pillar"]
+radius = 0.38
+height = 4.2
+
+[sub_resource type="CapsuleMesh" id="mesh_strip"]
+radius = 0.05
+height = 13.2
+
+[sub_resource type="TorusMesh" id="mesh_window_frame"]
+inner_radius = 0.6
+outer_radius = 0.82
+
+[sub_resource type="CylinderMesh" id="mesh_window_glass"]
+top_radius = 0.7
+bottom_radius = 0.7
+height = 0.05
+
+[sub_resource type="SphereMesh" id="mesh_star"]
+radius = 0.03
+height = 0.06
+
+[node name="ShipRoom" type="Node3D"]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("shape_floor")
+
+[node name="Back" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4.7)
+shape = SubResource("shape_wall_x")
+
+[node name="Front" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 4.7)
+shape = SubResource("shape_wall_x")
+
+[node name="Left" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3, 0)
+shape = SubResource("shape_wall_z")
+
+[node name="Right" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3, 0)
+shape = SubResource("shape_wall_z")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("mesh_floor")
+surface_material_override/0 = ExtResource("3")
+
+[node name="FloorInlay" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 1.2)
+mesh = SubResource("mesh_inlay")
+surface_material_override/0 = ExtResource("4")
+
+[node name="WallBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -4.7)
+mesh = SubResource("mesh_wall_back")
+surface_material_override/0 = ExtResource("2")
+
+[node name="WallLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 1.7, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_wall_side")
+surface_material_override/0 = ExtResource("2")
+
+[node name="WallRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.7, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_wall_side")
+surface_material_override/0 = ExtResource("2")
+
+[node name="WallFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 4.7)
+cast_shadow = 0
+mesh = SubResource("mesh_wall_front")
+surface_material_override/0 = ExtResource("2")
+
+[node name="TrimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, -4.7)
+mesh = SubResource("mesh_trim_x")
+surface_material_override/0 = ExtResource("5")
+
+[node name="TrimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.35, 4.7)
+cast_shadow = 0
+mesh = SubResource("mesh_trim_x")
+surface_material_override/0 = ExtResource("5")
+
+[node name="TrimLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -7.2, 3.4, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_trim_z")
+surface_material_override/0 = ExtResource("5")
+
+[node name="TrimRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 7.2, 3.4, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_trim_z")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PillarBackLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 1.75, -4.6)
+cast_shadow = 0
+mesh = SubResource("mesh_pillar")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PillarBackRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 1.75, -4.6)
+cast_shadow = 0
+mesh = SubResource("mesh_pillar")
+surface_material_override/0 = ExtResource("5")
+
+[node name="LightStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.12, -4.47)
+mesh = SubResource("mesh_strip")
+surface_material_override/0 = ExtResource("6")
+
+[node name="WindowLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.1, -4.48)
+
+[node name="Frame" type="MeshInstance3D" parent="WindowLeft"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_frame")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Glass" type="MeshInstance3D" parent="WindowLeft"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_glass")
+surface_material_override/0 = ExtResource("7")
+
+[node name="StarA" type="MeshInstance3D" parent="WindowLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.2, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="StarB" type="MeshInstance3D" parent="WindowLeft"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.28, -0.12, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="WindowRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.1, -4.48)
+
+[node name="Frame" type="MeshInstance3D" parent="WindowRight"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_frame")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Glass" type="MeshInstance3D" parent="WindowRight"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_glass")
+surface_material_override/0 = ExtResource("7")
+
+[node name="StarA" type="MeshInstance3D" parent="WindowRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.28, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="StarB" type="MeshInstance3D" parent="WindowRight"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.3, -0.2, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="QuarkGenerator" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -2.7)
+name_key = &"MACHINE_QUARK_GENERATOR"
+body_material = ExtResource("8")
+
+[node name="NucleonAssembler" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.7)
+name_key = &"MACHINE_NUCLEON_ASSEMBLER"
+body_material = ExtResource("9")
+
+[node name="ExchangeTube" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -2.7)
+name_key = &"MACHINE_EXCHANGE_TUBE"
+body_material = ExtResource("10")
