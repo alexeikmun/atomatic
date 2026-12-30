@@ -13,6 +13,11 @@
 [ext_resource type="Script" path="res://scenes/main/world_pointer.gd" id="32"]
 
 [ext_resource type="Script" path="res://scenes/main/destination_marker.gd" id="33"]
+[ext_resource type="Script" path="res://scenes/ui/game_cursor.gd" id="40"]
+[ext_resource type="Texture2D" path="res://scenes/ui/cursors/glove.svg" id="41"]
+[ext_resource type="Texture2D" path="res://scenes/ui/cursors/glove_point.svg" id="42"]
+[ext_resource type="Texture2D" path="res://scenes/ui/cursors/glove_grab.svg" id="43"]
+[ext_resource type="Texture2D" path="res://scenes/ui/cursors/glove_stop.svg" id="44"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -77,6 +82,13 @@ script = ExtResource("32")
 player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
 marker = NodePath("../DestinationMarker")
+
+[node name="GameCursor" type="Node" parent="."]
+script = ExtResource("40")
+normal = ExtResource("41")
+pointing = ExtResource("42")
+grabbing = ExtResource("43")
+forbidden = ExtResource("44")
 
 [node name="UI" type="CanvasLayer" parent="."]
 unique_name_in_owner = true

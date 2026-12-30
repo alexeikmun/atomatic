@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/storage_section.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/storage_row.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="80"]
 
 [node name="StorageSection" type="VBoxContainer"]
 theme_override_constants/separation = 6
@@ -23,3 +24,4 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 focus_mode = 0
 theme_type_variation = &"SmallButton"
+script = ExtResource("80")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/inventory_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_slot.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="80"]
 
 [node name="InventoryPanel" type="PanelContainer"]
 size_flags_vertical = 8
@@ -25,6 +26,7 @@ unique_name_in_owner = true
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 text = "BUTTON_CLOSE"
+script = ExtResource("80")
 
 [node name="Grid" type="GridContainer" parent="Column"]
 unique_name_in_owner = true

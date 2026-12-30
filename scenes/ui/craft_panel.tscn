@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/ui/craft_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/recipe_card.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/storage_section.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="80"]
 
 [node name="CraftPanel" type="PanelContainer"]
 size_flags_vertical = 8
@@ -26,6 +27,7 @@ unique_name_in_owner = true
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 text = "BUTTON_CLOSE"
+script = ExtResource("80")
 
 [node name="Row" type="HBoxContainer" parent="Column"]
 theme_override_constants/separation = 12

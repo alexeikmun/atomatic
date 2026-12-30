@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/storage_row.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_slot.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="80"]
 
 [node name="StorageRow" type="HBoxContainer"]
 theme_override_constants/separation = 6
@@ -18,3 +19,4 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"SmallButton"
+script = ExtResource("80")
