@@ -10,7 +10,7 @@ const _RAY_LENGTH: float = 100.0
 const _FLOOR: Plane = Plane(Vector3.UP, 0.0)
 
 @export var player: Player
-@export var camera: Camera3D
+@export var camera: FollowCamera
 @export var marker: DestinationMarker
 @export_flags_3d_physics var interactable_layer: int = 2
 
@@ -42,10 +42,12 @@ func _input(event: InputEvent) -> void:
 
 ## Checked every frame, because the camera moves under a still mouse.
 func _physics_process(_delta: float) -> void:
-	if enabled and _is_mouse_in_window and get_viewport().gui_get_hovered_control() == null:
+	if enabled and not camera.is_dragging and _is_mouse_in_window and get_viewport().gui_get_hovered_control() == null:
 		_set_hovered(_find_interactable(_mouse_position))
 	else:
 		_set_hovered(null)
+	if enabled:
+		_update_cursor()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,6 +84,15 @@ func _set_hovered(target: Interactable) -> void:
 	_hovered = target
 	if _hovered != null:
 		_hovered.set_highlighted(true)
-	Input.set_default_cursor_shape(
-			Input.CURSOR_ARROW if _hovered == null else Input.CURSOR_POINTING_HAND)
+	_update_cursor()
 	hovered_changed.emit(_hovered)
+
+
+func _update_cursor() -> void:
+	var shape: Input.CursorShape = Input.CURSOR_ARROW
+	if camera.is_dragging:
+		shape = Input.CURSOR_DRAG
+	elif _hovered != null:
+		shape = Input.CURSOR_POINTING_HAND
+	if shape != Input.get_current_cursor_shape():
+		Input.set_default_cursor_shape(shape)

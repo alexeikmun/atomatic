@@ -38,6 +38,7 @@ func _on_machine_used(machine: SimMachine) -> void:
 func _on_panels_open_changed(is_open: bool) -> void:
 	_player.controls_enabled = not is_open
 	_pointer.enabled = not is_open
+	_camera.controls_enabled = not is_open
 
 
 func _on_lift_changed(meters: float) -> void:

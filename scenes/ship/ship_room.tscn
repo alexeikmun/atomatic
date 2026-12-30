@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/machines/nucleon_assembler_view.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/machines/exchange_tube_view.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/particles/quark_tube.tscn" id="24"]
+[ext_resource type="Script" path="res://scenes/ship/room_wall.gd" id="25"]
+[ext_resource type="Script" path="res://scenes/ship/room_pillar.gd" id="26"]
 
 [sub_resource type="BoxShape3D" id="shape_floor"]
 size = Vector3(14.8, 1, 9.8)
@@ -30,20 +32,17 @@ top_radius = 2.6
 bottom_radius = 2.6
 height = 0.02
 
-[sub_resource type="BoxMesh" id="mesh_wall_back"]
+[sub_resource type="BoxMesh" id="mesh_wall_long"]
 size = Vector3(14.4, 3.4, 0.4)
 
-[sub_resource type="BoxMesh" id="mesh_wall_side"]
-size = Vector3(0.4, 3.4, 9.4)
+[sub_resource type="BoxMesh" id="mesh_wall_short"]
+size = Vector3(9.4, 3.4, 0.4)
 
-[sub_resource type="BoxMesh" id="mesh_wall_front"]
-size = Vector3(14.4, 0.35, 0.4)
-
-[sub_resource type="CapsuleMesh" id="mesh_trim_x"]
+[sub_resource type="CapsuleMesh" id="mesh_trim_long"]
 radius = 0.28
 height = 14.9
 
-[sub_resource type="CapsuleMesh" id="mesh_trim_z"]
+[sub_resource type="CapsuleMesh" id="mesh_trim_short"]
 radius = 0.28
 height = 9.9
 
@@ -121,60 +120,172 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 1.2)
 mesh = SubResource("mesh_inlay")
 surface_material_override/0 = ExtResource("4")
 
-[node name="WallBack" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -4.7)
-mesh = SubResource("mesh_wall_back")
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Back" type="Node3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.7)
+script = ExtResource("25")
+
+[node name="Body" type="Node3D" parent="Walls/Back"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Back/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("mesh_wall_long")
 surface_material_override/0 = ExtResource("2")
 
-[node name="WallLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 1.7, 0)
+[node name="Decoration" type="Node3D" parent="Walls/Back/Body"]
+
+[node name="WindowLeft" type="Node3D" parent="Walls/Back/Body/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.1, 0.22)
+
+[node name="Frame" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowLeft"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_frame")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Glass" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowLeft"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_glass")
+surface_material_override/0 = ExtResource("7")
+
+[node name="StarA" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.2, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="StarB" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowLeft"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.28, -0.12, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="WindowRight" type="Node3D" parent="Walls/Back/Body/Decoration"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.1, 0.22)
+
+[node name="Frame" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowRight"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_frame")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Glass" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowRight"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_window_glass")
+surface_material_override/0 = ExtResource("7")
+
+[node name="StarA" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.28, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="StarB" type="MeshInstance3D" parent="Walls/Back/Body/Decoration/WindowRight"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.3, -0.2, 0.03)
+mesh = SubResource("mesh_star")
+surface_material_override/0 = ExtResource("6")
+
+[node name="Trim" type="MeshInstance3D" parent="Walls/Back"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("mesh_trim_long")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Front" type="Node3D" parent="Walls"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 4.7)
+script = ExtResource("25")
+
+[node name="Body" type="Node3D" parent="Walls/Front"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Front/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 cast_shadow = 0
-mesh = SubResource("mesh_wall_side")
+mesh = SubResource("mesh_wall_long")
 surface_material_override/0 = ExtResource("2")
 
-[node name="WallRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.7, 0)
+[node name="Decoration" type="Node3D" parent="Walls/Front/Body"]
+
+[node name="Trim" type="MeshInstance3D" parent="Walls/Front"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
 cast_shadow = 0
-mesh = SubResource("mesh_wall_side")
+mesh = SubResource("mesh_trim_long")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Left" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 0, 0)
+script = ExtResource("25")
+
+[node name="Body" type="Node3D" parent="Walls/Left"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Left/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_wall_short")
 surface_material_override/0 = ExtResource("2")
 
-[node name="WallFront" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 4.7)
+[node name="Decoration" type="Node3D" parent="Walls/Left/Body"]
+
+[node name="Trim" type="MeshInstance3D" parent="Walls/Left"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
 cast_shadow = 0
-mesh = SubResource("mesh_wall_front")
+mesh = SubResource("mesh_trim_short")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Right" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.2, 0, 0)
+script = ExtResource("25")
+
+[node name="Body" type="Node3D" parent="Walls/Right"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Right/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_wall_short")
 surface_material_override/0 = ExtResource("2")
 
-[node name="TrimBack" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, -4.7)
-mesh = SubResource("mesh_trim_x")
-surface_material_override/0 = ExtResource("5")
+[node name="Decoration" type="Node3D" parent="Walls/Right/Body"]
 
-[node name="TrimFront" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.35, 4.7)
+[node name="Trim" type="MeshInstance3D" parent="Walls/Right"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
 cast_shadow = 0
-mesh = SubResource("mesh_trim_x")
+mesh = SubResource("mesh_trim_short")
 surface_material_override/0 = ExtResource("5")
 
-[node name="TrimLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -7.2, 3.4, 0)
-cast_shadow = 0
-mesh = SubResource("mesh_trim_z")
-surface_material_override/0 = ExtResource("5")
+[node name="PillarBackLeft" type="Node3D" parent="Walls" node_paths=PackedStringArray("walls")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0, -4.6)
+script = ExtResource("26")
+walls = [NodePath("../Back"), NodePath("../Left")]
 
-[node name="TrimRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 7.2, 3.4, 0)
-cast_shadow = 0
-mesh = SubResource("mesh_trim_z")
-surface_material_override/0 = ExtResource("5")
-
-[node name="PillarBackLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 1.75, -4.6)
+[node name="Mesh" type="MeshInstance3D" parent="Walls/PillarBackLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
 cast_shadow = 0
 mesh = SubResource("mesh_pillar")
 surface_material_override/0 = ExtResource("5")
 
-[node name="PillarBackRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 1.75, -4.6)
+[node name="PillarBackRight" type="Node3D" parent="Walls" node_paths=PackedStringArray("walls")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, -4.6)
+script = ExtResource("26")
+walls = [NodePath("../Back"), NodePath("../Right")]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/PillarBackRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_pillar")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PillarFrontLeft" type="Node3D" parent="Walls" node_paths=PackedStringArray("walls")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0, 4.6)
+script = ExtResource("26")
+walls = [NodePath("../Front"), NodePath("../Left")]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/PillarFrontLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_pillar")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PillarFrontRight" type="Node3D" parent="Walls" node_paths=PackedStringArray("walls")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 4.6)
+script = ExtResource("26")
+walls = [NodePath("../Front"), NodePath("../Right")]
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/PillarFrontRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
 cast_shadow = 0
 mesh = SubResource("mesh_pillar")
 surface_material_override/0 = ExtResource("5")
@@ -182,52 +293,6 @@ surface_material_override/0 = ExtResource("5")
 [node name="LightStrip" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.12, -4.47)
 mesh = SubResource("mesh_strip")
-surface_material_override/0 = ExtResource("6")
-
-[node name="WindowLeft" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.1, -4.48)
-
-[node name="Frame" type="MeshInstance3D" parent="WindowLeft"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("mesh_window_frame")
-surface_material_override/0 = ExtResource("5")
-
-[node name="Glass" type="MeshInstance3D" parent="WindowLeft"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("mesh_window_glass")
-surface_material_override/0 = ExtResource("7")
-
-[node name="StarA" type="MeshInstance3D" parent="WindowLeft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.2, 0.03)
-mesh = SubResource("mesh_star")
-surface_material_override/0 = ExtResource("6")
-
-[node name="StarB" type="MeshInstance3D" parent="WindowLeft"]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.28, -0.12, 0.03)
-mesh = SubResource("mesh_star")
-surface_material_override/0 = ExtResource("6")
-
-[node name="WindowRight" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.1, -4.48)
-
-[node name="Frame" type="MeshInstance3D" parent="WindowRight"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("mesh_window_frame")
-surface_material_override/0 = ExtResource("5")
-
-[node name="Glass" type="MeshInstance3D" parent="WindowRight"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("mesh_window_glass")
-surface_material_override/0 = ExtResource("7")
-
-[node name="StarA" type="MeshInstance3D" parent="WindowRight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.28, 0.03)
-mesh = SubResource("mesh_star")
-surface_material_override/0 = ExtResource("6")
-
-[node name="StarB" type="MeshInstance3D" parent="WindowRight"]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.3, -0.2, 0.03)
-mesh = SubResource("mesh_star")
 surface_material_override/0 = ExtResource("6")
 
 [node name="Slots" type="Node3D" parent="."]

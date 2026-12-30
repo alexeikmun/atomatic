@@ -39,6 +39,8 @@ func _physics_process(delta: float) -> void:
 	if controls_enabled:
 		input = Input.get_vector(
 				&"move_left", &"move_right", &"move_forward", &"move_back")
+		# "Forward" is away from the camera, wherever it is.
+		input = input.rotated(-get_viewport().get_camera_3d().global_rotation.y)
 	if not input.is_zero_approx():
 		stop()
 	var planar: Vector2 = Vector2(velocity.x, velocity.z)

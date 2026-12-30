@@ -69,7 +69,8 @@ func _center_panels() -> void:
 ## Puts the panel on the side of the screen the machine is not on, with the
 ## inventory next to it.
 func _dock_away_from(view: MachineView, panel: GamePanel) -> void:
-	if view.global_position.x < 0.0:
+	var on_screen: Vector2 = get_viewport().get_camera_3d().unproject_position(view.global_position)
+	if on_screen.x < size.x * 0.5:
 		_row.alignment = BoxContainer.ALIGNMENT_END
 		_row.move_child(panel, -1)
 	else:
