@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://c4eyrq3xl8v2f"]
+
+[ext_resource type="Script" path="res://scenes/ui/coin_counter.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+
+[node name="CoinCounter" type="PanelContainer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 14.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Label" type="Label" parent="."]
+unique_name_in_owner = true
+auto_translate_mode = 2

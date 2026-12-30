@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/machines/storage_gauge.gd" id="1"]
 [ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="2"]
 [ext_resource type="Material" path="res://scenes/materials/glass.tres" id="3"]
+[ext_resource type="Script" path="res://scenes/machines/storage_count.gd" id="4"]
 
 [sub_resource type="CylinderMesh" id="s1"]
 top_radius = 0.36
@@ -69,6 +70,7 @@ outline_modulate = Color(0.05, 0.04, 0.12, 1)
 auto_translate_mode = 2
 render_priority = 0
 outline_render_priority = -1
+script = ExtResource("4")
 
 [node name="Inlet" type="Marker3D" parent="."]
 unique_name_in_owner = true

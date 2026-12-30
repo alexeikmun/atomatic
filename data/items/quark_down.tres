@@ -8,3 +8,4 @@ id = &"quark_down"
 name_key = &"ITEM_QUARK_DOWN"
 symbol_key = &"SYMBOL_QUARK_DOWN"
 color = Color(0.25, 0.5, 1, 1)
+max_stack = 99

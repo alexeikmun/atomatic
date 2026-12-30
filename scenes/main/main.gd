@@ -8,36 +8,24 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _pointer: WorldPointer = %WorldPointer
 @onready var _ui: CanvasLayer = %UI
 @onready var _hover_label: HoverLabel = %HoverLabel
-@onready var _backdrop: PanelBackdrop = %PanelBackdrop
-@onready var _craft_panel: CraftPanel = %CraftPanel
-@onready var _bias_panel: BiasPanel = %BiasPanel
+@onready var _coin_counter: CoinCounter = %CoinCounter
+@onready var _panels: PanelLayer = %PanelLayer
 
 
 func _ready() -> void:
 	var simulation: Simulation = Game.simulation
 	_pointer.hovered_changed.connect(_hover_label.show_target)
-	_player.held_items.bind(simulation.carried, simulation.config)
-	_ship.machine_used.connect(_on_machine_used)
+	_player.held_items.bind(simulation.inventory, simulation.config)
+	_coin_counter.bind(simulation.wallet)
+	_panels.bind(simulation)
+	_panels.open_changed.connect(_on_panels_open_changed)
+	_ship.machine_used.connect(_panels.open_machine)
 	_ship.show_simulation(simulation)
-	for panel: MachinePanel in [_craft_panel, _bias_panel]:
-		panel.closed.connect(_set_world_active.bind(true))
-		_backdrop.clicked.connect(panel.close)
-	_set_world_active(true)
 	if OS.is_debug_build():
 		_ui.add_child((load(_DEBUG_SPEED_SCENE) as PackedScene).instantiate())
 
 
-func _on_machine_used(machine: SimMachine) -> void:
-	if machine is AssemblerSim:
-		_set_world_active(false)
-		_craft_panel.open(machine as AssemblerSim, Game.simulation.config)
-	elif machine is GeneratorSim:
-		_set_world_active(false)
-		_bias_panel.open(machine as GeneratorSim)
-
-
 ## The world ignores the player while a panel is open.
-func _set_world_active(is_active: bool) -> void:
-	_player.controls_enabled = is_active
-	_pointer.enabled = is_active
-	_backdrop.visible = not is_active
+func _on_panels_open_changed(is_open: bool) -> void:
+	_player.controls_enabled = not is_open
+	_pointer.enabled = not is_open

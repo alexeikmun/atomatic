@@ -43,5 +43,17 @@ func test_every_text_key_has_english_text() -> void:
 		check(key != &"" and TranslationServer.translate(key) != key, "no text for '%s'" % key)
 
 
+func test_storages_cover_every_item() -> void:
+	var generator: GeneratorSim = generator_of(new_simulation())
+	for item: ItemDef in generator.output_items():
+		check_equal(generator.storage.capacity(item.id), 10, "generator %s" % item.id)
+	var assembler: AssemblerSim = assembler_of(new_simulation())
+	for recipe: RecipeDef in _recipes():
+		for input: ItemAmount in recipe.inputs:
+			check_equal(assembler.inputs.capacity(input.item.id), 20, "input %s" % input.item.id)
+	check_equal(assembler.tray.capacity(), 10, "tray")
+	check(CONFIG.tube.items_per_second > 0.0 and CONFIG.tube.travel_time > 0.0, "tube speed")
+
+
 func _recipes() -> Array[RecipeDef]:
 	return (CONFIG.layout.placements[1].machine as AssemblerDef).recipes

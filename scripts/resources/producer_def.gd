@@ -4,4 +4,5 @@ extends MachineDef
 
 @export var item: ItemDef
 @export var interval: float = 0.0
-@export var capacity: int = 0
+## How many of the item it can hold.
+@export var storage: Array[ItemAmount] = []

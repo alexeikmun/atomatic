@@ -4,7 +4,12 @@ extends RefCounted
 ## and listen to signals to show what happened.
 
 signal machine_added(machine: SimMachine)
-signal matter_sold(count: int, earned: BigNumber)
+signal matter_sold(item_id: StringName, count: int, earned: BigNumber)
+signal link_added(link: LinkSim)
+## The link stopped sending, so its output can be collected by hand again.
+signal link_closed(link: LinkSim)
+## The closed link is empty and gone.
+signal link_removed(link: LinkSim)
 
 ## Absorbs float drift when frame times add up to a whole step.
 const _TIME_EPSILON: float = 1.0e-9
@@ -13,14 +18,17 @@ var config: GameConfig
 var wallet: Wallet
 var shop: Shop
 var goals: GoalTracker
-## What the alien is holding.
-var carried: ItemBuffer
+## What the alien carries.
+var inventory: Inventory
+## Whether machines can be linked. Research will turn this on.
+var tubes_unlocked: bool
 var tick_count: int = 0
 ## Whole steps per normal step. Above 1 only for testing; never saved.
 var speed: int = 1:
 	set(value):
 		speed = maxi(1, value)
 var _machines: Array[SimMachine] = []
+var _links: Array[LinkSim] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _unspent_time: float = 0.0
 
@@ -31,7 +39,8 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	wallet = Wallet.new(BigNumber.from_float(config.starting_coins))
 	shop = Shop.new(config, wallet)
 	goals = GoalTracker.new(config.goals, config.max_small_goals)
-	carried = ItemBuffer.new(config.carry_capacity, ItemBuffer.Limit.TOTAL)
+	inventory = Inventory.new(config)
+	tubes_unlocked = config.tubes_unlocked
 	shop.purchased.connect(_on_purchased)
 	_place_starting_machines()
 
@@ -50,6 +59,9 @@ func step() -> void:
 	tick_count += 1
 	for machine: SimMachine in _machines:
 		machine.tick()
+	for link: LinkSim in _links.duplicate():
+		link.tick()
+		_remove_if_done(link)
 
 
 func machines() -> Array[SimMachine]:
@@ -64,27 +76,97 @@ func find_machine(instance_id: StringName) -> SimMachine:
 	return null
 
 
-## Picks up what fits from an assembler's tray. Returns how many were taken.
-func pick_up_from(assembler: AssemblerSim) -> int:
-	return assembler.tray.move_all_to(carried)
+## Collects an item from a machine's output. What does not fit in the
+## inventory stays there. Returns how many were taken.
+func take(machine: SimMachine, item_id: StringName, slot_index: int = -1) -> int:
+	if is_output_connected(machine, item_id):
+		return 0
+	return _move_to_inventory(machine.output_storage(), item_id, slot_index)
 
 
-## Sells everything sellable the alien carries. Returns the coins earned.
-func sell_carried() -> BigNumber:
-	var sold: int = 0
+func take_all(machine: SimMachine) -> int:
+	var taken: int = 0
+	for item: ItemDef in machine.output_items():
+		taken += take(machine, item.id)
+	return taken
+
+
+## Takes an item back out of a machine's input.
+func take_back(machine: SimMachine, item_id: StringName, slot_index: int = -1) -> int:
+	return _move_to_inventory(machine.input_storage(), item_id, slot_index)
+
+
+## Puts an item into a machine's input, from one slot or from all of them.
+## Returns how many were moved.
+func deposit(machine: SimMachine, item_id: StringName, slot_index: int = -1) -> int:
+	var source: ItemContainer = inventory
+	if slot_index >= 0:
+		source = inventory.slot(slot_index)
+	return ItemContainer.move(source, machine.input_storage(), item_id)
+
+
+func deposit_all(machine: SimMachine) -> int:
+	var moved: int = 0
+	for item: ItemDef in machine.input_items():
+		moved += deposit(machine, item.id)
+	return moved
+
+
+func links() -> Array[LinkSim]:
+	return _links.duplicate()
+
+
+## Whether a tube collects this item, so it cannot be taken by hand.
+func is_output_connected(machine: SimMachine, item_id: StringName) -> bool:
+	return _links.any(func(link: LinkSim) -> bool:
+		return link.from == machine and link.item_id == item_id and not link.is_closed)
+
+
+func can_add_link(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
+	return tubes_unlocked and _has_ports(from, item_id, to) \
+			and not is_output_connected(from, item_id)
+
+
+## Links an output to an input that accepts the same item. Returns null if
+## that is not possible.
+func add_link(from: SimMachine, item_id: StringName, to: SimMachine) -> LinkSim:
+	if not can_add_link(from, item_id, to):
+		return null
+	var link: LinkSim = _new_link(from, item_id, to)
+	_links.append(link)
+	link_added.emit(link)
+	return link
+
+
+## Stops the link. Items already inside still arrive, then it disappears.
+func remove_link(link: LinkSim) -> void:
+	if not _links.has(link) or link.is_closed:
+		return
+	link.close()
+	link_closed.emit(link)
+	_remove_if_done(link)
+
+
+## Sells up to the given amount of one item from the inventory. Returns the
+## coins earned.
+func sell(item_id: StringName, amount: int) -> BigNumber:
+	var item: ItemDef = config.find_item(item_id)
+	var sold: int = mini(amount, inventory.count(item_id))
+	if item == null or not item.is_sellable() or sold <= 0:
+		return BigNumber.zero()
+	inventory.remove(item_id, sold)
+	var earned: BigNumber = BigNumber.from_float(item.sell_value * sold)
+	wallet.earn(earned)
+	matter_sold.emit(item_id, sold, earned)
+	goals.on_sold(sold)
+	return earned
+
+
+## Sells everything the captors buy. Returns the coins earned.
+func sell_all() -> BigNumber:
 	var earned: BigNumber = BigNumber.zero()
-	for item_id: StringName in carried.item_ids():
-		var item: ItemDef = config.find_item(item_id)
-		if item == null or not item.is_sellable():
-			continue
-		var amount: int = carried.count(item_id)
-		carried.remove(item_id, amount)
-		sold += amount
-		earned = earned.plus(BigNumber.from_float(item.sell_value * amount))
-	if sold > 0:
-		wallet.earn(earned)
-		matter_sold.emit(sold, earned)
-		goals.on_sold(sold)
+	for item_id: StringName in inventory.item_ids():
+		earned = earned.plus(sell(item_id, inventory.count(item_id)))
 	return earned
 
 
@@ -102,15 +184,20 @@ func save_state() -> Dictionary:
 			"machine": String(machine.machine_id),
 			"state": machine.save_state(),
 		})
+	var link_data: Array[Dictionary] = []
+	for link: LinkSim in _links:
+		link_data.append(link.save_state())
 	return {
 		"tick": tick_count,
 		# Text, because JSON numbers cannot hold every 64-bit value.
 		"rng_seed": str(_rng.seed),
 		"rng_state": str(_rng.state),
 		"wallet": wallet.save_state(),
-		"carried": carried.save_state(),
+		"inventory": inventory.save_state(),
+		"tubes_unlocked": tubes_unlocked,
 		"goals": goals.save_state(),
 		"machines": machine_data,
+		"links": link_data,
 	}
 
 
@@ -123,21 +210,20 @@ func load_state(data: Dictionary) -> void:
 		_rng.seed = SaveReader.get_text(data, "rng_seed").to_int()
 		_rng.state = rng_state.to_int()
 	wallet.load_state(SaveReader.get_dictionary(data, "wallet"))
-	carried.load_state(SaveReader.get_dictionary(data, "carried"), config)
+	inventory.load_state(SaveReader.get_dictionaries(data, "inventory"))
+	tubes_unlocked = SaveReader.get_bool(data, "tubes_unlocked", tubes_unlocked)
 	goals.load_state(SaveReader.get_dictionary(data, "goals"))
 	for entry: Dictionary in SaveReader.get_dictionaries(data, "machines"):
 		var machine: SimMachine = _find_or_restore(entry)
 		if machine != null:
 			machine.load_state(SaveReader.get_dictionary(entry, "state"), config)
+	for entry: Dictionary in SaveReader.get_dictionaries(data, "links"):
+		_restore_link(entry)
 
 
 func _place_starting_machines() -> void:
 	for placement: MachinePlacementDef in config.layout.placements:
 		_add_machine(placement.machine, placement.instance_id, placement.slot_id)
-	for placement: MachinePlacementDef in config.layout.placements:
-		var generator: GeneratorSim = find_machine(placement.instance_id) as GeneratorSim
-		if generator != null:
-			generator.target = find_machine(placement.feeds) as AssemblerSim
 
 
 func _add_machine(
@@ -174,6 +260,45 @@ func _find_or_restore(entry: Dictionary) -> SimMachine:
 	if offer == null or shop.is_sold_out(offer):
 		return null
 	return _add_purchased(offer, shop.claim_next_slot(offer))
+
+
+func _has_ports(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
+	return from != null and to != null and from != to \
+			and _has_item(from.output_items(), item_id) and _has_item(to.input_items(), item_id)
+
+
+func _has_item(items: Array[ItemDef], item_id: StringName) -> bool:
+	return items.any(func(item: ItemDef) -> bool: return item.id == item_id)
+
+
+func _new_link(from: SimMachine, item_id: StringName, to: SimMachine) -> LinkSim:
+	return LinkSim.new(from, item_id, to, config.tube, config.ticks_per_second)
+
+
+func _restore_link(entry: Dictionary) -> void:
+	var from: SimMachine = find_machine(StringName(SaveReader.get_text(entry, "from")))
+	var to: SimMachine = find_machine(StringName(SaveReader.get_text(entry, "to")))
+	var item_id: StringName = StringName(SaveReader.get_text(entry, "item"))
+	if not _has_ports(from, item_id, to):
+		return
+	var link: LinkSim = _new_link(from, item_id, to)
+	link.load_state(entry)
+	if is_output_connected(from, item_id):
+		link.close()
+	_links.append(link)
+	link_added.emit(link)
+
+
+func _remove_if_done(link: LinkSim) -> void:
+	if link.is_closed and link.travelling_count() == 0:
+		_links.erase(link)
+		link_removed.emit(link)
+
+
+## Fills the chosen slot first, if any, then follows the normal order.
+func _move_to_inventory(from: ItemContainer, item_id: StringName, slot_index: int) -> int:
+	return ItemContainer.move(from, inventory.slot(slot_index), item_id) \
+			+ ItemContainer.move(from, inventory, item_id)
 
 
 func _on_purchased(offer: ShopOfferDef, slot_id: StringName) -> void:

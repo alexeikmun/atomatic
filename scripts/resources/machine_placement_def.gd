@@ -6,5 +6,3 @@ extends Resource
 @export var instance_id: StringName
 @export var machine: MachineDef
 @export var slot_id: StringName
-## Instance ID of the machine that receives this one's output, if any.
-@export var feeds: StringName

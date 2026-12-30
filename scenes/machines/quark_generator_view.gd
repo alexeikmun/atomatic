@@ -1,13 +1,15 @@
 class_name QuarkGeneratorView
 extends MachineView
-## Flashes at the matching outlet for each quark and warns when storage is full.
+## Shows stored quarks, flashes for each new one and warns when storage is full.
 
 const _KNOB_TRAVEL: float = 0.36
 
 var _generator: GeneratorSim
 
-@onready var up_outlet: GlowPop = %UpOutlet
-@onready var down_outlet: GlowPop = %DownOutlet
+@onready var _up_outlet: GlowPop = %UpOutlet
+@onready var _down_outlet: GlowPop = %DownOutlet
+@onready var _up_count: StorageCount = %UpCount
+@onready var _down_count: StorageCount = %DownCount
 @onready var _knob: Node3D = %BiasKnob
 @onready var _badge: StatusBadge = %Badge
 @onready var _lamp: StatusLamp = %Lamp
@@ -16,6 +18,8 @@ var _generator: GeneratorSim
 func bind(simulation: Simulation, machine: SimMachine) -> void:
 	super(simulation, machine)
 	_generator = machine as GeneratorSim
+	_up_count.bind(_generator.storage, _generator.definition.up_item)
+	_down_count.bind(_generator.storage, _generator.definition.down_item)
 	_generator.quark_spawned.connect(_on_quark_spawned)
 	_generator.blocked_changed.connect(_refresh_blocked)
 	_generator.bias_changed.connect(_refresh_bias)
@@ -23,10 +27,15 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 	_refresh_bias()
 
 
-func _on_quark_spawned(item_id: StringName, _transit_seconds: float) -> void:
+func outlet_position(item_id: StringName) -> Vector3:
+	var is_up: bool = item_id == _generator.definition.up_item.id
+	return (_up_outlet if is_up else _down_outlet).global_position
+
+
+func _on_quark_spawned(item_id: StringName) -> void:
 	var is_up: bool = item_id == _generator.definition.up_item.id
 	var item: ItemDef = _generator.definition.up_item if is_up else _generator.definition.down_item
-	(up_outlet if is_up else down_outlet).pop(item.color)
+	(_up_outlet if is_up else _down_outlet).pop(item.color)
 	squash()
 
 

@@ -10,6 +10,8 @@ extends Resource
 @export var color: Color = Color.WHITE
 ## Coins paid per unit. 0 means the captors do not buy it.
 @export var sell_value: float = 0.0
+## Most that fit in one inventory slot.
+@export var max_stack: int = 1
 
 
 func is_sellable() -> bool:

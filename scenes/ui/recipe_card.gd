@@ -6,6 +6,7 @@ extends PanelContainer
 @export var first_repeat_delay: float = 0.35
 @export var repeat_interval: float = 0.12
 @export var icon_scene: PackedScene
+@export var icon_size: float = 34.0
 
 var _assembler: AssemblerSim
 var _config: GameConfig
@@ -94,6 +95,7 @@ func _on_button_down() -> void:
 func _add_icon(item: ItemDef) -> ItemIcon:
 	var icon: ItemIcon = icon_scene.instantiate() as ItemIcon
 	_icons.add_child(icon)
+	icon.custom_minimum_size = Vector2.ONE * icon_size
 	icon.show_item(item)
 	return icon
 

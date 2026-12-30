@@ -4,27 +4,23 @@ const MACHINE: StringName = &"electron_generator"
 const Result := Shop.BuyResult
 
 
-func test_carry_limit_with_mixed_items() -> void:
-	var simulation: Simulation = new_simulation()
-	var tray: ItemBuffer = assembler_of(simulation).tray
-	tray.add(&"proton", 3)
-	tray.add(&"neutron", 4)
-	check_equal(simulation.pick_up_from(assembler_of(simulation)), 5, "takes 5")
-	check_equal(simulation.carried.total(), 5, "carries 5")
-	check_equal(tray.total(), 2, "2 stay in the tray")
-	check_equal(simulation.pick_up_from(assembler_of(simulation)), 0, "hands are full")
-
-
 func test_selling() -> void:
 	var simulation: Simulation = new_simulation()
-	check(simulation.sell_carried().is_zero(), "nothing to sell")
-	simulation.carried.add(&"proton", 2)
-	simulation.carried.add(&"neutron", 1)
-	simulation.carried.add(&"electron", 1)
-	check_number(simulation.sell_carried(), "3e0", "1 coin per nucleon")
-	check_number(simulation.wallet.coins, "3e0", "coins received")
-	check_equal(simulation.carried.count(&"electron"), 1, "electrons have no buyer")
-	check_equal(simulation.carried.total(), 1, "nucleons are gone")
+	check(simulation.sell_all().is_zero(), "nothing to sell")
+	simulation.inventory.add(&"proton", 7)
+	simulation.inventory.add(&"neutron", 3)
+	simulation.inventory.add(&"electron", 1)
+	check_number(simulation.sell(&"proton", 2), "2e0", "sell only 2")
+	check_equal(simulation.inventory.count(&"proton"), 5, "5 protons are left")
+	check_number(simulation.sell(&"proton", 99), "5e0", "never more than carried")
+	for amount: int in [0, -4]:
+		check(simulation.sell(&"neutron", amount).is_zero(), "selling %d" % amount)
+	check(simulation.sell(&"electron", 1).is_zero(), "electrons have no buyer")
+	check(simulation.sell(&"gold", 1).is_zero(), "unknown item")
+	check_number(simulation.sell_all(), "3e0", "sell the rest")
+	check_number(simulation.wallet.coins, "1e1", "coins received")
+	check_equal(simulation.inventory.item_ids(), [&"electron"] as Array[StringName],
+			"electron stays")
 
 
 func test_not_enough_coins() -> void:
@@ -41,8 +37,8 @@ func test_not_enough_coins() -> void:
 func test_buying_with_exact_coins_from_sales() -> void:
 	var simulation: Simulation = new_simulation()
 	for i: int in 10:
-		simulation.carried.add(&"proton")
-		simulation.sell_carried()
+		simulation.inventory.add(&"proton")
+		simulation.sell_all()
 	check_equal(simulation.buy(MACHINE), Result.OK, "10 single sales pay for it")
 	check(simulation.wallet.coins.is_zero(), "no coins left")
 	check_number(simulation.wallet.total_earned, "1e1", "total earned is kept")

@@ -13,7 +13,7 @@ var _ticks_left: int
 func _init(new_definition: ProducerDef, ticks_per_second: int) -> void:
 	super(new_definition, ticks_per_second)
 	definition = new_definition
-	storage = ItemBuffer.new(definition.capacity, ItemBuffer.Limit.TOTAL)
+	storage = ItemBuffer.with_limits(definition.storage)
 	_interval_ticks = maxi(1, _to_ticks(definition.interval))
 	_ticks_left = _interval_ticks
 
@@ -25,6 +25,14 @@ func tick() -> void:
 	_ticks_left = _interval_ticks
 	if storage.add(definition.item.id) > 0:
 		item_produced.emit(definition.item.id)
+
+
+func output_storage() -> ItemBuffer:
+	return storage
+
+
+func output_items() -> Array[ItemDef]:
+	return [definition.item]
 
 
 func save_state() -> Dictionary:

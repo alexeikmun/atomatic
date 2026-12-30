@@ -1,24 +1,25 @@
 class_name ItemDisplay
 extends Node3D
-## Shows the contents of an ItemBuffer, one particle per child Marker3D.
+## Shows what a container holds, one particle per child Marker3D. If there is
+## more than fits, it shows a mix of all the kinds inside.
 
 @export var particle_scene: PackedScene
 @export var particle_radius: float = 0.15
 
-var _buffer: ItemBuffer
+var _container: ItemContainer
 var _config: GameConfig
 var _particles: Array[ParticleVisual] = []
 var _shown: Array[StringName] = []
 
 
-func bind(buffer: ItemBuffer, config: GameConfig) -> void:
-	if _buffer != null:
-		_buffer.changed.disconnect(_refresh)
-	_buffer = buffer
+func bind(container: ItemContainer, config: GameConfig) -> void:
+	if _container != null:
+		_container.changed.disconnect(_refresh)
+	_container = container
 	_config = config
 	if _particles.is_empty():
 		_create_particles()
-	_buffer.changed.connect(_refresh)
+	_container.changed.connect(_refresh)
 	_refresh()
 
 
@@ -38,9 +39,7 @@ func _create_particles() -> void:
 
 ## Keeps particles in place where possible and pops in only the new ones.
 func _refresh() -> void:
-	var remaining: Dictionary[StringName, int] = {}
-	for item_id: StringName in _buffer.item_ids():
-		remaining[item_id] = _buffer.count(item_id)
+	var remaining: Dictionary[StringName, int] = _choose_items()
 	var next: Array[StringName] = []
 	for item_id: StringName in _shown:
 		if remaining.get(item_id, 0) > 0:
@@ -58,3 +57,19 @@ func _refresh() -> void:
 		if i >= first_new:
 			_particles[i].pop()
 	_shown = next
+
+
+## Picks one of each kind in turn until every marker is used.
+func _choose_items() -> Dictionary[StringName, int]:
+	var chosen: Dictionary[StringName, int] = {}
+	var free_markers: int = _particles.size()
+	var found_more: bool = true
+	while found_more:
+		found_more = false
+		for item_id: StringName in _container.item_ids():
+			var amount: int = chosen.get(item_id, 0)
+			if free_markers > 0 and amount < _container.count(item_id):
+				chosen[item_id] = amount + 1
+				free_markers -= 1
+				found_more = true
+	return chosen

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TubeDef" format=3 uid="uid://b6cvlyem1xwxs"]
+
+[ext_resource type="Script" path="res://scripts/resources/tube_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+items_per_second = 2.0
+travel_time = 1.5

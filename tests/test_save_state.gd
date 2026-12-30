@@ -13,11 +13,8 @@ func test_round_trip_through_json() -> void:
 
 
 func test_loaded_game_continues_the_same_way() -> void:
-	var config: GameConfig = editable_config()
-	# Without travel time both games hold the same quarks at every tick.
-	(config.layout.placements[0].machine as GeneratorDef).transit_time = 0.0
-	var original: Simulation = _played_simulation(config)
-	var restored: Simulation = _reload(original, config)
+	var original: Simulation = _played_simulation(CONFIG)
+	var restored: Simulation = _reload(original, CONFIG)
 	run_seconds(original, 30.0)
 	run_seconds(restored, 30.0)
 	check_equal(_as_json(restored), _as_json(original), "same future, random rolls included")
@@ -32,12 +29,23 @@ func test_only_stable_ids_are_saved() -> void:
 		check(text.contains('"%s"' % id), "save should contain '%s'" % id)
 
 
-func test_travelling_quarks_are_saved_as_arrived() -> void:
+func test_inventory_keeps_its_arrangement() -> void:
 	var simulation: Simulation = new_simulation()
-	run_seconds(simulation, 1.0)
-	check_equal(assembler_of(simulation).inputs.total(), 0, "still in the tube")
-	var restored: AssemblerSim = assembler_of(_reload(simulation, CONFIG))
-	check_equal(restored.inputs.total(), 1, "stored after loading")
+	simulation.inventory.expand_to(12)
+	simulation.inventory.slot(2).add(&"proton", 40)
+	simulation.inventory.slot(11).add(&"proton", 7)
+	var restored: Inventory = _reload(simulation, CONFIG).inventory
+	check_equal(restored.slot_count(), 12, "extra slots are kept")
+	check_equal(restored.slot(2).amount, 40, "first stack in place")
+	check_equal(restored.slot(11).amount, 7, "second stack in place")
+	check_equal(restored.total(), 47, "nothing else")
+
+
+func test_unlocked_tubes_are_saved() -> void:
+	var simulation: Simulation = new_simulation()
+	check(not _reload(simulation, CONFIG).tubes_unlocked, "locked")
+	simulation.tubes_unlocked = true
+	check(_reload(simulation, CONFIG).tubes_unlocked, "unlocked")
 
 
 func test_craft_in_progress_is_saved() -> void:
@@ -59,7 +67,9 @@ func test_craft_in_progress_is_saved() -> void:
 func test_unknown_ids_and_bad_values_are_ignored() -> void:
 	var simulation: Simulation = new_simulation()
 	simulation.load_state({
-		"tick": "soon", "rng_state": [], "carried": {"unobtainium": 3, "proton": 999},
+		"tick": "soon", "rng_state": [],
+		"inventory": [{"item": "unobtainium", "count": 3}, {"item": "proton", "count": 999},
+				{"item": "neutron", "count": -2}, {}],
 		"wallet": {"coins": "lots", "total_earned": "-5e0"},
 		"goals": {"escape": 1, "craft_proton": -4},
 		"machines": [
@@ -70,7 +80,7 @@ func test_unknown_ids_and_bad_values_are_ignored() -> void:
 		],
 	})
 	check_equal(simulation.machines().size(), 3, "no unknown machines")
-	check_equal(simulation.carried.total(), 5, "limits still apply to carried items")
+	check_equal(simulation.inventory.total(), 99, "stack limit still applies")
 	check(simulation.wallet.coins.is_zero(), "bad coins keep the default")
 	check_equal(assembler_of(simulation).inputs.count(&"quark_up"), 20, "input limit applies")
 	check_equal(simulation.goals.small_goals().size(), 3, "goals are untouched")
@@ -86,10 +96,14 @@ func _played_simulation(config: GameConfig) -> Simulation:
 	simulation.buy(&"electron_generator")
 	run_seconds(simulation, 25.35)
 	var assembler: AssemblerSim = assembler_of(simulation)
+	simulation.take_all(generator_of(simulation))
+	simulation.deposit_all(assembler)
+	simulation.take(simulation.find_machine(&"electron_generator_1"), &"electron")
 	assembler.craft(&"proton")
 	assembler.craft(&"neutron")
-	simulation.pick_up_from(assembler)
+	simulation.take_all(assembler)
 	assembler.craft(&"proton")
+	run_seconds(simulation, 3.0)
 	generator_of(simulation).set_bias_level(3)
 	generator_of(simulation).set_up_chance(0.7)
 	return simulation

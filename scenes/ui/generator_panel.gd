@@ -1,9 +1,11 @@
-class_name BiasPanel
-extends MachinePanel
-## Shows a generator's up/down slider. Locked until its bias level is above 0.
+class_name GeneratorPanel
+extends GamePanel
+## A generator's stored quarks and its up/down slider. The slider is locked
+## until the bias level is above 0.
 
 var _generator: GeneratorSim
 
+@onready var _storage: StorageSection = %Storage
 @onready var _slider: HSlider = %Slider
 @onready var _up_icon: ItemIcon = %UpIcon
 @onready var _down_icon: ItemIcon = %DownIcon
@@ -17,11 +19,12 @@ func _ready() -> void:
 	_slider.value_changed.connect(_on_slider_changed)
 
 
-func open(generator: GeneratorSim) -> void:
+func open(simulation: Simulation, generator: GeneratorSim) -> void:
 	if _generator != null:
 		_generator.bias_changed.disconnect(_refresh)
 	_generator = generator
 	_generator.bias_changed.connect(_refresh)
+	_storage.show_machine(simulation, generator)
 	_up_icon.show_item(generator.definition.up_item)
 	_down_icon.show_item(generator.definition.down_item)
 	_refresh()

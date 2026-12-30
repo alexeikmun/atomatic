@@ -85,10 +85,10 @@ corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="card"]
-content_margin_left = 16.0
-content_margin_top = 14.0
-content_margin_right = 16.0
-content_margin_bottom = 14.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 bg_color = Color(0.18, 0.17, 0.3, 1)
 border_width_left = 2
 border_width_top = 2
@@ -117,10 +117,10 @@ corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 
 [sub_resource type="StyleBoxFlat" id="machine_panel"]
-content_margin_left = 24.0
-content_margin_top = 16.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
 bg_color = Color(0.12, 0.11, 0.21, 0.94)
 border_width_left = 3
 border_width_top = 3
@@ -158,6 +158,74 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="StyleBoxFlat" id="slot"]
+content_margin_left = 3.0
+content_margin_top = 4.0
+content_margin_right = 3.0
+content_margin_bottom = 4.0
+bg_color = Color(0.07, 0.065, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.28, 0.46, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="small"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.62, 0.9, 0.78, 1)
+border_width_bottom = 4
+border_color = Color(0.4, 0.68, 0.57, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="small_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.72, 0.97, 0.86, 1)
+border_width_bottom = 4
+border_color = Color(0.4, 0.68, 0.57, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="small_pressed"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.52, 0.8, 0.68, 1)
+border_width_bottom = 1
+border_color = Color(0.4, 0.68, 0.57, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="small_disabled"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.27, 0.26, 0.38, 1)
+border_width_bottom = 4
+border_color = Color(0.2, 0.19, 0.3, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -184,3 +252,11 @@ HSlider/styles/grabber_area = SubResource("empty")
 HSlider/styles/grabber_area_highlight = SubResource("empty")
 MachinePanel/base_type = &"PanelContainer"
 MachinePanel/styles/panel = SubResource("machine_panel")
+Slot/base_type = &"PanelContainer"
+Slot/styles/panel = SubResource("slot")
+SmallButton/base_type = &"Button"
+SmallButton/font_sizes/font_size = 17
+SmallButton/styles/disabled = SubResource("small_disabled")
+SmallButton/styles/hover = SubResource("small_hover")
+SmallButton/styles/normal = SubResource("small")
+SmallButton/styles/pressed = SubResource("small_pressed")

@@ -1,73 +1,70 @@
 class_name ItemBuffer
-extends RefCounted
-## Holds items by ID, up to a limit.
+extends ItemContainer
+## A machine's storage. Either each item has its own capacity, or all items
+## share one.
 
-signal changed
-
-enum Limit {
-	PER_ITEM,  ## Each item has its own capacity.
-	TOTAL,  ## All items share the capacity.
-}
-
-var capacity: int
-var _limit: Limit
+## True if all items share one capacity.
+var is_shared: bool = false
+var _shared_capacity: int = 0
+var _capacities: Dictionary[StringName, int] = {}
 var _counts: Dictionary[StringName, int] = {}
+## Space held for items that are on their way here.
+var _reserved: Dictionary[StringName, int] = {}
 
 
-func _init(new_capacity: int, limit: Limit) -> void:
-	capacity = new_capacity
-	_limit = limit
+## Accepts only the listed items, each up to its own amount.
+static func with_limits(limits: Array[ItemAmount]) -> ItemBuffer:
+	var buffer: ItemBuffer = ItemBuffer.new()
+	for limit: ItemAmount in limits:
+		buffer._capacities[limit.item.id] = limit.count
+	return buffer
+
+
+## Accepts any item, up to a common total.
+static func with_shared_limit(new_capacity: int) -> ItemBuffer:
+	var buffer: ItemBuffer = ItemBuffer.new()
+	buffer.is_shared = true
+	buffer._shared_capacity = new_capacity
+	return buffer
+
+
+## The most of an item that could ever be stored.
+func capacity(item_id: StringName = &"") -> int:
+	return _shared_capacity if is_shared else _capacities.get(item_id, 0)
 
 
 func count(item_id: StringName) -> int:
 	return _counts.get(item_id, 0)
 
 
-func total() -> int:
-	var sum: int = 0
-	for amount: int in _counts.values():
-		sum += amount
-	return sum
-
-
 func free_space(item_id: StringName) -> int:
-	var used: int = count(item_id) if _limit == Limit.PER_ITEM else total()
-	return maxi(0, capacity - used)
+	var used: int = count(item_id) + _reserved.get(item_id, 0)
+	if is_shared:
+		used = total()
+		for amount: int in _reserved.values():
+			used += amount
+	return maxi(0, capacity(item_id) - used)
 
 
 func item_ids() -> Array[StringName]:
 	return _counts.keys()
 
 
-## Adds what fits and returns how many were added.
-func add(item_id: StringName, amount: int = 1) -> int:
-	var added: int = clampi(amount, 0, free_space(item_id))
-	if added > 0:
-		_counts[item_id] = count(item_id) + added
-		changed.emit()
-	return added
-
-
-## Removes the full amount, or nothing if there is not enough.
-func remove(item_id: StringName, amount: int = 1) -> bool:
-	if amount <= 0 or count(item_id) < amount:
+## Holds a place for one item that will arrive later. False if there is none.
+func reserve(item_id: StringName) -> bool:
+	if free_space(item_id) <= 0:
 		return false
-	_counts[item_id] -= amount
-	if _counts[item_id] == 0:
-		_counts.erase(item_id)
-	changed.emit()
+	_reserved[item_id] = _reserved.get(item_id, 0) + 1
 	return true
 
 
-## Moves as much as fits into another buffer and returns how many moved.
-func move_all_to(target: ItemBuffer) -> int:
-	var moved: int = 0
-	for item_id: StringName in item_ids():
-		var accepted: int = target.add(item_id, count(item_id))
-		if accepted > 0:
-			remove(item_id, accepted)
-			moved += accepted
-	return moved
+## Stores an item in the place held for it.
+func add_reserved(item_id: StringName) -> void:
+	_reserved[item_id] -= 1
+	if _reserved[item_id] == 0:
+		_reserved.erase(item_id)
+	_put(item_id, 1)
+	changed.emit()
 
 
 func save_state() -> Dictionary:
@@ -80,6 +77,20 @@ func save_state() -> Dictionary:
 ## Replaces the contents. Unknown items are dropped and limits still apply.
 func load_state(data: Dictionary, config: GameConfig) -> void:
 	_counts.clear()
+	_reserved.clear()
 	for item: ItemDef in config.items:
-		add(item.id, SaveReader.get_int(data, String(item.id)))
+		var amount: int = SaveReader.get_int(data, String(item.id))
+		amount = clampi(amount, 0, free_space(item.id))
+		if amount > 0:
+			_put(item.id, amount)
 	changed.emit()
+
+
+func _put(item_id: StringName, amount: int) -> void:
+	_counts[item_id] = count(item_id) + amount
+
+
+func _take(item_id: StringName, amount: int) -> void:
+	_counts[item_id] -= amount
+	if _counts[item_id] == 0:
+		_counts.erase(item_id)

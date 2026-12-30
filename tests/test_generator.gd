@@ -47,52 +47,42 @@ func test_level_five_allows_a_single_type() -> void:
 		check_equal(_spawned, {wanted: 500} as Dictionary[StringName, int], "chance %s" % chance)
 
 
-func test_full_buffer_skips_the_spawn() -> void:
+func test_full_storage_skips_the_spawn() -> void:
 	var simulation: Simulation = _watched_simulation(CONFIG)
-	var assembler: AssemblerSim = assembler_of(simulation)
-	assembler.inputs.add(&"quark_up", 20)
+	var storage: ItemBuffer = generator_of(simulation).storage
+	storage.add(&"quark_up", 10)
 	run_seconds(simulation, 200.0)
-	check_equal(assembler.inputs.count(&"quark_up"), 20, "full type stays at 20")
-	check_equal(assembler.inputs.count(&"quark_down"), 20, "other type still fills to 20")
+	check_equal(storage.count(&"quark_up"), 10, "full type stays at 10")
+	check_equal(storage.count(&"quark_down"), 10, "other type still fills to 10")
 	check(not _spawned.has(&"quark_up"), "no up quark was spawned")
-	check_equal(_spawned[&"quark_down"], 20, "only as many down quarks as fit")
+	check_equal(_spawned[&"quark_down"], 10, "only as many down quarks as fit")
 	check_equal(_total(_spawned) + _total(_skipped), 200, "every second spawned or skipped")
 
 
-func test_travelling_quarks_hold_their_place() -> void:
-	var assembler: AssemblerSim = assembler_of(new_simulation())
-	assembler.inputs.add(&"quark_up", 18)
-	check(assembler.send(&"quark_up", 30), "19th fits")
-	check(assembler.send(&"quark_up", 30), "20th fits")
-	check(not assembler.send(&"quark_up", 30), "21st is refused while two travel")
-	check(assembler.send(&"quark_down", 30), "other type is unaffected")
-	for i: int in 29:
-		assembler.tick()
-	check_equal(assembler.inputs.count(&"quark_up"), 18, "still travelling")
-	assembler.tick()
-	check_equal(assembler.inputs.count(&"quark_up"), 20, "arrived")
-	check_equal(assembler.in_transit_count(&"quark_up"), 0, "tube is empty")
+func test_taking_quarks_makes_room() -> void:
+	var simulation: Simulation = _watched_simulation(CONFIG)
+	run_seconds(simulation, 200.0)
+	check_equal(_total(_spawned), 20, "stops when both are full")
+	check_equal(simulation.take_all(generator_of(simulation)), 20, "collected by hand")
+	run_seconds(simulation, 5.0)
+	check_equal(_total(_spawned), 25, "spawns again")
 
 
 func test_reports_blocked_items() -> void:
-	var simulation: Simulation = new_simulation()
-	var generator: GeneratorSim = generator_of(simulation)
-	var inputs: ItemBuffer = assembler_of(simulation).inputs
+	var generator: GeneratorSim = generator_of(new_simulation())
 	generator.blocked_changed.connect(_on_blocked_changed)
-	run_steps(simulation, 5)
+	generator.storage.add(&"quark_up", 9)
 	check(generator.blocked_items.is_empty(), "free at first")
 	check_equal(_blocked_changes, 0, "no signal without a change")
-	inputs.add(&"quark_up", 20)
-	run_steps(simulation, 5)
+	generator.storage.add(&"quark_up", 1)
 	check_equal(generator.blocked_items, [&"quark_up"] as Array[StringName], "up is full")
-	inputs.add(&"quark_down", 20)
-	run_steps(simulation, 5)
+	generator.storage.add(&"quark_down", 10)
 	check_equal(generator.blocked_items.size(), 2, "both are full")
-	inputs.remove(&"quark_up", 5)
-	inputs.remove(&"quark_down", 5)
-	run_steps(simulation, 1)
+	generator.storage.remove(&"quark_up", 5)
+	check_equal(generator.blocked_items, [&"quark_down"] as Array[StringName], "down is still full")
+	generator.storage.remove(&"quark_down", 5)
 	check(generator.blocked_items.is_empty(), "free again")
-	check_equal(_blocked_changes, 3, "one signal per change")
+	check_equal(_blocked_changes, 4, "one signal per change")
 
 
 func _on_blocked_changed() -> void:
@@ -101,7 +91,8 @@ func _on_blocked_changed() -> void:
 
 func _roomy_config() -> GameConfig:
 	var config: GameConfig = editable_config()
-	(config.layout.placements[1].machine as AssemblerDef).input_capacity = 1_000_000
+	for limit: ItemAmount in (config.layout.placements[0].machine as GeneratorDef).storage:
+		limit.count = 1_000_000
 	return config
 
 
@@ -112,7 +103,7 @@ func _watched_simulation(config: GameConfig) -> Simulation:
 	return simulation
 
 
-func _on_spawned(item_id: StringName, _seconds: float) -> void:
+func _on_spawned(item_id: StringName) -> void:
 	_spawned[item_id] = _spawned.get(item_id, 0) + 1
 
 

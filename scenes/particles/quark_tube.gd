@@ -1,6 +1,6 @@
 class_name QuarkTube
 extends Path3D
-## A glass tube between two machines, with one kind of quark travelling in it.
+## A glass tube between two machines that shows the items of one link.
 
 const _BEND_RADIUS: float = 0.45
 ## Bezier handle length that makes a quarter circle.
@@ -8,7 +8,7 @@ const _ARC_HANDLE: float = 0.5523
 
 @export var particle_scene: PackedScene
 @export var particle_radius: float = 0.15
-## Quarks beyond this are simulated but not drawn.
+## Items beyond this are simulated but not drawn.
 @export var max_visible: int = 12
 
 var _simulation: Simulation
@@ -36,28 +36,33 @@ func _process(delta: float) -> void:
 
 ## Runs from one point up to the given height, across, and down to the other.
 func setup(
-		simulation: Simulation, generator: GeneratorSim, item: ItemDef,
-		from: Vector3, to: Vector3, height: float
+		simulation: Simulation, link: LinkSim, from: Vector3, to: Vector3, height: float
 ) -> void:
 	_simulation = simulation
-	_item = item
+	_item = simulation.config.find_item(link.item_id)
 	_build_curve(from, to, height)
 	var material: StandardMaterial3D = _glass.material as StandardMaterial3D
-	material.albedo_color = Color(item.color.lerp(Color.WHITE, 0.5), material.albedo_color.a)
-	generator.quark_spawned.connect(_on_quark_spawned)
+	material.albedo_color = Color(_item.color.lerp(Color.WHITE, 0.5), material.albedo_color.a)
+	_seconds = maxf(link.definition.travel_time, 0.001)
+	link.item_sent.connect(_on_item_sent)
+	for progress: float in link.travelling_progress():
+		_add_travelling(progress)
 
 
-func _on_quark_spawned(item_id: StringName, transit_seconds: float) -> void:
-	if item_id != _item.id or transit_seconds <= 0.0:
-		return
+func _on_item_sent(travel_seconds: float) -> void:
+	if travel_seconds > 0.0:
+		_seconds = travel_seconds
+		_add_travelling(0.0)
+
+
+func _add_travelling(progress: float) -> void:
 	var particle: ParticleVisual = _take_particle()
 	if particle == null:
 		return
-	_seconds = transit_seconds
 	particle.show_item(_item, particle_radius)
 	_travelling.append(particle)
-	_progress.append(0.0)
-	_place(particle, 0.0)
+	_progress.append(progress)
+	_place(particle, progress)
 
 
 ## Null when the visible limit is reached.

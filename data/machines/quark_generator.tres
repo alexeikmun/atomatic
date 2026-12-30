@@ -3,13 +3,24 @@
 [ext_resource type="Resource" path="res://data/items/quark_down.tres" id="1_h0kko"]
 [ext_resource type="Script" path="res://scripts/resources/generator_def.gd" id="2_pbfsc"]
 [ext_resource type="Resource" path="res://data/items/quark_up.tres" id="3_s852b"]
+[ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
+
+[sub_resource type="Resource" id="limit_0"]
+script = ExtResource("90_amount")
+item = ExtResource("3_s852b")
+count = 10
+
+[sub_resource type="Resource" id="limit_1"]
+script = ExtResource("90_amount")
+item = ExtResource("1_h0kko")
+count = 10
 
 [resource]
 script = ExtResource("2_pbfsc")
 up_item = ExtResource("3_s852b")
 down_item = ExtResource("1_h0kko")
 spawn_interval = 1.0
-transit_time = 1.5
+storage = Array[ExtResource("90_amount")]([SubResource("limit_0"), SubResource("limit_1")])
 max_bias_level = 5
 bias_range_per_level = 0.1
 id = &"quark_generator"

@@ -1,26 +1,43 @@
 class_name CraftPanel
-extends MachinePanel
-## Lists an assembler's recipes and its current stock.
+extends GamePanel
+## An assembler's inputs, recipes and tray, from left to right.
 
 @export var card_scene: PackedScene
 
+var _simulation: Simulation
 var _assembler: AssemblerSim
 var _cards: Array[RecipeCard] = []
 var _refresh_queued: bool = false
 
-@onready var _card_row: HBoxContainer = %Cards
-@onready var _tray_label: Label = %TrayLabel
+@onready var _inputs: StorageSection = %Inputs
+@onready var _tray: StorageSection = %Tray
+@onready var _card_box: VBoxContainer = %Cards
 
 
-func open(assembler: AssemblerSim, config: GameConfig) -> void:
+func open(simulation: Simulation, assembler: AssemblerSim) -> void:
+	_simulation = simulation
 	if assembler != _assembler:
-		_show_assembler(assembler, config)
+		_show_assembler(assembler)
+	_inputs.show_machine(simulation, assembler)
+	_tray.show_machine(simulation, assembler)
 	_refresh()
 	show()
 	_cards[0].focus_button()
 
 
-func _show_assembler(assembler: AssemblerSim, config: GameConfig) -> void:
+## Anywhere on the panel works for quarks from the inventory.
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	var drag: StackDrag = data as StackDrag
+	return drag != null and drag.machine == null \
+			and _assembler.inputs.free_space(drag.item_id) > 0
+
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	var drag: StackDrag = data as StackDrag
+	_simulation.deposit(_assembler, drag.item_id, drag.slot_index)
+
+
+func _show_assembler(assembler: AssemblerSim) -> void:
 	if _assembler != null:
 		_assembler.inputs.changed.disconnect(_queue_refresh)
 		_assembler.tray.changed.disconnect(_queue_refresh)
@@ -36,8 +53,8 @@ func _show_assembler(assembler: AssemblerSim, config: GameConfig) -> void:
 	_assembler.craft_finished.connect(_on_craft_event)
 	for recipe: RecipeDef in assembler.definition.recipes:
 		var card: RecipeCard = card_scene.instantiate() as RecipeCard
-		_card_row.add_child(card)
-		card.setup(assembler, recipe, config)
+		_card_box.add_child(card)
+		card.setup(assembler, recipe, _simulation.config)
 		_cards.append(card)
 
 
@@ -54,8 +71,5 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
-	_tray_label.text = tr(&"CRAFT_TRAY").format({
-		"count": _assembler.tray.total(), "capacity": _assembler.tray.capacity,
-	})
 	for card: RecipeCard in _cards:
 		card.refresh()

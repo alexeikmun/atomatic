@@ -2,11 +2,17 @@
 
 [ext_resource type="Resource" path="res://data/items/electron.tres" id="1_36131"]
 [ext_resource type="Script" path="res://scripts/resources/producer_def.gd" id="2_cc2gk"]
+[ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
+
+[sub_resource type="Resource" id="limit_0"]
+script = ExtResource("90_amount")
+item = ExtResource("1_36131")
+count = 50
 
 [resource]
 script = ExtResource("2_cc2gk")
 item = ExtResource("1_36131")
 interval = 2.0
-capacity = 50
+storage = Array[ExtResource("90_amount")]([SubResource("limit_0")])
 id = &"electron_generator"
 name_key = &"MACHINE_ELECTRON_GENERATOR"

@@ -18,6 +18,16 @@ func bind(_simulation: Simulation, machine: SimMachine) -> void:
 	interactable.interacted.connect(used.emit.bind(machine))
 
 
+## Where a tube for this item leaves the machine.
+func outlet_position(_item_id: StringName) -> Vector3:
+	return interactable.label_point()
+
+
+## Where a tube for this item enters the machine.
+func inlet_position(_item_id: StringName) -> Vector3:
+	return interactable.label_point()
+
+
 ## Squashes and springs back. The amount is a fraction of the height.
 func squash(amount: float = 0.1) -> void:
 	if _squash != null:

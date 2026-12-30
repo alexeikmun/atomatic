@@ -10,7 +10,6 @@ enum CraftResult { OK, UNKNOWN_RECIPE, BUSY, MISSING_INPUTS, TRAY_FULL }
 var definition: AssemblerDef
 var inputs: ItemBuffer
 var tray: ItemBuffer
-var _in_transit: Array[TransitItem] = []
 var _active_recipe: RecipeDef = null
 var _craft_ticks_left: int = 0
 
@@ -18,34 +17,39 @@ var _craft_ticks_left: int = 0
 func _init(new_definition: AssemblerDef, ticks_per_second: int) -> void:
 	super(new_definition, ticks_per_second)
 	definition = new_definition
-	inputs = ItemBuffer.new(definition.input_capacity, ItemBuffer.Limit.PER_ITEM)
-	tray = ItemBuffer.new(definition.tray_capacity, ItemBuffer.Limit.TOTAL)
+	inputs = ItemBuffer.with_limits(definition.input_storage)
+	tray = ItemBuffer.with_shared_limit(definition.tray_capacity)
 
 
 func tick() -> void:
-	_advance_transit()
 	_advance_craft()
 
 
-## Sends one item through the tube. It holds a place in storage while it
-## travels. Returns false if there is no room.
-func send(item_id: StringName, transit_ticks: int) -> bool:
-	if not has_room(item_id):
-		return false
-	if transit_ticks <= 0:
-		inputs.add(item_id)
-	else:
-		_in_transit.append(TransitItem.new(item_id, transit_ticks))
-	return true
+func input_storage() -> ItemBuffer:
+	return inputs
 
 
-## Whether one more item fits, counting those still travelling.
-func has_room(item_id: StringName) -> bool:
-	return inputs.free_space(item_id) > in_transit_count(item_id)
+func input_items() -> Array[ItemDef]:
+	var items: Array[ItemDef] = []
+	for limit: ItemAmount in definition.input_storage:
+		items.append(limit.item)
+	return items
+
+
+func output_storage() -> ItemBuffer:
+	return tray
+
+
+func output_items() -> Array[ItemDef]:
+	var items: Array[ItemDef] = []
+	for recipe: RecipeDef in definition.recipes:
+		if not items.has(recipe.output.item):
+			items.append(recipe.output.item)
+	return items
 
 
 func is_tray_full() -> bool:
-	return tray.total() >= tray.capacity
+	return tray.total() >= tray.capacity()
 
 
 ## How many of each input are lacking for a recipe. Empty if none are.
@@ -56,14 +60,6 @@ func missing_inputs(recipe: RecipeDef) -> Dictionary[StringName, int]:
 		if lacking > 0:
 			missing[input.item.id] = lacking
 	return missing
-
-
-func in_transit_count(item_id: StringName) -> int:
-	var found: int = 0
-	for item: TransitItem in _in_transit:
-		if item.item_id == item_id:
-			found += 1
-	return found
 
 
 func is_crafting() -> bool:
@@ -109,13 +105,8 @@ func craft(recipe_id: StringName) -> CraftResult:
 	return result
 
 
-## Travelling items are saved as if they had already arrived.
 func save_state() -> Dictionary:
-	var stored: Dictionary = inputs.save_state()
-	for item: TransitItem in _in_transit:
-		var key: String = String(item.item_id)
-		stored[key] = SaveReader.get_int(stored, key) + 1
-	var data: Dictionary = {"inputs": stored, "tray": tray.save_state()}
+	var data: Dictionary = {"inputs": inputs.save_state(), "tray": tray.save_state()}
 	if _active_recipe != null:
 		data["recipe"] = String(_active_recipe.id)
 		data["craft_ticks_left"] = _craft_ticks_left
@@ -123,7 +114,6 @@ func save_state() -> Dictionary:
 
 
 func load_state(data: Dictionary, config: GameConfig) -> void:
-	_in_transit.clear()
 	inputs.load_state(SaveReader.get_dictionary(data, "inputs"), config)
 	tray.load_state(SaveReader.get_dictionary(data, "tray"), config)
 	_active_recipe = _find_recipe(StringName(SaveReader.get_text(data, "recipe")))
@@ -132,17 +122,6 @@ func load_state(data: Dictionary, config: GameConfig) -> void:
 				0, _to_ticks(_active_recipe.craft_time))
 		if _craft_ticks_left == 0:
 			_finish_craft()
-
-
-func _advance_transit() -> void:
-	var travelling: Array[TransitItem] = []
-	for item: TransitItem in _in_transit:
-		item.ticks_left -= 1
-		if item.ticks_left > 0:
-			travelling.append(item)
-		else:
-			inputs.add(item.item_id)
-	_in_transit = travelling
 
 
 func _advance_craft() -> void:

@@ -4,11 +4,24 @@
 [ext_resource type="Resource" path="res://data/recipes/proton.tres" id="2_m52es"]
 [ext_resource type="Resource" path="res://data/recipes/neutron.tres" id="3_lil5b"]
 [ext_resource type="Script" path="res://scripts/resources/assembler_def.gd" id="4_qrr7q"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="91_up"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="92_down"]
+[ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
+
+[sub_resource type="Resource" id="limit_0"]
+script = ExtResource("90_amount")
+item = ExtResource("91_up")
+count = 20
+
+[sub_resource type="Resource" id="limit_1"]
+script = ExtResource("90_amount")
+item = ExtResource("92_down")
+count = 20
 
 [resource]
 script = ExtResource("4_qrr7q")
 recipes = Array[ExtResource("1_2qo2h")]([ExtResource("2_m52es"), ExtResource("3_lil5b")])
-input_capacity = 20
+input_storage = Array[ExtResource("90_amount")]([SubResource("limit_0"), SubResource("limit_1")])
 tray_capacity = 10
 id = &"nucleon_assembler"
 name_key = &"MACHINE_NUCLEON_ASSEMBLER"

@@ -13,12 +13,15 @@
 [ext_resource type="Resource" path="res://data/items/electron.tres" id="11_e2uw2"]
 [ext_resource type="Resource" path="res://data/ship_layout.tres" id="12_1eslq"]
 [ext_resource type="Script" path="res://scripts/resources/game_config.gd" id="13_lrn8w"]
+[ext_resource type="Resource" path="res://data/tube.tres" id="14_tube"]
 
 [resource]
 script = ExtResource("13_lrn8w")
 ticks_per_second = 20
 max_catch_up_seconds = 1.0
-carry_capacity = 5
+inventory_slots = 10
+tubes_unlocked = false
+tube = ExtResource("14_tube")
 max_small_goals = 3
 items = Array[ExtResource("6_qkoce")]([ExtResource("7_rlq72"), ExtResource("8_g77pd"), ExtResource("9_n4e23"), ExtResource("10_0b6me"), ExtResource("11_e2uw2")])
 layout = ExtResource("12_1eslq")

@@ -1,28 +1,17 @@
 [gd_scene format=3 uid="uid://17yxmhs23ykv"]
 
-[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="1"]
-[ext_resource type="Script" path="res://scenes/ui/craft_panel.gd" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/recipe_card.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/craft_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/recipe_card.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/storage_section.tscn" id="3"]
 
 [node name="CraftPanel" type="PanelContainer"]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -400.0
-offset_top = -24.0
-offset_right = 400.0
-offset_bottom = -24.0
-grow_horizontal = 2
-grow_vertical = 0
+size_flags_vertical = 8
 theme_type_variation = &"MachinePanel"
-theme = ExtResource("1")
-script = ExtResource("2")
-card_scene = ExtResource("3")
+script = ExtResource("1")
+card_scene = ExtResource("2")
 
 [node name="Column" type="VBoxContainer" parent="."]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="Column"]
 theme_override_constants/separation = 20
@@ -30,16 +19,27 @@ theme_override_constants/separation = 20
 [node name="Title" type="Label" parent="Column/Header"]
 size_flags_horizontal = 3
 text = "MACHINE_NUCLEON_ASSEMBLER"
-theme_override_font_sizes/font_size = 24
-
-[node name="TrayLabel" type="Label" parent="Column/Header"]
-unique_name_in_owner = true
-auto_translate_mode = 2
+theme_override_font_sizes/font_size = 22
 
 [node name="CloseButton" type="Button" parent="Column/Header"]
 unique_name_in_owner = true
+focus_mode = 0
+theme_type_variation = &"SmallButton"
 text = "BUTTON_CLOSE"
 
-[node name="Cards" type="HBoxContainer" parent="Column"]
+[node name="Row" type="HBoxContainer" parent="Column"]
+theme_override_constants/separation = 12
+
+[node name="Inputs" parent="Column/Row" instance=ExtResource("3")]
 unique_name_in_owner = true
-theme_override_constants/separation = 14
+kind = 1
+title_key = &"STORAGE_INPUT"
+
+[node name="Cards" type="VBoxContainer" parent="Column/Row"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Tray" parent="Column/Row" instance=ExtResource("3")]
+unique_name_in_owner = true
+title_key = &"CRAFT_TRAY"

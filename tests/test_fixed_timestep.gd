@@ -2,11 +2,11 @@ extends TestCase
 
 
 func test_same_result_at_any_frame_rate() -> void:
-	var reference: Dictionary = _play_with_frames([1.0 / 60.0])
-	check_equal(reference["tick"], 1200, "60 seconds at 20 ticks per second")
+	var expected: Dictionary = _play_with_frames([1.0 / 60.0])
+	check_equal(expected["tick"], 1200, "60 seconds at 20 ticks per second")
 	for fps: int in [10, 24, 30, 144, 240, 1000]:
-		check_equal(_play_with_frames([1.0 / fps]), reference, "%d fps" % fps)
-	check_equal(_play_with_frames([0.004, 0.3, 0.016, 0.05, 0.13]), reference, "uneven frames")
+		check_equal(_play_with_frames([1.0 / fps]), expected, "%d fps" % fps)
+	check_equal(_play_with_frames([0.004, 0.3, 0.016, 0.05, 0.13]), expected, "uneven frames")
 
 
 func test_leftover_time_is_kept() -> void:

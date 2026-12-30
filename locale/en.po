@@ -88,7 +88,7 @@ msgstr "{value}T"
 msgid "GAUGE_COUNT"
 msgstr "{item} {count}/{capacity}"
 
-msgid "TRAY_COUNT"
+msgid "COUNT_OF_CAPACITY"
 msgstr "{count}/{capacity}"
 
 # Warnings that float over machines. {item} is an item name.
@@ -143,5 +143,41 @@ msgstr "Output tray"
 msgid "TRAY_EMPTY"
 msgstr "Empty"
 
-msgid "TRAY_HANDS_FULL"
-msgstr "Hands full"
+msgid "INVENTORY_FULL"
+msgstr "Inventory full"
+
+msgid "TUBE_NOTHING_TO_SELL"
+msgstr "Nothing to sell"
+
+msgid "INVENTORY_TITLE"
+msgstr "Inventory"
+
+# Titles and buttons of a machine's storage. Keep the buttons short.
+msgid "STORAGE_OUTPUT"
+msgstr "Storage"
+
+msgid "STORAGE_INPUT"
+msgstr "Input"
+
+msgid "STORAGE_TAKE"
+msgstr "Take"
+
+msgid "STORAGE_TAKE_ALL"
+msgstr "Take all"
+
+msgid "STORAGE_DEPOSIT"
+msgstr "Deposit"
+
+msgid "STORAGE_DEPOSIT_ALL"
+msgstr "Deposit all"
+
+# Shown on a disabled Take button.
+msgid "STORAGE_IN_TUBE"
+msgstr "In tube"
+
+msgid "STORAGE_NO_SPACE"
+msgstr "No space"
+
+# {amount} is a number such as 12.5K
+msgid "HUD_COINS"
+msgstr "Coins: {amount}"

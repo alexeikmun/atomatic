@@ -5,12 +5,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ship/ship_room.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/craft_panel.tscn" id="20"]
-[ext_resource type="PackedScene" path="res://scenes/ui/bias_panel.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panel_layer.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/ui/coin_counter.tscn" id="21"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/hover_label.tscn" id="30"]
-
-[ext_resource type="Script" path="res://scenes/ui/panel_backdrop.gd" id="31"]
 
 [ext_resource type="Script" path="res://scenes/main/world_pointer.gd" id="32"]
 
@@ -86,15 +84,8 @@ unique_name_in_owner = true
 [node name="HoverLabel" parent="UI" instance=ExtResource("30")]
 unique_name_in_owner = true
 
-[node name="PanelBackdrop" type="Control" parent="UI"]
-unique_name_in_owner = true
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-script = ExtResource("31")
-
-[node name="CraftPanel" parent="UI" instance=ExtResource("20")]
+[node name="CoinCounter" parent="UI" instance=ExtResource("21")]
 unique_name_in_owner = true
 
-[node name="BiasPanel" parent="UI" instance=ExtResource("21")]
+[node name="PanelLayer" parent="UI" instance=ExtResource("20")]
 unique_name_in_owner = true

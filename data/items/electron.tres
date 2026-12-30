@@ -8,3 +8,4 @@ id = &"electron"
 name_key = &"ITEM_ELECTRON"
 symbol_key = &"SYMBOL_ELECTRON"
 color = Color(1, 0.88, 0.25, 1)
+max_stack = 99

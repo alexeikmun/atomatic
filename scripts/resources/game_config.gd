@@ -6,7 +6,11 @@ extends Resource
 ## Longest frame the simulation catches up on, so a freeze cannot snowball.
 @export var max_catch_up_seconds: float = 0.0
 @export var starting_coins: float = 0.0
-@export var carry_capacity: int = 0
+## Inventory slots at the start of a game.
+@export var inventory_slots: int = 0
+## Whether new games can link machines with tubes.
+@export var tubes_unlocked: bool = false
+@export var tube: TubeDef
 @export var max_small_goals: int = 0
 @export var items: Array[ItemDef] = []
 @export var layout: ShipLayoutDef

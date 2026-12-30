@@ -1,6 +1,6 @@
 class_name ShipRoom
 extends Node3D
-## Places a view in the ship for every simulated machine and links them.
+## Shows every simulated machine and the tubes that link them.
 
 signal machine_used(machine: SimMachine)
 
@@ -14,6 +14,7 @@ signal machine_used(machine: SimMachine)
 var _simulation: Simulation
 var _bake_queued: bool = false
 var _views: Dictionary[StringName, MachineView] = {}
+var _tubes: Dictionary[LinkSim, QuarkTube] = {}
 
 @onready var _slots: Node3D = %Slots
 @onready var _walkable: NavigationRegion3D = %Walkable
@@ -23,11 +24,11 @@ func show_simulation(simulation: Simulation) -> void:
 	_simulation = simulation
 	for machine: SimMachine in simulation.machines():
 		_add_view(machine)
-	for machine: SimMachine in simulation.machines():
-		var generator: GeneratorSim = machine as GeneratorSim
-		if generator != null and generator.target != null:
-			_connect_generator(generator)
+	for link: LinkSim in simulation.links():
+		_add_tube(link)
 	simulation.machine_added.connect(_add_view)
+	simulation.link_added.connect(_add_tube)
+	simulation.link_removed.connect(_remove_tube)
 
 
 func _add_view(machine: SimMachine) -> void:
@@ -55,20 +56,18 @@ func _bake() -> void:
 	_walkable.bake_navigation_mesh(false)
 
 
-## The tubes are nested: the outer outlet feeds the far silo.
-func _connect_generator(generator: GeneratorSim) -> void:
-	var from: QuarkGeneratorView = _views[generator.instance_id] as QuarkGeneratorView
-	var to: NucleonAssemblerView = _views[generator.target.instance_id] as NucleonAssemblerView
-	var up: ItemDef = generator.definition.up_item
-	var down: ItemDef = generator.definition.down_item
-	to.show_storage(down, up)
-	_add_tube(generator, up, from.up_outlet.global_position, to.right_inlet(), outer_tube_height)
-	_add_tube(generator, down, from.down_outlet.global_position, to.left_inlet(), inner_tube_height)
-
-
-func _add_tube(
-		generator: GeneratorSim, item: ItemDef, from: Vector3, to: Vector3, height: float
-) -> void:
+## A machine's first output uses the outer height and the others the inner.
+func _add_tube(link: LinkSim) -> void:
+	var from: Vector3 = _views[link.from.instance_id].outlet_position(link.item_id)
+	var to: Vector3 = _views[link.to.instance_id].inlet_position(link.item_id)
+	var is_outer: bool = link.from.output_items()[0].id == link.item_id
 	var tube: QuarkTube = tube_scene.instantiate() as QuarkTube
 	add_child(tube)
-	tube.setup(_simulation, generator, item, to_local(from), to_local(to), height)
+	tube.setup(_simulation, link, to_local(from), to_local(to),
+			outer_tube_height if is_outer else inner_tube_height)
+	_tubes[link] = tube
+
+
+func _remove_tube(link: LinkSim) -> void:
+	_tubes[link].queue_free()
+	_tubes.erase(link)

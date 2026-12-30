@@ -15,9 +15,34 @@ func _init(definition: MachineDef, ticks_per_second: int) -> void:
 	_ticks_per_second = ticks_per_second
 
 
+## Any positive duration lasts at least one tick.
+static func seconds_to_ticks(seconds: float, ticks_per_second: int) -> int:
+	if seconds <= 0.0:
+		return 0
+	return maxi(1, roundi(seconds * ticks_per_second))
+
+
 ## Advances the machine by one fixed step.
 func tick() -> void:
 	pass
+
+
+## Where items can be put in. Null if the machine takes none.
+func input_storage() -> ItemBuffer:
+	return null
+
+
+func input_items() -> Array[ItemDef]:
+	return []
+
+
+## Where finished items wait. Null if the machine makes none.
+func output_storage() -> ItemBuffer:
+	return null
+
+
+func output_items() -> Array[ItemDef]:
+	return []
 
 
 func save_state() -> Dictionary:
@@ -28,8 +53,5 @@ func load_state(_data: Dictionary, _config: GameConfig) -> void:
 	pass
 
 
-## Any positive duration lasts at least one tick.
 func _to_ticks(seconds: float) -> int:
-	if seconds <= 0.0:
-		return 0
-	return maxi(1, roundi(seconds * _ticks_per_second))
+	return seconds_to_ticks(seconds, _ticks_per_second)
