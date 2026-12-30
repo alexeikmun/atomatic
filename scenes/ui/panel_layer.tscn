@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/craft_panel.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/generator_panel.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="6"]
+[ext_resource type="Script" path="res://scenes/ui/kit/item_flights.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="8"]
 
 [node name="PanelLayer" type="Control"]
 anchors_preset = 15
@@ -23,6 +25,7 @@ anchor_bottom = 1.0
 script = ExtResource("2")
 
 [node name="Row" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -41,3 +44,12 @@ unique_name_in_owner = true
 
 [node name="InventoryPanel" parent="Row" instance=ExtResource("6")]
 unique_name_in_owner = true
+
+[node name="ItemFlights" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("7")
+icon_scene = ExtResource("8")

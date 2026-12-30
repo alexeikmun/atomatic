@@ -1,6 +1,6 @@
 class_name CraftPanel
 extends GamePanel
-## An assembler's inputs, recipes and tray, from left to right.
+## An assembler's inputs, live picture, recipes and output.
 
 @export var card_scene: PackedScene
 
@@ -10,18 +10,27 @@ var _cards: Array[RecipeCard] = []
 var _refresh_queued: bool = false
 
 @onready var _inputs: StorageSection = %Inputs
-@onready var _tray: StorageSection = %Tray
+@onready var _output: StorageSection = %Output
+@onready var _preview: MachinePreview = %Preview
+@onready var _status: StatusPill = %Status
 @onready var _card_box: VBoxContainer = %Cards
 
 
-func open(simulation: Simulation, assembler: AssemblerSim) -> void:
+func _ready() -> void:
+	super()
+	_output.items_taken.connect(items_taken.emit)
+
+
+func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) -> void:
 	_simulation = simulation
 	if assembler != _assembler:
 		_show_assembler(assembler)
 	_inputs.show_machine(simulation, assembler)
-	_tray.show_machine(simulation, assembler)
+	_output.show_machine(simulation, assembler)
+	_preview.show_machine(view)
 	_refresh()
 	show()
+	UiMotion.pop_in(self)
 	_cards[0].focus_button()
 
 
@@ -73,3 +82,19 @@ func _refresh() -> void:
 	_refresh_queued = false
 	for card: RecipeCard in _cards:
 		card.refresh()
+	_refresh_status()
+
+
+func _refresh_status() -> void:
+	if _assembler.is_crafting():
+		_status.show_status(tr(&"CRAFT_BUSY"), false)
+	elif _assembler.is_tray_full():
+		_status.show_status(tr(&"STATUS_OUTPUT_FULL"), true)
+	elif _assembler.definition.recipes.any(_can_craft):
+		_status.show_status(tr(&"STATUS_READY"), false)
+	else:
+		_status.show_status(tr(&"STATUS_NEEDS_QUARKS"), true)
+
+
+func _can_craft(recipe: RecipeDef) -> bool:
+	return _assembler.check_craft(recipe.id) == AssemblerSim.CraftResult.OK

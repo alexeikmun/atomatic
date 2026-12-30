@@ -45,61 +45,73 @@ shape = SubResource("shape_body")
 unique_name_in_owner = true
 
 [node name="Body" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("mesh_body")
 surface_material_override/0 = ExtResource("4")
 
 [node name="Head" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 mesh = SubResource("mesh_head")
 surface_material_override/0 = ExtResource("3")
 
 [node name="EyeLeft" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 0.6, -0.17, 1.22, 0.37)
 mesh = SubResource("mesh_eye")
 surface_material_override/0 = ExtResource("5")
 
 [node name="EyeRight" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 0.6, 0.17, 1.22, 0.37)
 mesh = SubResource("mesh_eye")
 surface_material_override/0 = ExtResource("5")
 
 [node name="AntennaLeft" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 1, -0.2, 1.68, 0)
 mesh = SubResource("mesh_antenna")
 surface_material_override/0 = ExtResource("3")
 
 [node name="AntennaRight" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.2, 1.68, 0)
 mesh = SubResource("mesh_antenna")
 surface_material_override/0 = ExtResource("3")
 
 [node name="BulbLeft" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 1.87, 0)
 mesh = SubResource("mesh_bulb")
 surface_material_override/0 = ExtResource("6")
 
 [node name="BulbRight" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 1.87, 0)
 mesh = SubResource("mesh_bulb")
 surface_material_override/0 = ExtResource("6")
 
 [node name="HandLeft" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.55, 0.08)
 mesh = SubResource("mesh_limb")
 surface_material_override/0 = ExtResource("3")
 
 [node name="HandRight" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.55, 0.08)
 mesh = SubResource("mesh_limb")
 surface_material_override/0 = ExtResource("3")
 
 [node name="FootLeft" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.3, -0.17, 0.09, 0.05)
 mesh = SubResource("mesh_limb")
 surface_material_override/0 = ExtResource("3")
 
 [node name="FootRight" type="MeshInstance3D" parent="Visual"]
+layers = 4
 transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.3, 0.17, 0.09, 0.05)
 mesh = SubResource("mesh_limb")
 surface_material_override/0 = ExtResource("3")

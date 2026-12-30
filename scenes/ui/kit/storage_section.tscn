@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://c6mjen2xw2gwq"]
+
+[ext_resource type="Script" path="res://scenes/ui/storage_section.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/storage_row.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/storage.svg" id="4"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/take_all.svg" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/take.svg" id="6"]
+
+[sub_resource type="StyleBoxLine" id="line"]
+color = Color(0.365, 0.314, 0.627, 1)
+thickness = 2
+
+[node name="StorageSection" type="VBoxContainer"]
+theme_override_constants/separation = 7
+script = ExtResource("1")
+row_scene = ExtResource("2")
+title_icon = ExtResource("4")
+row_icon = ExtResource("6")
+all_icon = ExtResource("5")
+
+[node name="Heading" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 7
+
+[node name="TitleIcon" type="TextureRect" parent="Heading"]
+unique_name_in_owner = true
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Heading"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SectionLabel"
+
+[node name="Line" type="HSeparator" parent="Heading"]
+size_flags_horizontal = 3
+theme_override_styles/separator = SubResource("line")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="AllButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("3")
+is_icon_beside_text = true
+is_squashy = true

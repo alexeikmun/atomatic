@@ -11,7 +11,8 @@
 [ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="9"]
 [ext_resource type="Material" path="res://scenes/materials/glow_warning.tres" id="10"]
 [ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="11"]
-[ext_resource type="Script" path="res://scenes/machines/storage_count.gd" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/machines/inner_gauge.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="13"]
 
 [ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
 
@@ -26,7 +27,7 @@ height = 0.3
 [sub_resource type="CylinderMesh" id="s3"]
 top_radius = 0.85
 bottom_radius = 0.9
-height = 1.0
+height = 1.2
 
 [sub_resource type="TorusMesh" id="s4"]
 inner_radius = 0.68
@@ -46,20 +47,25 @@ inner_radius = 0.2
 outer_radius = 0.32
 
 [sub_resource type="CapsuleMesh" id="s8"]
-radius = 0.09
-height = 0.95
+radius = 0.07
+height = 0.86
 
 [sub_resource type="SphereMesh" id="s9"]
-radius = 0.12
-height = 0.24
+radius = 0.1
+height = 0.2
 
 [sub_resource type="SphereMesh" id="s10"]
-radius = 0.15
-height = 0.3
+radius = 0.12
+height = 0.24
 
 [sub_resource type="SphereMesh" id="s11"]
 radius = 0.13
 height = 0.26
+
+[sub_resource type="CylinderMesh" id="s12"]
+top_radius = 0.12
+bottom_radius = 0.14
+height = 1.2
 
 [node name="QuarkGeneratorView" type="StaticBody3D"]
 physics_interpolation_mode = 2
@@ -77,75 +83,108 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("s2")
 surface_material_override/0 = ExtResource("2")
 
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+[node name="Back" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0.85, -0.42)
 mesh = SubResource("s3")
 surface_material_override/0 = ExtResource("3")
 
+[node name="CenterPost" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.5)
+mesh = SubResource("s12")
+surface_material_override/0 = ExtResource("3")
+
+[node name="LeftPost" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.85, 0.2)
+mesh = SubResource("s12")
+surface_material_override/0 = ExtResource("3")
+
+[node name="RightPost" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.85, 0.2)
+mesh = SubResource("s12")
+surface_material_override/0 = ExtResource("3")
+
+[node name="UpGauge" parent="Visual" instance=ExtResource("12")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.3, 0.46)
+
+[node name="DownGauge" parent="Visual" instance=ExtResource("12")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.3, 0.46)
+
 [node name="Rim" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 mesh = SubResource("s4")
 surface_material_override/0 = ExtResource("2")
 
 [node name="Top" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 0)
 mesh = SubResource("s5")
 surface_material_override/0 = ExtResource("3")
 
 [node name="UpNozzle" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.75, 0.3)
 mesh = SubResource("s6")
 surface_material_override/0 = ExtResource("2")
 
 [node name="UpRing" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 2, 0.3)
 mesh = SubResource("s7")
 surface_material_override/0 = ExtResource("5")
 
+[node name="UpQuark" parent="Visual" instance=ExtResource("13")]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.8, 0.3)
+
 [node name="UpOutlet" parent="Visual" instance=ExtResource("6")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 2.05, 0.3)
 burst_radius = 0.8
 
 [node name="DownNozzle" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.75, 0.3)
 mesh = SubResource("s6")
 surface_material_override/0 = ExtResource("2")
 
 [node name="DownRing" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 2, 0.3)
 mesh = SubResource("s7")
 surface_material_override/0 = ExtResource("7")
 
+[node name="DownQuark" parent="Visual" instance=ExtResource("13")]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.8, 0.3)
+
 [node name="DownOutlet" parent="Visual" instance=ExtResource("6")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 2.05, 0.3)
 burst_radius = 0.8
 
 [node name="BiasTrack" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.95, 0.9)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.17, 1.03)
 mesh = SubResource("s8")
 surface_material_override/0 = ExtResource("4")
 
 [node name="BiasUpEnd" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.95, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.17, 1.03)
 mesh = SubResource("s9")
 surface_material_override/0 = ExtResource("5")
 
 [node name="BiasDownEnd" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.95, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.17, 1.03)
 mesh = SubResource("s9")
 surface_material_override/0 = ExtResource("7")
 
 [node name="BiasKnob" type="MeshInstance3D" parent="Visual"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 1.08)
 mesh = SubResource("s10")
 surface_material_override/0 = ExtResource("2")
 
 [node name="Lamp" type="MeshInstance3D" parent="Visual"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.89)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.66)
 mesh = SubResource("s11")
 script = ExtResource("8")
 ok_material = ExtResource("9")
@@ -153,7 +192,8 @@ blocked_material = ExtResource("10")
 
 [node name="Badge" type="Label3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.6)
+layers = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.6)
 billboard = 1
 no_depth_test = true
 render_priority = 6
@@ -164,30 +204,6 @@ font_size = 80
 outline_size = 28
 auto_translate_mode = 2
 script = ExtResource("11")
-
-[node name="UpCount" type="Label3D" parent="."]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.2, 1.15)
-billboard = 1
-font_size = 56
-outline_size = 16
-outline_modulate = Color(0.05, 0.04, 0.12, 1)
-auto_translate_mode = 2
-render_priority = 0
-outline_render_priority = -1
-script = ExtResource("12")
-
-[node name="DownCount" type="Label3D" parent="."]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.2, 1.15)
-billboard = 1
-font_size = 56
-outline_size = 16
-outline_modulate = Color(0.05, 0.04, 0.12, 1)
-auto_translate_mode = 2
-render_priority = 0
-outline_render_priority = -1
-script = ExtResource("12")
 
 [node name="Interactable" parent="." node_paths=PackedStringArray("highlight_root") instance=ExtResource("90")]
 unique_name_in_owner = true

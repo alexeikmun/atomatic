@@ -98,8 +98,8 @@ msgstr "{item} full"
 msgid "STATUS_STORAGE_FULL"
 msgstr "Storage full"
 
-msgid "STATUS_TRAY_FULL"
-msgstr "Tray full"
+msgid "STATUS_OUTPUT_FULL"
+msgstr "Output full"
 
 msgid "CRAFT_READY"
 msgstr "Ready. Hold to keep crafting."
@@ -107,8 +107,8 @@ msgstr "Ready. Hold to keep crafting."
 msgid "CRAFT_BUSY"
 msgstr "Crafting..."
 
-msgid "CRAFT_TRAY_FULL"
-msgstr "The tray is full. Empty it first."
+msgid "CRAFT_OUTPUT_FULL"
+msgstr "The output is full. Take some first."
 
 # {items} is a list of ITEM_AMOUNT entries
 msgid "CRAFT_MISSING"
@@ -117,8 +117,8 @@ msgstr "Missing: {items}"
 msgid "ITEM_AMOUNT"
 msgstr "{count} × {item}"
 
-msgid "CRAFT_TRAY"
-msgstr "Tray: {count}/{capacity}"
+msgid "CRAFT_OUTPUT"
+msgstr "Output: {count}/{capacity}"
 
 msgid "BUTTON_CLOSE"
 msgstr "Close"
@@ -127,24 +127,24 @@ msgid "PERCENT"
 msgstr "{value}%"
 
 msgid "BIAS_LOCKED"
-msgstr "Locked at 50/50. The captors kept the key."
+msgstr "Locked at 50/50"
+
+msgid "BIAS_LOCKED_TEXT"
+msgstr "The captors kept the key."
 
 msgid "BIAS_LEVEL"
 msgstr "Bias level {level}"
+
+msgid "BIAS_LEVEL_TEXT"
+msgstr "The captors are pretending not to notice."
 
 # Only shown in debug builds.
 msgid "DEBUG_SPEED"
 msgstr "F3 | Speed {speed}x"
 
-msgid "TRAY_NAME"
-msgstr "Output tray"
-
-# Notes under the tray name while hovering it.
-msgid "TRAY_EMPTY"
-msgstr "Empty"
-
-msgid "INVENTORY_FULL"
-msgstr "Inventory full"
+# Note under the assembler's name while hovering it.
+msgid "NUCLEONS_WAITING"
+msgstr "Nucleons waiting inside"
 
 msgid "TUBE_NOTHING_TO_SELL"
 msgstr "Nothing to sell"
@@ -181,3 +181,21 @@ msgstr "No space"
 # {amount} is a number such as 12.5K
 msgid "HUD_COINS"
 msgstr "Coins: {amount}"
+
+msgid "STATUS_WORKING"
+msgstr "Working"
+
+# Label of the bar that fills until the next quark
+msgid "NEXT_QUARK"
+msgstr "Next quark"
+
+# {value} is a number such as 0.5; s means seconds
+msgid "RATE_PER_SECOND"
+msgstr "{value}/s"
+
+# Short badges on the assembler's picture
+msgid "STATUS_READY"
+msgstr "Ready"
+
+msgid "STATUS_NEEDS_QUARKS"
+msgstr "Needs quarks"

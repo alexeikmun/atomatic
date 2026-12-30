@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3 uid="uid://c0ydms1fy8qhv"]
+
+[ext_resource type="FontFile" path="res://scenes/ui/fonts/quicksand.ttf" id="1"]
+
+[resource]
+base_font = ExtResource("1")
+variation_opentype = {
+2003265652: 700
+}

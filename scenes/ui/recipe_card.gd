@@ -6,7 +6,7 @@ extends PanelContainer
 @export var first_repeat_delay: float = 0.35
 @export var repeat_interval: float = 0.12
 @export var icon_scene: PackedScene
-@export var icon_size: float = 34.0
+@export var icon_size: float = 30.0
 
 var _assembler: AssemblerSim
 var _config: GameConfig
@@ -16,7 +16,7 @@ var _is_held: bool = false
 var _repeat_in: float = 0.0
 
 @onready var _icons: HBoxContainer = %Icons
-@onready var _arrow: Label = %Arrow
+@onready var _arrow: TextureRect = %Arrow
 @onready var _status: Label = %Status
 @onready var _button: Button = %CraftButton
 
@@ -77,13 +77,19 @@ func refresh() -> void:
 	var missing: Dictionary[StringName, int] = _assembler.missing_inputs(_recipe)
 	_button.disabled = result != AssemblerSim.CraftResult.OK
 	_status.text = _status_text(result, missing)
-	_status.theme_type_variation = &"" if result == AssemblerSim.CraftResult.OK else &"WarningLabel"
+	_status.theme_type_variation = &"SmallWarning" \
+			if _needs_help(result) else &"SmallLabel"
 	var icon: int = 0
 	for input: ItemAmount in _recipe.inputs:
 		var stored: int = input.count - missing.get(input.item.id, 0)
 		for i: int in input.count:
 			_input_icons[icon].show_item(input.item, i >= stored)
 			icon += 1
+
+
+func _needs_help(result: AssemblerSim.CraftResult) -> bool:
+	return result == AssemblerSim.CraftResult.MISSING_INPUTS \
+			or result == AssemblerSim.CraftResult.TRAY_FULL
 
 
 func _on_button_down() -> void:
@@ -109,7 +115,7 @@ func _status_text(
 		AssemblerSim.CraftResult.BUSY:
 			return tr(&"CRAFT_BUSY")
 		AssemblerSim.CraftResult.TRAY_FULL:
-			return tr(&"CRAFT_TRAY_FULL")
+			return tr(&"CRAFT_OUTPUT_FULL")
 	var parts: PackedStringArray = []
 	for item_id: StringName in missing:
 		parts.append(tr(&"ITEM_AMOUNT").format({

@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://pw25rq1rmf3o"]
+
+[ext_resource type="Script" path="res://scenes/ui/kit/status_pill.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/working.svg" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/warning.svg" id="3"]
+
+[node name="StatusPill" type="PanelContainer"]
+mouse_filter = 2
+theme_type_variation = &"WorkingPill"
+script = ExtResource("1")
+working_icon = ExtResource("2")
+warning_icon = ExtResource("3")
+
+[node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"PillLabel"

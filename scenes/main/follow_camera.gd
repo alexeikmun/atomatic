@@ -11,6 +11,9 @@ extends Camera3D
 ## mostly empty space or hides the target behind a side wall.
 @export var focus_area: Rect2 = Rect2(-3.0, -1.0, 6.0, 1.5)
 
+## Moves the picture up without turning the camera, in meters.
+var lift: float = 0.0
+
 
 func _ready() -> void:
 	var focus: Vector3 = _clamp_to_area(target.global_position)
@@ -21,8 +24,9 @@ func _process(delta: float) -> void:
 	# The target moves in physics steps, so follow its interpolated position.
 	var focus: Vector3 = _clamp_to_area(
 			target.get_global_transform_interpolated().origin)
-	global_position = global_position.lerp(
-			focus + offset, 1.0 - exp(-follow_speed * delta))
+	var weight: float = 1.0 - exp(-follow_speed * delta)
+	global_position = global_position.lerp(focus + offset, weight)
+	v_offset = lerpf(v_offset, -lift, weight)
 
 
 func _clamp_to_area(point: Vector3) -> Vector3:

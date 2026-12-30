@@ -1,47 +1,79 @@
 [gd_scene format=3 uid="uid://17yxmhs23ykv"]
 
-[ext_resource type="Script" path="res://scenes/ui/craft_panel.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/ui/recipe_card.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/storage_section.tscn" id="3"]
-[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="80"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/craft_panel.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/storage_section.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_preview.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/recipe_card.tscn" id="6"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/nucleon.svg" id="7"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/input.svg" id="8"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/deposit.svg" id="9"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/deposit_all.svg" id="10"]
 
-[node name="CraftPanel" type="PanelContainer"]
-size_flags_vertical = 8
-theme_type_variation = &"MachinePanel"
-script = ExtResource("1")
-card_scene = ExtResource("2")
+[node name="CraftPanel" instance=ExtResource("1")]
+custom_minimum_size = Vector2(772, 0)
+script = ExtResource("2")
+card_scene = ExtResource("6")
+view_lift = 1.0
 
-[node name="Column" type="VBoxContainer" parent="."]
-theme_override_constants/separation = 10
+[node name="Columns" type="HBoxContainer" parent="Body"]
+theme_override_constants/separation = 14
 
-[node name="Header" type="HBoxContainer" parent="Column"]
-theme_override_constants/separation = 20
+[node name="Left" type="VBoxContainer" parent="Body/Columns"]
+theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="Column/Header"]
-size_flags_horizontal = 3
-text = "MACHINE_NUCLEON_ASSEMBLER"
-theme_override_font_sizes/font_size = 22
+[node name="HeaderSpace" type="Control" parent="Body/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_vertical = 3
 
-[node name="CloseButton" type="Button" parent="Column/Header"]
-unique_name_in_owner = true
-focus_mode = 0
-theme_type_variation = &"SmallButton"
-text = "BUTTON_CLOSE"
-script = ExtResource("80")
-
-[node name="Row" type="HBoxContainer" parent="Column"]
-theme_override_constants/separation = 12
-
-[node name="Inputs" parent="Column/Row" instance=ExtResource("3")]
+[node name="Inputs" parent="Body/Columns/Left" instance=ExtResource("3")]
 unique_name_in_owner = true
 kind = 1
+title_icon = ExtResource("8")
+row_icon = ExtResource("9")
+all_icon = ExtResource("10")
 title_key = &"STORAGE_INPUT"
 
-[node name="Cards" type="VBoxContainer" parent="Column/Row"]
-unique_name_in_owner = true
-theme_override_constants/separation = 8
-alignment = 1
+[node name="Middle" type="VBoxContainer" parent="Body/Columns"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
 
-[node name="Tray" parent="Column/Row" instance=ExtResource("3")]
+[node name="Preview" parent="Body/Columns/Middle" instance=ExtResource("4")]
 unique_name_in_owner = true
-title_key = &"CRAFT_TRAY"
+custom_minimum_size = Vector2(0, 118)
+size_flags_vertical = 3
+camera_offset = Vector3(-0.2, 2, 5.8)
+look_offset = Vector3(0.45, 1.02, 0)
+view_angle = 23.5
+
+[node name="Status" parent="Body/Columns/Middle/Preview" instance=ExtResource("5")]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = -9.0
+offset_bottom = -9.0
+grow_vertical = 0
+
+[node name="Cards" type="VBoxContainer" parent="Body/Columns/Middle"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+[node name="Right" type="VBoxContainer" parent="Body/Columns"]
+theme_override_constants/separation = 0
+
+[node name="HeaderSpace" type="Control" parent="Body/Columns/Right"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_vertical = 3
+
+[node name="Output" parent="Body/Columns/Right" instance=ExtResource("3")]
+unique_name_in_owner = true
+title_key = &"CRAFT_OUTPUT"
+
+[node name="Icon" parent="Chrome/Header/Row"]
+texture = ExtResource("7")
+
+[node name="Title" parent="Chrome/Header/Row"]
+text = "MACHINE_NUCLEON_ASSEMBLER"

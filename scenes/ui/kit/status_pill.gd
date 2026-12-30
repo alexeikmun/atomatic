@@ -1,0 +1,17 @@
+class_name StatusPill
+extends PanelContainer
+## Says in one short text how a machine is doing. The icon changes too, so
+## color is never the only cue.
+
+@export var working_icon: Texture2D
+@export var warning_icon: Texture2D
+
+@onready var _icon: TextureRect = %Icon
+@onready var _label: Label = %Label
+
+
+func show_status(text: String, is_warning: bool) -> void:
+	_label.text = text
+	_icon.texture = warning_icon if is_warning else working_icon
+	theme_type_variation = &"WarningPill" if is_warning else &"WorkingPill"
+	reset_size()

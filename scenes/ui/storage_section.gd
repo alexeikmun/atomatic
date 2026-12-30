@@ -3,6 +3,9 @@ extends VBoxContainer
 ## Shows a machine's input or output with buttons to move items by hand.
 ## Works for any machine.
 
+## Items went to the inventory. The position is where they were on screen.
+signal items_taken(item: ItemDef, amount: int, from: Vector2)
+
 enum Kind {
 	OUTPUT,  ## Buttons take items.
 	INPUT,  ## Buttons deposit items.
@@ -12,6 +15,9 @@ enum Kind {
 ## May contain {count} and {capacity}.
 @export var title_key: StringName
 @export var row_scene: PackedScene
+@export var title_icon: Texture2D
+@export var row_icon: Texture2D
+@export var all_icon: Texture2D
 
 var _simulation: Simulation
 var _machine: SimMachine
@@ -20,6 +26,7 @@ var _items: Array[ItemDef] = []
 var _rows: Array[StorageRow] = []
 var _refresh_queued: bool = false
 
+@onready var _title_icon: TextureRect = %TitleIcon
 @onready var _title: Label = %Title
 @onready var _row_box: VBoxContainer = %Rows
 @onready var _all_button: Button = %AllButton
@@ -27,6 +34,8 @@ var _refresh_queued: bool = false
 
 func _ready() -> void:
 	_all_button.text = "STORAGE_TAKE_ALL" if kind == Kind.OUTPUT else "STORAGE_DEPOSIT_ALL"
+	_all_button.icon = all_icon
+	_title_icon.texture = title_icon
 	_all_button.pressed.connect(_on_all_pressed)
 
 
@@ -49,7 +58,8 @@ func _connect_machine() -> void:
 	for item: ItemDef in _items:
 		var row: StorageRow = row_scene.instantiate() as StorageRow
 		_row_box.add_child(row)
-		row.button.pressed.connect(_on_row_pressed.bind(item.id))
+		row.button.icon = row_icon
+		row.button.pressed.connect(_on_row_pressed.bind(row, item))
 		_rows.append(row)
 
 
@@ -65,18 +75,25 @@ func _disconnect_machine() -> void:
 	_rows.clear()
 
 
-func _on_row_pressed(item_id: StringName) -> void:
+func _on_row_pressed(row: StorageRow, item: ItemDef) -> void:
 	if kind == Kind.OUTPUT:
-		_simulation.take(_machine, item_id)
+		_take(row, item)
 	else:
-		_simulation.deposit(_machine, item_id)
+		_simulation.deposit(_machine, item.id)
 
 
 func _on_all_pressed() -> void:
 	if kind == Kind.OUTPUT:
-		_simulation.take_all(_machine)
+		for i: int in _rows.size():
+			_take(_rows[i], _items[i])
 	else:
 		_simulation.deposit_all(_machine)
+
+
+func _take(row: StorageRow, item: ItemDef) -> void:
+	var taken: int = _simulation.take(_machine, item.id)
+	if taken > 0:
+		items_taken.emit(item, taken, row.slot.get_global_rect().get_center())
 
 
 func _on_link_changed(_link: LinkSim) -> void:

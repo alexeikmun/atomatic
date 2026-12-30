@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://d04r6xd63ya35"]
+
+[ext_resource type="Script" path="res://scenes/ui/kit/machine_preview.gd" id="1"]
+
+[node name="MachinePreview" type="Panel"]
+clip_children = 2
+theme_type_variation = &"PreviewWindow"
+script = ExtResource("1")
+
+[node name="Viewport" type="SubViewport" parent="."]
+unique_name_in_owner = true
+handle_input_locally = false
+gui_disable_input = true
+msaa_3d = 2
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Viewport"]
+unique_name_in_owner = true
+physics_interpolation_mode = 2
+cull_mask = 1
+fov = 31.0
+h_offset = -0.35
+
+[node name="Picture" type="TextureRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Line" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"PreviewLine"

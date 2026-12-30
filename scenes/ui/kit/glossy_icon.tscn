@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cigsoesh6miki"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="1"]
+
+[node name="GlossyIcon" instance=ExtResource("1")]
+is_glossy = true

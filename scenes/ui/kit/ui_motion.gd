@@ -1,0 +1,32 @@
+class_name UiMotion
+## Small shared UI animations. They only change how a control is drawn, so
+## layout and clicks are not affected.
+
+const POP_SECONDS: float = 0.16
+const _POP_SCALE: float = 0.9
+const _SQUASH_SCALE: Vector2 = Vector2(1.04, 0.88)
+const _RELEASE_SECONDS: float = 0.18
+
+
+## Grows and fades in from the bottom center.
+static func pop_in(control: Control) -> void:
+	control.offset_transform_enabled = true
+	control.offset_transform_pivot_ratio = Vector2(0.5, 1.0)
+	control.offset_transform_scale = Vector2.ONE * _POP_SCALE
+	control.modulate.a = 0.0
+	var tween: Tween = control.create_tween().set_parallel()
+	tween.tween_property(control, ^"offset_transform_scale", Vector2.ONE, POP_SECONDS) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, ^"modulate:a", 1.0, POP_SECONDS * 0.6)
+
+
+static func press(control: Control) -> void:
+	control.offset_transform_enabled = true
+	control.offset_transform_pivot_ratio = Vector2(0.5, 1.0)
+	control.offset_transform_scale = _SQUASH_SCALE
+
+
+static func release(control: Control) -> void:
+	control.create_tween().tween_property(
+			control, ^"offset_transform_scale", Vector2.ONE, _RELEASE_SECONDS) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

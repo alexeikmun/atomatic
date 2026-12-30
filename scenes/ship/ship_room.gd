@@ -31,6 +31,10 @@ func show_simulation(simulation: Simulation) -> void:
 	simulation.link_removed.connect(_remove_tube)
 
 
+func view_of(machine: SimMachine) -> MachineView:
+	return _views[machine.instance_id]
+
+
 func _add_view(machine: SimMachine) -> void:
 	var slot: Node3D = _slots.get_node_or_null(NodePath(machine.slot_id)) as Node3D
 	if slot == null or not machine_scenes.has(machine.machine_id):

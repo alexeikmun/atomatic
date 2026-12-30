@@ -4,11 +4,18 @@ extends Control
 
 ## True while any panel is open.
 signal open_changed(is_open: bool)
+## The open panels need the view this many meters higher.
+signal lift_changed(meters: float)
 
 var _simulation: Simulation
+## Whoever carries the inventory. Taken items fly there while it is closed.
+var _carrier: Node3D
 var _was_open: bool = false
+var _lift: float = 0.0
 
 @onready var _backdrop: PanelBackdrop = %PanelBackdrop
+@onready var _row: HBoxContainer = %Row
+@onready var _flights: ItemFlights = %ItemFlights
 @onready var _craft_panel: CraftPanel = %CraftPanel
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
@@ -19,11 +26,13 @@ func _ready() -> void:
 	_backdrop.clicked.connect(close_all)
 	for panel: GamePanel in _panels:
 		panel.closed.connect(_update_open)
+		panel.items_taken.connect(_on_items_taken)
 	_backdrop.hide()
 
 
-func bind(simulation: Simulation) -> void:
+func bind(simulation: Simulation, carrier: Node3D) -> void:
 	_simulation = simulation
+	_carrier = carrier
 	_inventory_panel.bind(simulation)
 
 
@@ -37,17 +46,43 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Does nothing for machines without a panel.
-func open_machine(machine: SimMachine) -> void:
+func open_machine(machine: SimMachine, view: MachineView) -> void:
 	if machine is AssemblerSim:
-		_craft_panel.open(_simulation, machine as AssemblerSim)
+		_center_panels()
+		_craft_panel.open(_simulation, machine as AssemblerSim, view)
 	elif machine is GeneratorSim:
-		_generator_panel.open(_simulation, machine as GeneratorSim)
+		_dock_away_from(view, _generator_panel)
+		_generator_panel.open(_simulation, machine as GeneratorSim, view)
 	_update_open()
 
 
 func close_all() -> void:
 	for panel: GamePanel in _panels:
 		panel.close()
+
+
+func _center_panels() -> void:
+	_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_row.move_child(_inventory_panel, -1)
+
+
+## Puts the panel on the side of the screen the machine is not on, with the
+## inventory next to it.
+func _dock_away_from(view: MachineView, panel: GamePanel) -> void:
+	if view.global_position.x < 0.0:
+		_row.alignment = BoxContainer.ALIGNMENT_END
+		_row.move_child(panel, -1)
+	else:
+		_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_row.move_child(_inventory_panel, -1)
+
+
+func _on_items_taken(item: ItemDef, amount: int, from: Vector2) -> void:
+	var to: Vector2 = _inventory_panel.position_of(item.id)
+	if not _inventory_panel.visible:
+		to = get_viewport().get_camera_3d().unproject_position(
+				_carrier.global_position + Vector3.UP)
+	_flights.fly(item, amount, from, to)
 
 
 func _toggle_inventory() -> void:
@@ -63,4 +98,17 @@ func _update_open() -> void:
 	if is_open != _was_open:
 		_was_open = is_open
 		_backdrop.visible = is_open
+		if not is_open:
+			_center_panels()
 		open_changed.emit(is_open)
+	_update_lift()
+
+
+func _update_lift() -> void:
+	var lift: float = 0.0
+	for panel: GamePanel in _panels:
+		if panel.visible:
+			lift = maxf(lift, panel.view_lift)
+	if lift != _lift:
+		_lift = lift
+		lift_changed.emit(lift)

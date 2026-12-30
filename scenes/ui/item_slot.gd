@@ -8,6 +8,9 @@ const _FULL_COLOR: Color = Color(1.0, 0.76, 0.36)
 const _DRAGGED_ALPHA: float = 0.35
 const _PREVIEW_SIZE: Vector2 = Vector2(52.0, 52.0)
 
+## Colors the border like the item inside.
+@export var is_tinted: bool = false
+
 ## What dragging from here carries. Null if it cannot be dragged.
 var drag: StackDrag = null:
 	set(value):
@@ -33,10 +36,21 @@ func show_item(item: ItemDef, amount: String, is_ghost: bool = false, is_full: b
 	_amount.modulate = _FULL_COLOR if is_full else Color.WHITE
 	_name.text = "" if item == null else tr(item.name_key)
 	tooltip_text = _name.text
+	if is_tinted:
+		_tint_border()
 
 
 func hide_name() -> void:
 	_name.hide()
+
+
+func _tint_border() -> void:
+	remove_theme_stylebox_override(&"panel")
+	if _item == null:
+		return
+	var box: StyleBoxFlat = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+	box.border_color = box.border_color.lerp(_item.color, 0.55)
+	add_theme_stylebox_override(&"panel", box)
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:

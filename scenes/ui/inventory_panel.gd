@@ -17,6 +17,14 @@ func bind(simulation: Simulation) -> void:
 	_refresh()
 
 
+## Where an item is on screen: its last stack, or the middle of the panel.
+func position_of(item_id: StringName) -> Vector2:
+	for i: int in range(_slots.size() - 1, -1, -1):
+		if _simulation.inventory.slot(i).item_id == item_id:
+			return _slots[i].get_global_rect().get_center()
+	return get_global_rect().get_center()
+
+
 ## Anywhere on the panel works for items coming from a machine.
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	var drag: StackDrag = data as StackDrag

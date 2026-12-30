@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://bn3hcbmmdatu2"]
+
+[ext_resource type="Script" path="res://scenes/machines/storage_gauge.gd" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="2"]
+[ext_resource type="Material" path="res://scenes/materials/glass.tres" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/dark_gloss.tres" id="4"]
+
+[sub_resource type="CylinderMesh" id="collar"]
+top_radius = 0.3
+bottom_radius = 0.33
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="lining"]
+flip_faces = true
+top_radius = 0.285
+bottom_radius = 0.285
+height = 1.1
+
+[sub_resource type="StandardMaterial3D" id="fill_material"]
+resource_local_to_scene = true
+roughness = 0.4
+emission_enabled = true
+emission_energy_multiplier = 0.7
+
+[sub_resource type="CylinderMesh" id="fill"]
+top_radius = 0.235
+bottom_radius = 0.235
+height = 1.1
+
+[sub_resource type="CylinderMesh" id="glass"]
+top_radius = 0.28
+bottom_radius = 0.28
+height = 1.1
+
+[node name="InnerGauge" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("collar")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Lining" type="MeshInstance3D" parent="." groups=["no_highlight"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("lining")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Fill" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+
+[node name="FillMesh" type="MeshInstance3D" parent="Fill"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = SubResource("fill_material")
+mesh = SubResource("fill")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("glass")
+surface_material_override/0 = ExtResource("3")
+
+[node name="Symbol" type="Label3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.36)
+billboard = 1
+pixel_size = 0.0052
+render_priority = 2
+outline_render_priority = 1
+outline_modulate = Color(0.05, 0.04, 0.12, 1)
+font_size = 64
+outline_size = 18
+auto_translate_mode = 2
+
+[node name="Inlet" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)

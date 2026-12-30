@@ -1,15 +1,26 @@
 class_name QuarkGeneratorView
 extends MachineView
-## Shows stored quarks, flashes for each new one and warns when storage is full.
+## Shows stored quarks in two inner tubes. New ones hop out of a nozzle and drop
+## into their tube. Warns when storage is full.
 
-const _KNOB_TRAVEL: float = 0.36
+const _KNOB_TRAVEL: float = 0.3
+const _RISE_SECONDS: float = 0.28
+const _FALL_SECONDS: float = 0.42
+const _HOP_FROM: float = 1.8
+const _HOP_TOP: float = 2.45
+## Low enough that the quark always sinks into what is already stored.
+const _HOP_END: float = 0.62
+const _QUARK_RADIUS: float = 0.21
 
 var _generator: GeneratorSim
+var _hops: Dictionary[ParticleVisual, Tween] = {}
 
 @onready var _up_outlet: GlowPop = %UpOutlet
 @onready var _down_outlet: GlowPop = %DownOutlet
-@onready var _up_count: StorageCount = %UpCount
-@onready var _down_count: StorageCount = %DownCount
+@onready var _up_quark: ParticleVisual = %UpQuark
+@onready var _down_quark: ParticleVisual = %DownQuark
+@onready var _up_gauge: StorageGauge = %UpGauge
+@onready var _down_gauge: StorageGauge = %DownGauge
 @onready var _knob: Node3D = %BiasKnob
 @onready var _badge: StatusBadge = %Badge
 @onready var _lamp: StatusLamp = %Lamp
@@ -18,8 +29,8 @@ var _generator: GeneratorSim
 func bind(simulation: Simulation, machine: SimMachine) -> void:
 	super(simulation, machine)
 	_generator = machine as GeneratorSim
-	_up_count.bind(_generator.storage, _generator.definition.up_item)
-	_down_count.bind(_generator.storage, _generator.definition.down_item)
+	_up_gauge.bind(_generator.storage, _generator.definition.up_item)
+	_down_gauge.bind(_generator.storage, _generator.definition.down_item)
 	_generator.quark_spawned.connect(_on_quark_spawned)
 	_generator.blocked_changed.connect(_refresh_blocked)
 	_generator.bias_changed.connect(_refresh_bias)
@@ -36,7 +47,23 @@ func _on_quark_spawned(item_id: StringName) -> void:
 	var is_up: bool = item_id == _generator.definition.up_item.id
 	var item: ItemDef = _generator.definition.up_item if is_up else _generator.definition.down_item
 	(_up_outlet if is_up else _down_outlet).pop(item.color)
+	_hop(_up_quark if is_up else _down_quark, item)
 	squash()
+
+
+## The new quark jumps out of its nozzle and falls into its tube.
+func _hop(quark: ParticleVisual, item: ItemDef) -> void:
+	if _hops.has(quark):
+		_hops[quark].kill()
+	quark.show_item(item, _QUARK_RADIUS)
+	quark.position.y = _HOP_FROM
+	var tween: Tween = create_tween()
+	tween.tween_property(quark, ^"position:y", _HOP_TOP, _RISE_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(quark, ^"position:y", _HOP_END, _FALL_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(quark.hide)
+	_hops[quark] = tween
 
 
 func _refresh_blocked() -> void:
