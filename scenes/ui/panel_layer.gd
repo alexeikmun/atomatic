@@ -56,6 +56,12 @@ func open_machine(machine: SimMachine, view: MachineView) -> void:
 	_update_open()
 
 
+## Shows items popping out of a machine and going to the inventory.
+func show_collected(item: ItemDef, amount: int, from: Vector3) -> void:
+	_flights.burst(item, amount, get_viewport().get_camera_3d().unproject_position(from),
+			_inventory_position(item), _on_item_arrived.bind(item))
+
+
 func close_all() -> void:
 	for panel: GamePanel in _panels:
 		panel.close()
@@ -79,11 +85,20 @@ func _dock_away_from(view: MachineView, panel: GamePanel) -> void:
 
 
 func _on_items_taken(item: ItemDef, amount: int, from: Vector2) -> void:
-	var to: Vector2 = _inventory_panel.position_of(item.id)
-	if not _inventory_panel.visible:
-		to = get_viewport().get_camera_3d().unproject_position(
-				_carrier.global_position + Vector3.UP)
-	_flights.fly(item, amount, from, to)
+	_flights.fly(item, amount, from, _inventory_position(item))
+
+
+func _on_item_arrived(item: ItemDef) -> void:
+	if _inventory_panel.visible:
+		_inventory_panel.bump(item.id)
+
+
+## Its slot, or whoever carries the inventory while the panel is closed.
+func _inventory_position(item: ItemDef) -> Vector2:
+	if _inventory_panel.visible:
+		return _inventory_panel.position_of(item.id)
+	return get_viewport().get_camera_3d().unproject_position(
+			_carrier.global_position + Vector3.UP)
 
 
 func _toggle_inventory() -> void:

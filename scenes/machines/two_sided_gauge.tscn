@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://1s3q8otnqlx7"]
+
+[ext_resource type="PackedScene" path="res://scenes/machines/inner_gauge.tscn" id="1"]
+
+[node name="TwoSidedGauge" node_paths=PackedStringArray("symbols") instance=ExtResource("1")]
+symbols = [NodePath("Symbol"), NodePath("BackSymbol")]
+
+[node name="BackSymbol" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.36)
+billboard = 1
+pixel_size = 0.0052
+render_priority = 2
+outline_render_priority = 1
+outline_modulate = Color(0.05, 0.04, 0.12, 1)
+font_size = 64
+outline_size = 18
+auto_translate_mode = 2

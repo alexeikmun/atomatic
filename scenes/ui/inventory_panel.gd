@@ -19,10 +19,19 @@ func bind(simulation: Simulation) -> void:
 
 ## Where an item is on screen: its last stack, or the middle of the panel.
 func position_of(item_id: StringName) -> Vector2:
+	return _place_of(item_id).get_global_rect().get_center()
+
+
+## Shows that some of this item just arrived.
+func bump(item_id: StringName) -> void:
+	UiMotion.bump(_place_of(item_id))
+
+
+func _place_of(item_id: StringName) -> Control:
 	for i: int in range(_slots.size() - 1, -1, -1):
 		if _simulation.inventory.slot(i).item_id == item_id:
-			return _slots[i].get_global_rect().get_center()
-	return get_global_rect().get_center()
+			return _slots[i]
+	return self
 
 
 ## Anywhere on the panel works for items coming from a machine.

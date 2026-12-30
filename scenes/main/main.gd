@@ -26,12 +26,18 @@ func _ready() -> void:
 	_panels.lift_changed.connect(_on_lift_changed)
 	_ship.machine_used.connect(_on_machine_used)
 	_ship.show_simulation(simulation)
+	simulation.leftovers_collected.connect(_on_leftovers_collected)
 	if OS.is_debug_build():
 		_ui.add_child((load(_DEBUG_SPEED_SCENE) as PackedScene).instantiate())
 
 
 func _on_machine_used(machine: SimMachine) -> void:
 	_panels.open_machine(machine, _ship.view_of(machine))
+
+
+func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: int) -> void:
+	_panels.show_collected(Game.simulation.config.find_item(item_id), count,
+			_ship.view_of(machine).outlet_position(item_id))
 
 
 ## The world ignores the player while a panel is open.

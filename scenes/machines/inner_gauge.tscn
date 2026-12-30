@@ -32,8 +32,9 @@ top_radius = 0.28
 bottom_radius = 0.28
 height = 1.1
 
-[node name="InnerGauge" type="Node3D"]
+[node name="InnerGauge" type="Node3D" node_paths=PackedStringArray("symbols")]
 script = ExtResource("1")
+symbols = [NodePath("Symbol")]
 
 [node name="Collar" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
@@ -63,7 +64,6 @@ mesh = SubResource("glass")
 surface_material_override/0 = ExtResource("3")
 
 [node name="Symbol" type="Label3D" parent="."]
-unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.36)
 billboard = 1
 pixel_size = 0.0052

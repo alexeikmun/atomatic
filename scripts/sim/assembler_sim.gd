@@ -57,8 +57,7 @@ func is_tray_full() -> bool:
 	return tray.total() >= tray.capacity()
 
 
-## Returns false for an unknown recipe. A craft in progress still finishes, and
-## what is already in the tray stays.
+## Returns false for an unknown recipe. A craft in progress still finishes.
 func select_recipe(recipe_id: StringName) -> bool:
 	var recipe: RecipeDef = _find_recipe(recipe_id)
 	if recipe == null:

@@ -75,6 +75,55 @@ func test_listeners_never_see_a_half_done_transfer() -> void:
 	check_equal(_totals_seen, [10, 10] as Array[int], "one signal per side, always 10 items")
 
 
+func test_changing_the_recipe_collects_the_old_output() -> void:
+	var simulation: Simulation = new_simulation()
+	var assembler: AssemblerSim = assembler_of(simulation)
+	var collected: Array[String] = []
+	simulation.leftovers_collected.connect(
+			func(machine: SimMachine, item_id: StringName, count: int) -> void:
+				collected.append("%s %s %d" % [machine.instance_id, item_id, count]))
+	assembler.tray.add(&"proton", 6)
+	assembler.select_recipe(&"proton")
+	check_equal(assembler.tray.count(&"proton"), 6, "the same recipe collects nothing")
+	assembler.select_recipe(&"neutron")
+	check_equal(assembler.tray.total(), 0, "the output is empty")
+	check_equal(simulation.inventory.count(&"proton"), 6, "protons are in the inventory")
+	assembler.select_recipe(&"proton")
+	check_equal(collected, ["nucleon_assembler_1 proton 6"] as Array[String],
+			"reported once, and not when there is nothing")
+
+
+func test_leftovers_that_do_not_fit_stay() -> void:
+	var simulation: Simulation = new_simulation()
+	var assembler: AssemblerSim = assembler_of(simulation)
+	simulation.inventory.add(&"proton", 990 - 4)
+	assembler.tray.add(&"proton", 6)
+	assembler.select_recipe(&"neutron")
+	check_equal(simulation.inventory.count(&"proton"), 990, "4 fit")
+	check_equal(assembler.tray.count(&"proton"), 2, "2 stay")
+	simulation.sell(&"proton", 10)
+	check_equal(simulation.take(assembler, &"proton"), 2, "and can still be taken")
+
+
+func test_a_craft_running_during_the_change_is_collected() -> void:
+	var config: GameConfig = editable_config()
+	for recipe: RecipeDef in (config.layout.placements[1].machine as AssemblerDef).recipes:
+		recipe.craft_time = 1.0
+	var simulation: Simulation = new_simulation(config)
+	var assembler: AssemblerSim = assembler_of(simulation)
+	assembler.inputs.add(&"quark_up", 5)
+	assembler.inputs.add(&"quark_down", 5)
+	assembler.craft()
+	run_steps(simulation, 5)
+	assembler.select_recipe(&"neutron")
+	run_steps(simulation, 15)
+	check_equal(simulation.inventory.count(&"proton"), 1, "the proton went to the inventory")
+	check_equal(assembler.tray.total(), 0, "not to the output")
+	assembler.craft()
+	run_steps(simulation, 20)
+	check_equal(assembler.tray.count(&"neutron"), 1, "the neutron waits as usual")
+
+
 func test_bad_amounts_move_nothing() -> void:
 	var from: ItemBuffer = ItemBuffer.with_shared_limit(10)
 	var to: ItemBuffer = ItemBuffer.with_shared_limit(10)

@@ -5,6 +5,8 @@ extends RefCounted
 
 signal machine_added(machine: SimMachine)
 signal matter_sold(item_id: StringName, count: int, earned: BigNumber)
+## A machine now makes something else, so its old output went to the inventory.
+signal leftovers_collected(machine: SimMachine, item_id: StringName, count: int)
 signal link_added(link: LinkSim)
 ## The link stopped sending, so its output can be collected by hand again.
 signal link_closed(link: LinkSim)
@@ -235,9 +237,30 @@ func _add_machine(
 	machine.slot_id = slot_id
 	_machines.append(machine)
 	if machine is AssemblerSim:
-		(machine as AssemblerSim).craft_finished.connect(goals.on_crafted)
+		var assembler: AssemblerSim = machine as AssemblerSim
+		assembler.craft_finished.connect(goals.on_crafted)
+		# Bound by ID, because an object that holds itself is never freed.
+		assembler.recipe_changed.connect(_collect_leftovers.bind(instance_id))
+		assembler.craft_finished.connect(_on_craft_finished.bind(instance_id))
 	machine_added.emit(machine)
 	return machine
+
+
+## Moves what the assembler no longer makes to the inventory. What does not fit
+## stays in the tray.
+func _collect_leftovers(instance_id: StringName) -> void:
+	var assembler: AssemblerSim = find_machine(instance_id) as AssemblerSim
+	for item: ItemDef in assembler.output_items():
+		if item == assembler.selected_recipe.output.item:
+			continue
+		var taken: int = take(assembler, item.id)
+		if taken > 0:
+			leftovers_collected.emit(assembler, item.id, taken)
+
+
+## A craft that was running during a change ends as a leftover.
+func _on_craft_finished(_item_id: StringName, _count: int, instance_id: StringName) -> void:
+	_collect_leftovers(instance_id)
 
 
 func _add_purchased(offer: ShopOfferDef, slot_id: StringName) -> SimMachine:
