@@ -1,15 +1,17 @@
 [gd_scene format=3 uid="uid://ij177audd5ck"]
 
-[ext_resource type="PackedScene" path="res://scenes/machines/machine_placeholder.tscn" id="1"]
 [ext_resource type="Material" path="res://scenes/materials/ship_wall.tres" id="2"]
 [ext_resource type="Material" path="res://scenes/materials/ship_floor.tres" id="3"]
 [ext_resource type="Material" path="res://scenes/materials/ship_floor_inlay.tres" id="4"]
 [ext_resource type="Material" path="res://scenes/materials/ship_trim.tres" id="5"]
 [ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="6"]
 [ext_resource type="Material" path="res://scenes/materials/dark_gloss.tres" id="7"]
-[ext_resource type="Material" path="res://scenes/materials/pastel_peach.tres" id="8"]
-[ext_resource type="Material" path="res://scenes/materials/pastel_lilac.tres" id="9"]
-[ext_resource type="Material" path="res://scenes/materials/pastel_mint.tres" id="10"]
+
+[ext_resource type="Script" path="res://scenes/ship/ship_room.gd" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/machines/quark_generator_view.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/machines/nucleon_assembler_view.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/machines/exchange_tube_view.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/particles/quark_tube.tscn" id="24"]
 
 [sub_resource type="BoxShape3D" id="shape_floor"]
 size = Vector3(14.8, 1, 9.8)
@@ -67,6 +69,13 @@ radius = 0.03
 height = 0.06
 
 [node name="ShipRoom" type="Node3D"]
+script = ExtResource("20")
+machine_scenes = Dictionary[StringName, PackedScene]({
+&"exchange_tube": ExtResource("23"),
+&"nucleon_assembler": ExtResource("22"),
+&"quark_generator": ExtResource("21")
+})
+tube_scene = ExtResource("24")
 
 [node name="Collision" type="StaticBody3D" parent="."]
 
@@ -209,17 +218,14 @@ transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.3, -0.2, 0.03)
 mesh = SubResource("mesh_star")
 surface_material_override/0 = ExtResource("6")
 
-[node name="QuarkGenerator" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -2.7)
-name_key = &"MACHINE_QUARK_GENERATOR"
-body_material = ExtResource("8")
+[node name="Slots" type="Node3D" parent="."]
+unique_name_in_owner = true
 
-[node name="NucleonAssembler" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.7)
-name_key = &"MACHINE_NUCLEON_ASSEMBLER"
-body_material = ExtResource("9")
+[node name="generator_slot" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -2.7)
 
-[node name="ExchangeTube" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -2.7)
-name_key = &"MACHINE_EXCHANGE_TUBE"
-body_material = ExtResource("10")
+[node name="assembler_slot" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, -2.7)
+
+[node name="tube_slot" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -2.7)

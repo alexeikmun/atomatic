@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://cuuovq0gb6t02"]
+
+[ext_resource type="Script" path="res://scenes/ui/item_icon.gd" id="1"]
+
+[node name="ItemIcon" type="Control"]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+size_flags_vertical = 4
+script = ExtResource("1")

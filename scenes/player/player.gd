@@ -10,15 +10,24 @@ extends CharacterBody3D
 @export var waddle_angle_degrees: float = 5.0
 @export var waddle_height: float = 0.06
 
+## While false, the alien stands still and cannot use machines.
+var controls_enabled: bool = true:
+	set(value):
+		controls_enabled = value
+		interactor.enabled = value
+
 var _waddle_phase: float = 0.0
 
 @onready var interactor: Interactor = %Interactor
+@onready var held_items: ItemDisplay = %HeldItems
 @onready var _visual: Node3D = %Visual
 
 
 func _physics_process(delta: float) -> void:
-	var input: Vector2 = Input.get_vector(
-			&"move_left", &"move_right", &"move_forward", &"move_back")
+	var input: Vector2 = Vector2.ZERO
+	if controls_enabled:
+		input = Input.get_vector(
+				&"move_left", &"move_right", &"move_forward", &"move_back")
 	var planar: Vector2 = Vector2(velocity.x, velocity.z) \
 			.move_toward(input * move_speed, acceleration * delta)
 	velocity = Vector3(planar.x, velocity.y, planar.y)

@@ -46,6 +46,27 @@ func test_full_tray() -> void:
 	check_equal(assembler.craft(&"proton"), Result.OK, "works again after making room")
 
 
+func test_reports_missing_inputs() -> void:
+	var assembler: AssemblerSim = assembler_of(new_simulation())
+	var proton: RecipeDef = assembler.definition.recipes[0]
+	check_equal(assembler.missing_inputs(proton),
+			{&"quark_up": 2, &"quark_down": 1} as Dictionary[StringName, int], "empty")
+	assembler.inputs.add(&"quark_up", 1)
+	assembler.inputs.add(&"quark_down", 5)
+	check_equal(assembler.missing_inputs(proton),
+			{&"quark_up": 1} as Dictionary[StringName, int], "one up short")
+	assembler.inputs.add(&"quark_up", 1)
+	check(assembler.missing_inputs(proton).is_empty(), "nothing missing")
+
+
+func test_full_tray_is_reported_before_missing_inputs() -> void:
+	var assembler: AssemblerSim = assembler_of(new_simulation())
+	check(not assembler.is_tray_full(), "tray starts empty")
+	assembler.tray.add(&"proton", 10)
+	check(assembler.is_tray_full(), "tray is full")
+	check_equal(assembler.craft(&"proton"), Result.TRAY_FULL, "with no quarks either")
+
+
 func test_zero_craft_time_is_instant() -> void:
 	var assembler: AssemblerSim = _stocked_assembler(0.0)
 	assembler.craft(&"proton")

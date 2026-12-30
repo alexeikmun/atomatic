@@ -6,6 +6,7 @@ const SCREEN_MARGIN: float = 12.0
 
 var _target: Interactable = null
 
+@onready var _key_cap: Control = %KeyCap
 @onready var _key_label: Label = %KeyLabel
 @onready var _action_label: Label = %ActionLabel
 
@@ -25,7 +26,11 @@ func _notification(what: int) -> void:
 
 
 func show_target(target: Interactable) -> void:
+	if _target != null:
+		_target.prompt_changed.disconnect(_refresh_text)
 	_target = target
+	if _target != null:
+		_target.prompt_changed.connect(_refresh_text)
 	visible = target != null
 	_refresh_text()
 
@@ -33,8 +38,9 @@ func show_target(target: Interactable) -> void:
 func _refresh_text() -> void:
 	if _target == null:
 		return
+	_key_cap.visible = _target.is_usable
 	_key_label.text = _interact_key_name()
-	_action_label.text = tr(&"PROMPT_USE").format({"machine": tr(_target.name_key)})
+	_action_label.text = tr(_target.prompt_key).format({"machine": tr(_target.name_key)})
 	reset_size()
 
 

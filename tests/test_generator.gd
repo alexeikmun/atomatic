@@ -2,6 +2,7 @@ extends TestCase
 
 var _spawned: Dictionary[StringName, int] = {}
 var _skipped: Dictionary[StringName, int] = {}
+var _blocked_changes: int = 0
 
 
 func test_spawns_one_quark_per_second() -> void:
@@ -71,6 +72,31 @@ func test_travelling_quarks_hold_their_place() -> void:
 	assembler.tick()
 	check_equal(assembler.inputs.count(&"quark_up"), 20, "arrived")
 	check_equal(assembler.in_transit_count(&"quark_up"), 0, "tube is empty")
+
+
+func test_reports_blocked_items() -> void:
+	var simulation: Simulation = new_simulation()
+	var generator: GeneratorSim = generator_of(simulation)
+	var inputs: ItemBuffer = assembler_of(simulation).inputs
+	generator.blocked_changed.connect(_on_blocked_changed)
+	run_steps(simulation, 5)
+	check(generator.blocked_items.is_empty(), "free at first")
+	check_equal(_blocked_changes, 0, "no signal without a change")
+	inputs.add(&"quark_up", 20)
+	run_steps(simulation, 5)
+	check_equal(generator.blocked_items, [&"quark_up"] as Array[StringName], "up is full")
+	inputs.add(&"quark_down", 20)
+	run_steps(simulation, 5)
+	check_equal(generator.blocked_items.size(), 2, "both are full")
+	inputs.remove(&"quark_up", 5)
+	inputs.remove(&"quark_down", 5)
+	run_steps(simulation, 1)
+	check(generator.blocked_items.is_empty(), "free again")
+	check_equal(_blocked_changes, 3, "one signal per change")
+
+
+func _on_blocked_changed() -> void:
+	_blocked_changes += 1
 
 
 func _roomy_config() -> GameConfig:

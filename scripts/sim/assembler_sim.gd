@@ -30,13 +30,32 @@ func tick() -> void:
 ## Sends one item through the tube. It holds a place in storage while it
 ## travels. Returns false if there is no room.
 func send(item_id: StringName, transit_ticks: int) -> bool:
-	if inputs.free_space(item_id) <= in_transit_count(item_id):
+	if not has_room(item_id):
 		return false
 	if transit_ticks <= 0:
 		inputs.add(item_id)
 	else:
 		_in_transit.append(TransitItem.new(item_id, transit_ticks))
 	return true
+
+
+## Whether one more item fits, counting those still travelling.
+func has_room(item_id: StringName) -> bool:
+	return inputs.free_space(item_id) > in_transit_count(item_id)
+
+
+func is_tray_full() -> bool:
+	return tray.total() >= tray.capacity
+
+
+## How many of each input are lacking for a recipe. Empty if none are.
+func missing_inputs(recipe: RecipeDef) -> Dictionary[StringName, int]:
+	var missing: Dictionary[StringName, int] = {}
+	for input: ItemAmount in recipe.inputs:
+		var lacking: int = input.count - inputs.count(input.item.id)
+		if lacking > 0:
+			missing[input.item.id] = lacking
+	return missing
 
 
 func in_transit_count(item_id: StringName) -> int:
@@ -58,18 +77,18 @@ func craft_progress() -> float:
 	return 1.0 - float(_craft_ticks_left) / _to_ticks(_active_recipe.craft_time)
 
 
-## What craft() would return right now.
+## What craft() would return right now. A full tray is reported before missing
+## inputs, because more quarks would not help.
 func check_craft(recipe_id: StringName) -> CraftResult:
 	var recipe: RecipeDef = _find_recipe(recipe_id)
 	if recipe == null:
 		return CraftResult.UNKNOWN_RECIPE
 	if is_crafting():
 		return CraftResult.BUSY
-	for input: ItemAmount in recipe.inputs:
-		if inputs.count(input.item.id) < input.count:
-			return CraftResult.MISSING_INPUTS
 	if tray.free_space(recipe.output.item.id) < recipe.output.count:
 		return CraftResult.TRAY_FULL
+	if not missing_inputs(recipe).is_empty():
+		return CraftResult.MISSING_INPUTS
 	return CraftResult.OK
 
 

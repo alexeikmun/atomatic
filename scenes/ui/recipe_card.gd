@@ -1,0 +1,115 @@
+class_name RecipeCard
+extends PanelContainer
+## One recipe: its icons, what is missing, and a button that repeats while held.
+
+## Seconds before a held button starts repeating, then between crafts.
+@export var first_repeat_delay: float = 0.35
+@export var repeat_interval: float = 0.12
+@export var icon_scene: PackedScene
+
+var _assembler: AssemblerSim
+var _config: GameConfig
+var _recipe: RecipeDef
+var _input_icons: Array[ItemIcon] = []
+var _is_held: bool = false
+var _repeat_in: float = 0.0
+
+@onready var _icons: HBoxContainer = %Icons
+@onready var _arrow: Label = %Arrow
+@onready var _status: Label = %Status
+@onready var _button: Button = %CraftButton
+
+
+func _ready() -> void:
+	_button.button_down.connect(_on_button_down)
+
+
+func _process(delta: float) -> void:
+	if not _is_held:
+		return
+	if not is_visible_in_tree():
+		_is_held = false
+		return
+	_repeat_in -= delta
+	if _repeat_in <= 0.0:
+		_repeat_in = repeat_interval
+		_assembler.craft(_recipe.id)
+
+
+## The button is disabled whenever crafting is impossible, which would end a
+## normal press. Watching for the release here lets a hold survive that and
+## continue when more quarks arrive.
+func _input(event: InputEvent) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	var mouse_released: bool = mouse != null and not mouse.pressed \
+			and mouse.button_index == MOUSE_BUTTON_LEFT
+	if mouse_released or event.is_action_released(&"ui_accept"):
+		_is_held = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_is_held = false
+
+
+func setup(assembler: AssemblerSim, recipe: RecipeDef, config: GameConfig) -> void:
+	_assembler = assembler
+	_recipe = recipe
+	_config = config
+	_button.text = recipe.name_key
+	for input: ItemAmount in recipe.inputs:
+		for i: int in input.count:
+			_input_icons.append(_add_icon(input.item))
+	_icons.move_child(_arrow, -1)
+	for i: int in recipe.output.count:
+		_add_icon(recipe.output.item)
+	refresh()
+
+
+func focus_button() -> void:
+	_button.grab_focus()
+
+
+func refresh() -> void:
+	var result: AssemblerSim.CraftResult = _assembler.check_craft(_recipe.id)
+	var missing: Dictionary[StringName, int] = _assembler.missing_inputs(_recipe)
+	_button.disabled = result != AssemblerSim.CraftResult.OK
+	_status.text = _status_text(result, missing)
+	_status.theme_type_variation = &"" if result == AssemblerSim.CraftResult.OK else &"WarningLabel"
+	var icon: int = 0
+	for input: ItemAmount in _recipe.inputs:
+		var stored: int = input.count - missing.get(input.item.id, 0)
+		for i: int in input.count:
+			_input_icons[icon].show_item(input.item, i >= stored)
+			icon += 1
+
+
+func _on_button_down() -> void:
+	_is_held = true
+	_repeat_in = first_repeat_delay
+	_assembler.craft(_recipe.id)
+
+
+func _add_icon(item: ItemDef) -> ItemIcon:
+	var icon: ItemIcon = icon_scene.instantiate() as ItemIcon
+	_icons.add_child(icon)
+	icon.show_item(item)
+	return icon
+
+
+func _status_text(
+		result: AssemblerSim.CraftResult, missing: Dictionary[StringName, int]
+) -> String:
+	match result:
+		AssemblerSim.CraftResult.OK:
+			return tr(&"CRAFT_READY")
+		AssemblerSim.CraftResult.BUSY:
+			return tr(&"CRAFT_BUSY")
+		AssemblerSim.CraftResult.TRAY_FULL:
+			return tr(&"CRAFT_TRAY_FULL")
+	var parts: PackedStringArray = []
+	for item_id: StringName in missing:
+		parts.append(tr(&"ITEM_AMOUNT").format({
+			"count": missing[item_id], "item": tr(_config.find_item(item_id).name_key),
+		}))
+	return tr(&"CRAFT_MISSING").format({"items": ", ".join(parts)})

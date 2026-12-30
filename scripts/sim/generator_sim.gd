@@ -6,6 +6,8 @@ signal quark_spawned(item_id: StringName, transit_seconds: float)
 ## The chosen quark had no room, so nothing was spawned.
 signal spawn_skipped(item_id: StringName)
 signal bias_changed
+## blocked_items changed: storage filled up or has room again.
+signal blocked_changed
 
 const _EVEN_CHANCE: float = 0.5
 
@@ -14,6 +16,8 @@ var definition: GeneratorDef
 var target: AssemblerSim
 var bias_level: int = 0
 var up_chance: float = _EVEN_CHANCE
+## Items that would be skipped because their storage is full.
+var blocked_items: Array[StringName] = []
 var _rng: RandomNumberGenerator
 var _interval_ticks: int
 var _ticks_left: int
@@ -34,6 +38,7 @@ func tick() -> void:
 	if _ticks_left <= 0:
 		_ticks_left = _interval_ticks
 		_spawn()
+	_update_blocked()
 
 
 ## How far up_chance may move from 50% at the current level.
@@ -73,3 +78,14 @@ func _spawn() -> void:
 		quark_spawned.emit(item.id, definition.transit_time)
 	else:
 		spawn_skipped.emit(item.id)
+
+
+func _update_blocked() -> void:
+	var now_blocked: Array[StringName] = []
+	if target != null:
+		for item: ItemDef in [definition.up_item, definition.down_item]:
+			if not target.has_room(item.id):
+				now_blocked.append(item.id)
+	if now_blocked != blocked_items:
+		blocked_items = now_blocked
+		blocked_changed.emit()

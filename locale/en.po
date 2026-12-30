@@ -87,3 +87,64 @@ msgstr "{value}B"
 
 msgid "NUMBER_TRILLIONS"
 msgstr "{value}T"
+
+msgid "PROMPT_PICK_UP"
+msgstr "Pick up particles"
+
+msgid "PROMPT_TRAY_EMPTY"
+msgstr "The tray is empty"
+
+msgid "PROMPT_HANDS_FULL"
+msgstr "Hands full"
+
+# {item} is a short symbol such as u
+msgid "GAUGE_COUNT"
+msgstr "{item} {count}/{capacity}"
+
+msgid "TRAY_COUNT"
+msgstr "{count}/{capacity}"
+
+# Warnings that float over machines. {item} is an item name.
+msgid "STATUS_ITEM_FULL"
+msgstr "{item} full"
+
+msgid "STATUS_STORAGE_FULL"
+msgstr "Storage full"
+
+msgid "STATUS_TRAY_FULL"
+msgstr "Tray full"
+
+msgid "CRAFT_READY"
+msgstr "Ready. Hold to keep crafting."
+
+msgid "CRAFT_BUSY"
+msgstr "Crafting..."
+
+msgid "CRAFT_TRAY_FULL"
+msgstr "The tray is full. Empty it first."
+
+# {items} is a list of ITEM_AMOUNT entries
+msgid "CRAFT_MISSING"
+msgstr "Missing: {items}"
+
+msgid "ITEM_AMOUNT"
+msgstr "{count} × {item}"
+
+msgid "CRAFT_TRAY"
+msgstr "Tray: {count}/{capacity}"
+
+msgid "BUTTON_CLOSE"
+msgstr "Close"
+
+msgid "PERCENT"
+msgstr "{value}%"
+
+msgid "BIAS_LOCKED"
+msgstr "Locked at 50/50. The captors kept the key."
+
+msgid "BIAS_LEVEL"
+msgstr "Bias level {level}"
+
+# Only shown in debug builds.
+msgid "DEBUG_SPEED"
+msgstr "F3 | Speed {speed}x"

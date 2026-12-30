@@ -27,6 +27,21 @@ func test_long_freeze_is_limited() -> void:
 	check_equal(simulation.tick_count, 20, "negative time is ignored")
 
 
+func test_debug_speed_runs_more_steps_with_the_same_result() -> void:
+	var normal: Simulation = new_simulation()
+	run_seconds(normal, 60.0)
+	for speed: int in [5, 20]:
+		var fast: Simulation = new_simulation()
+		fast.speed = speed
+		for frame: int in roundi(60.0 * 60.0 / speed):
+			fast.advance(1.0 / 60.0)
+		check_equal(fast.save_state(), normal.save_state(), "%dx" % speed)
+	var simulation: Simulation = new_simulation()
+	simulation.speed = 0
+	check_equal(simulation.speed, 1, "speed cannot go below 1")
+	check(not simulation.save_state().has("speed"), "speed is not saved")
+
+
 ## Plays 60 seconds with the given repeating frame times.
 func _play_with_frames(frame_times: Array[float]) -> Dictionary:
 	var config: GameConfig = editable_config()

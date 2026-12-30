@@ -16,6 +16,10 @@ var goals: GoalTracker
 ## What the alien is holding.
 var carried: ItemBuffer
 var tick_count: int = 0
+## Whole steps per normal step. Above 1 only for testing; never saved.
+var speed: int = 1:
+	set(value):
+		speed = maxi(1, value)
 var _machines: Array[SimMachine] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _unspent_time: float = 0.0
@@ -34,7 +38,7 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 
 ## Runs as many fixed steps as fit in the elapsed frame time.
 func advance(frame_seconds: float) -> void:
-	_unspent_time += clampf(frame_seconds, 0.0, config.max_catch_up_seconds)
+	_unspent_time += clampf(frame_seconds, 0.0, config.max_catch_up_seconds) * speed
 	var step_seconds: float = 1.0 / config.ticks_per_second
 	while _unspent_time + _TIME_EPSILON >= step_seconds:
 		_unspent_time -= step_seconds

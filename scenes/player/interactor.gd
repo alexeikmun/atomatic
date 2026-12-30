@@ -5,20 +5,31 @@ extends Area3D
 ## Emitted when the nearest target changes; null when nothing is in reach.
 signal target_changed(target: Interactable)
 
+## While false, nothing can be targeted.
+var enabled: bool = true:
+	set(value):
+		enabled = value
+		if not enabled:
+			_set_target(null)
+
 var _target: Interactable = null
 
 
 func _physics_process(_delta: float) -> void:
-	var nearest: Interactable = _find_nearest()
-	if nearest != _target:
-		_target = nearest
-		target_changed.emit(_target)
+	if enabled:
+		_set_target(_find_nearest())
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _target != null and event.is_action_pressed(&"interact"):
 		get_viewport().set_input_as_handled()
 		_target.interact()
+
+
+func _set_target(target: Interactable) -> void:
+	if target != _target:
+		_target = target
+		target_changed.emit(_target)
 
 
 func _find_nearest() -> Interactable:

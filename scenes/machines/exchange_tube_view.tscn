@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://crpqettsugwf6"]
 
-[ext_resource type="Script" path="res://scenes/machines/machine_placeholder.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/machines/exchange_tube_view.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/machines/interactable.gd" id="2"]
 [ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="3"]
-[ext_resource type="Material" path="res://scenes/materials/pastel_peach.tres" id="4"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_mint.tres" id="4"]
 [ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="5"]
 
 [sub_resource type="CylinderShape3D" id="shape_body"]
@@ -33,10 +33,9 @@ height = 0.28
 [sub_resource type="SphereShape3D" id="shape_reach"]
 radius = 1.9
 
-[node name="MachinePlaceholder" type="StaticBody3D"]
+[node name="ExchangeTubeView" type="StaticBody3D"]
 physics_interpolation_mode = 2
 script = ExtResource("1")
-body_material = ExtResource("4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -51,9 +50,9 @@ mesh = SubResource("mesh_base")
 surface_material_override/0 = ExtResource("3")
 
 [node name="Body" type="MeshInstance3D" parent="Visual"]
-unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("mesh_body")
+surface_material_override/0 = ExtResource("4")
 
 [node name="Rim" type="MeshInstance3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
@@ -61,9 +60,9 @@ mesh = SubResource("mesh_rim")
 surface_material_override/0 = ExtResource("3")
 
 [node name="Dome" type="MeshInstance3D" parent="Visual"]
-unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 mesh = SubResource("mesh_dome")
+surface_material_override/0 = ExtResource("4")
 
 [node name="Lamp" type="MeshInstance3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.86)
@@ -77,6 +76,7 @@ collision_layer = 2
 collision_mask = 0
 monitoring = false
 script = ExtResource("2")
+name_key = &"MACHINE_EXCHANGE_TUBE"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8, 0)

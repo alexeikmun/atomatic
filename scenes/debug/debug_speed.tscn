@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://de7v8qndla1ok"]
+
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="1"]
+[ext_resource type="Script" path="res://scenes/debug/debug_speed.gd" id="2"]
+
+[node name="DebugSpeed" type="Label"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 2
+auto_translate_mode = 2
+theme = ExtResource("1")
+theme_override_font_sizes/font_size = 16
+modulate = Color(1, 1, 1, 0.6)
+script = ExtResource("2")
