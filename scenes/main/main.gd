@@ -15,7 +15,6 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 func _ready() -> void:
 	var simulation: Simulation = Game.simulation
 	_pointer.hovered_changed.connect(_hover_label.show_target)
-	_player.held_items.bind(simulation.inventory, simulation.config)
 	_coin_counter.bind(simulation.wallet)
 	_panels.bind(simulation)
 	_panels.open_changed.connect(_on_panels_open_changed)

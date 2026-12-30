@@ -26,7 +26,6 @@ var _pending: Interactable = null
 var _wanted_yaw: float = 0.0
 var _waddle_phase: float = 0.0
 
-@onready var held_items: ItemDisplay = %HeldItems
 @onready var _agent: NavigationAgent3D = %NavigationAgent
 @onready var _visual: Node3D = %Visual
 
