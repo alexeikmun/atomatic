@@ -84,10 +84,6 @@ msgstr "{value}B"
 msgid "NUMBER_TRILLIONS"
 msgstr "{value}T"
 
-# {item} is a short symbol such as u
-msgid "GAUGE_COUNT"
-msgstr "{item} {count}/{capacity}"
-
 msgid "COUNT_OF_CAPACITY"
 msgstr "{count}/{capacity}"
 
