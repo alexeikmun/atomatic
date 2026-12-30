@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GameConfig" format=3 uid="uid://bisypqatom5sh"]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1_3pxlu"]
+[ext_resource type="Resource" path="res://data/goals/buy_electron_generator.tres" id="2_d3tc0"]
+[ext_resource type="Resource" path="res://data/goals/craft_proton.tres" id="3_6ud31"]
+[ext_resource type="Resource" path="res://data/goals/craft_neutron.tres" id="4_8hwtl"]
+[ext_resource type="Resource" path="res://data/goals/sell_particles.tres" id="5_g4ral"]
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="6_qkoce"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="7_rlq72"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="8_g77pd"]
+[ext_resource type="Resource" path="res://data/items/proton.tres" id="9_n4e23"]
+[ext_resource type="Resource" path="res://data/items/neutron.tres" id="10_0b6me"]
+[ext_resource type="Resource" path="res://data/items/electron.tres" id="11_e2uw2"]
+[ext_resource type="Resource" path="res://data/ship_layout.tres" id="12_1eslq"]
+[ext_resource type="Script" path="res://scripts/resources/game_config.gd" id="13_lrn8w"]
+
+[resource]
+script = ExtResource("13_lrn8w")
+ticks_per_second = 20
+max_catch_up_seconds = 1.0
+carry_capacity = 5
+max_small_goals = 3
+items = Array[ExtResource("6_qkoce")]([ExtResource("7_rlq72"), ExtResource("8_g77pd"), ExtResource("9_n4e23"), ExtResource("10_0b6me"), ExtResource("11_e2uw2")])
+layout = ExtResource("12_1eslq")
+goals = Array[ExtResource("1_3pxlu")]([ExtResource("2_d3tc0"), ExtResource("3_6ud31"), ExtResource("4_8hwtl"), ExtResource("5_g4ral")])

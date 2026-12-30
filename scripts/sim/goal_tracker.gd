@@ -1,0 +1,81 @@
+class_name GoalTracker
+extends RefCounted
+## Follows the captors' orders.
+
+signal progressed(goal: GoalDef)
+signal completed(goal: GoalDef)
+
+var _goals: Array[GoalDef]
+var _max_small_goals: int
+var _progress: Dictionary[StringName, int] = {}
+
+
+func _init(goals: Array[GoalDef], max_small_goals: int) -> void:
+	_goals = goals
+	_max_small_goals = max_small_goals
+
+
+func progress(goal: GoalDef) -> int:
+	return _progress.get(goal.id, 0)
+
+
+func is_complete(goal: GoalDef) -> bool:
+	return progress(goal) >= goal.amount
+
+
+## First unfinished main goal, or null when all are done.
+func main_goal() -> GoalDef:
+	for goal: GoalDef in _goals:
+		if goal.is_main and not is_complete(goal):
+			return goal
+	return null
+
+
+## Unfinished small goals to show, up to the limit.
+func small_goals() -> Array[GoalDef]:
+	var result: Array[GoalDef] = []
+	for goal: GoalDef in _goals:
+		if result.size() >= _max_small_goals:
+			break
+		if not goal.is_main and not is_complete(goal):
+			result.append(goal)
+	return result
+
+
+func on_crafted(item_id: StringName, count: int) -> void:
+	_advance(GoalDef.Kind.CRAFT_ITEM, item_id, count)
+
+
+func on_sold(count: int) -> void:
+	_advance(GoalDef.Kind.SELL_ANY, &"", count)
+
+
+func on_bought(machine_id: StringName) -> void:
+	_advance(GoalDef.Kind.BUY_MACHINE, machine_id, 1)
+
+
+func save_state() -> Dictionary:
+	var data: Dictionary = {}
+	for goal_id: StringName in _progress:
+		data[String(goal_id)] = _progress[goal_id]
+	return data
+
+
+func load_state(data: Dictionary) -> void:
+	_progress.clear()
+	for goal: GoalDef in _goals:
+		var saved: int = SaveReader.get_int(data, String(goal.id))
+		if saved > 0:
+			_progress[goal.id] = mini(saved, goal.amount)
+
+
+func _advance(kind: GoalDef.Kind, target_id: StringName, count: int) -> void:
+	for goal: GoalDef in _goals:
+		if goal.kind != kind or is_complete(goal):
+			continue
+		if kind != GoalDef.Kind.SELL_ANY and goal.target_id != target_id:
+			continue
+		_progress[goal.id] = mini(progress(goal) + count, goal.amount)
+		progressed.emit(goal)
+		if is_complete(goal):
+			completed.emit(goal)

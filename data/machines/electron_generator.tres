@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ProducerDef" format=3 uid="uid://dmpqt01oywx3t"]
+
+[ext_resource type="Resource" path="res://data/items/electron.tres" id="1_36131"]
+[ext_resource type="Script" path="res://scripts/resources/producer_def.gd" id="2_cc2gk"]
+
+[resource]
+script = ExtResource("2_cc2gk")
+item = ExtResource("1_36131")
+interval = 2.0
+capacity = 50
+id = &"electron_generator"
+name_key = &"MACHINE_ELECTRON_GENERATOR"

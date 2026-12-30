@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3 uid="uid://bn1f2h3sjew41"]
+
+[ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="1_3e1xw"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="2_ym7er"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="3_may7k"]
+[ext_resource type="Resource" path="res://data/items/neutron.tres" id="4_ixkik"]
+[ext_resource type="Script" path="res://scripts/resources/recipe_def.gd" id="5_u5gqi"]
+
+[sub_resource type="Resource" id="Resource_l85ls"]
+script = ExtResource("1_3e1xw")
+item = ExtResource("2_ym7er")
+
+[sub_resource type="Resource" id="Resource_4bfey"]
+script = ExtResource("1_3e1xw")
+item = ExtResource("3_may7k")
+count = 2
+
+[sub_resource type="Resource" id="Resource_m3clq"]
+script = ExtResource("1_3e1xw")
+item = ExtResource("4_ixkik")
+
+[resource]
+script = ExtResource("5_u5gqi")
+id = &"neutron"
+name_key = &"RECIPE_NEUTRON"
+inputs = Array[ExtResource("1_3e1xw")]([SubResource("Resource_l85ls"), SubResource("Resource_4bfey")])
+output = SubResource("Resource_m3clq")

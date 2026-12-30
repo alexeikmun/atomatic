@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GoalDef" format=3 uid="uid://bgbrh8m5wirus"]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1_gfy30"]
+
+[resource]
+script = ExtResource("1_gfy30")
+id = &"craft_neutron"
+text_key = &"GOAL_CRAFT_NEUTRON"
+target_id = &"neutron"

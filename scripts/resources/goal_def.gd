@@ -1,0 +1,17 @@
+class_name GoalDef
+extends Resource
+## An order from the captors.
+
+enum Kind {
+	CRAFT_ITEM,  ## Craft target_id, an item ID.
+	SELL_ANY,  ## Sell any matter; target_id is unused.
+	BUY_MACHINE,  ## Buy target_id, a machine ID.
+}
+
+## Stable ID used by save files. Never change it once released.
+@export var id: StringName
+@export var text_key: StringName
+@export var is_main: bool = false
+@export var kind: Kind = Kind.CRAFT_ITEM
+@export var target_id: StringName
+@export var amount: int = 1

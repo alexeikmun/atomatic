@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3 uid="uid://chjlu24vm11m2"]
+
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="1_ua20r"]
+
+[resource]
+script = ExtResource("1_ua20r")
+id = &"proton"
+name_key = &"ITEM_PROTON"
+symbol_key = &"SYMBOL_PROTON"
+color = Color(1, 0.45, 0.55, 1)
+sell_value = 1.0

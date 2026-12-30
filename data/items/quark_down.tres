@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3 uid="uid://bh2wc26ejybvc"]
+
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="1_08a76"]
+
+[resource]
+script = ExtResource("1_08a76")
+id = &"quark_down"
+name_key = &"ITEM_QUARK_DOWN"
+symbol_key = &"SYMBOL_QUARK_DOWN"
+color = Color(0.25, 0.5, 1, 1)

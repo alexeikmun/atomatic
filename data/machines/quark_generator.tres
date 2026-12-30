@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GeneratorDef" format=3 uid="uid://r6wehxv7ashc"]
+
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="1_h0kko"]
+[ext_resource type="Script" path="res://scripts/resources/generator_def.gd" id="2_pbfsc"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="3_s852b"]
+
+[resource]
+script = ExtResource("2_pbfsc")
+up_item = ExtResource("3_s852b")
+down_item = ExtResource("1_h0kko")
+spawn_interval = 1.0
+transit_time = 1.5
+max_bias_level = 5
+bias_range_per_level = 0.1
+id = &"quark_generator"
+name_key = &"MACHINE_QUARK_GENERATOR"

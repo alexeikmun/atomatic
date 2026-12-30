@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3 uid="uid://dkejtovv33ubp"]
+
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="1_x5nk2"]
+
+[resource]
+script = ExtResource("1_x5nk2")
+id = &"electron"
+name_key = &"ITEM_ELECTRON"
+symbol_key = &"SYMBOL_ELECTRON"
+color = Color(1, 0.88, 0.25, 1)

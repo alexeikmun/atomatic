@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3 uid="uid://dmb3spf88877e"]
+
+[ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="1_ebay0"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="2_d7k8y"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="3_hoqck"]
+[ext_resource type="Resource" path="res://data/items/proton.tres" id="4_lc7lq"]
+[ext_resource type="Script" path="res://scripts/resources/recipe_def.gd" id="5_3bddm"]
+
+[sub_resource type="Resource" id="Resource_jpv0q"]
+script = ExtResource("1_ebay0")
+item = ExtResource("2_d7k8y")
+count = 2
+
+[sub_resource type="Resource" id="Resource_ui2oe"]
+script = ExtResource("1_ebay0")
+item = ExtResource("3_hoqck")
+
+[sub_resource type="Resource" id="Resource_g3ffc"]
+script = ExtResource("1_ebay0")
+item = ExtResource("4_lc7lq")
+
+[resource]
+script = ExtResource("5_3bddm")
+id = &"proton"
+name_key = &"RECIPE_PROTON"
+inputs = Array[ExtResource("1_ebay0")]([SubResource("Resource_jpv0q"), SubResource("Resource_ui2oe")])
+output = SubResource("Resource_g3ffc")

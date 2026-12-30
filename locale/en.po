@@ -21,3 +21,69 @@ msgstr "Nucleon Assembler"
 
 msgid "MACHINE_EXCHANGE_TUBE"
 msgstr "Exchange Tube"
+
+msgid "MACHINE_ELECTRON_GENERATOR"
+msgstr "Electron Generator"
+
+msgid "ITEM_QUARK_UP"
+msgstr "Up quark"
+
+msgid "ITEM_QUARK_DOWN"
+msgstr "Down quark"
+
+msgid "ITEM_PROTON"
+msgstr "Proton"
+
+msgid "ITEM_NEUTRON"
+msgstr "Neutron"
+
+msgid "ITEM_ELECTRON"
+msgstr "Electron"
+
+# Short labels drawn on particles and icons.
+msgid "SYMBOL_QUARK_UP"
+msgstr "u"
+
+msgid "SYMBOL_QUARK_DOWN"
+msgstr "d"
+
+msgid "SYMBOL_PROTON"
+msgstr "p+"
+
+msgid "SYMBOL_NEUTRON"
+msgstr "n"
+
+msgid "SYMBOL_ELECTRON"
+msgstr "e-"
+
+msgid "RECIPE_PROTON"
+msgstr "Craft proton"
+
+msgid "RECIPE_NEUTRON"
+msgstr "Craft neutron"
+
+# Goals are orders from the captors.
+msgid "GOAL_BUY_ELECTRON_GENERATOR"
+msgstr "Buy an Electron Generator. We are not paying for it."
+
+msgid "GOAL_CRAFT_PROTON"
+msgstr "Craft a proton. A nice round one."
+
+msgid "GOAL_CRAFT_NEUTRON"
+msgstr "Craft a neutron. No opinions, please."
+
+msgid "GOAL_SELL_PARTICLES"
+msgstr "Sell us 5 particles. Any 5. We're not picky."
+
+# {value} is a number such as 12.5
+msgid "NUMBER_THOUSANDS"
+msgstr "{value}K"
+
+msgid "NUMBER_MILLIONS"
+msgstr "{value}M"
+
+msgid "NUMBER_BILLIONS"
+msgstr "{value}B"
+
+msgid "NUMBER_TRILLIONS"
+msgstr "{value}T"

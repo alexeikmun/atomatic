@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ExchangeTubeDef" format=3 uid="uid://7b67jhemdlc7"]
+
+[ext_resource type="Script" path="res://scripts/resources/exchange_tube_def.gd" id="1_qrytw"]
+
+[resource]
+script = ExtResource("1_qrytw")
+id = &"exchange_tube"
+name_key = &"MACHINE_EXCHANGE_TUBE"
