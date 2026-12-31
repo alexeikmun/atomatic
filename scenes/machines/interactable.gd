@@ -6,8 +6,13 @@ extends Area3D
 ## The alien arrived and used this.
 signal interacted
 signal hint_changed
+## The mouse button was held on this long enough.
+signal held
 
 const _HIGHLIGHT: Material = preload("res://scenes/materials/highlight.tres")
+## The same outline, with a color that rises. Only one thing is held at a time,
+## so all of them share it.
+const _HOLD: ShaderMaterial = preload("res://scenes/materials/highlight_hold.tres")
 ## Meshes in this group are never outlined, such as particles and flashes.
 const _NO_HIGHLIGHT_GROUP: StringName = &"no_highlight"
 
@@ -29,6 +34,9 @@ const _NO_HIGHLIGHT_GROUP: StringName = &"no_highlight"
 @export var shape_sources: Array[CollisionShape3D] = []
 ## Meshes below this node are outlined. If empty, the whole parent.
 @export var highlight_root: Node3D
+
+## Whether holding the mouse button on this does something else than a click.
+var can_hold: bool = false
 
 
 func _ready() -> void:
@@ -73,6 +81,34 @@ func is_in_reach(from: Vector3) -> bool:
 
 
 func set_highlighted(is_highlighted: bool) -> void:
+	_set_overlay(_HIGHLIGHT if is_highlighted else null)
+
+
+## Fills the highlighted shape from the bottom, from 0 to 1.
+func show_hold(progress: float) -> void:
+	var bottom: float = INF
+	var top: float = -INF
+	for mesh: MeshInstance3D in _outlined_meshes():
+		if mesh.is_visible_in_tree():
+			var box: AABB = mesh.global_transform * mesh.get_aabb()
+			bottom = minf(bottom, box.position.y)
+			top = maxf(top, box.end.y)
+	var height: float = lerpf(bottom, top, progress)
+	var material: ShaderMaterial = _HOLD
+	while material != null:
+		material.set_shader_parameter(&"fill_height", height)
+		material = material.next_pass as ShaderMaterial
+	_set_overlay(_HOLD)
+
+
+func _set_overlay(material: Material) -> void:
+	for mesh: MeshInstance3D in _outlined_meshes():
+		mesh.material_overlay = material
+
+
+func _outlined_meshes() -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
 	for node: Node in highlight_root.find_children("*", "MeshInstance3D", true, false):
 		if not node.is_in_group(_NO_HIGHLIGHT_GROUP):
-			(node as MeshInstance3D).material_overlay = _HIGHLIGHT if is_highlighted else null
+			meshes.append(node as MeshInstance3D)
+	return meshes

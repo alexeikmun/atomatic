@@ -3,6 +3,7 @@ extends Node3D
 ## Shows every simulated machine and the tubes that link them.
 
 signal machine_used(machine: SimMachine)
+signal move_requested(machine: SimMachine)
 
 const _LANDING_SQUASH: float = 0.25
 
@@ -52,6 +53,7 @@ func _add_view(machine: SimMachine) -> void:
 	view.place_at(place_of(machine.footprint))
 	view.bind(_simulation, machine)
 	view.used.connect(machine_used.emit)
+	view.move_requested.connect(move_requested.emit)
 	_views[machine.instance_id] = view
 	_queue_bake()
 

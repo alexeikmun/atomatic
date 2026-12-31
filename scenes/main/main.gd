@@ -68,6 +68,7 @@ func _ready() -> void:
 	simulation.hand.blocked.connect(_on_hand_blocked)
 	simulation.hand.ran_out.connect(_on_hand_ran_out)
 	_ship.machine_used.connect(_on_machine_used)
+	_ship.move_requested.connect(_build.start_moving)
 	_ship.show_simulation(simulation)
 	_place_player(simulation)
 	simulation.leftovers_collected.connect(_on_leftovers_collected)

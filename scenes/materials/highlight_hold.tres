@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b5l6m5k3jww5"]
+
+[ext_resource type="Shader" path="res://scenes/materials/highlight_mask.gdshader" id="1"]
+[ext_resource type="Shader" path="res://scenes/materials/highlight.gdshader" id="2"]
+[ext_resource type="Shader" path="res://scenes/materials/highlight_fill.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="fill"]
+render_priority = -8
+shader = ExtResource("3")
+shader_parameter/color = null
+shader_parameter/strength = null
+shader_parameter/line_width = null
+shader_parameter/fill_height = null
+
+[sub_resource type="ShaderMaterial" id="outline"]
+render_priority = -9
+next_pass = SubResource("fill")
+shader = ExtResource("2")
+shader_parameter/color = null
+shader_parameter/brightness = null
+shader_parameter/thickness = null
+shader_parameter/fill_color = null
+shader_parameter/fill_height = null
+
+[resource]
+render_priority = -10
+next_pass = SubResource("outline")
+shader = ExtResource("1")

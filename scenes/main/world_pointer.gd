@@ -10,9 +10,13 @@ signal target_clicked(target: Interactable)
 signal floor_clicked(point: Vector3)
 
 const _RAY_LENGTH: float = 100.0
+## Shorter presses are clicks and show nothing.
+const _HOLD_SHOWS_AFTER: float = 0.15
 
 @export var camera: FollowCamera
 @export_flags_3d_physics var interactable_layer: int = 2
+## How long the button must be held on something that can be held.
+@export var hold_seconds: float = 1.0
 
 ## Height of the floor in the world.
 var floor_height: float = 0.0
@@ -24,6 +28,9 @@ var enabled: bool = true:
 			_set_hovered(null)
 
 var _hovered: Interactable = null
+## What the button is held on. Always the hovered thing, or null.
+var _pressed: Interactable = null
+var _pressed_seconds: float = 0.0
 var _mouse_position: Vector2 = Vector2.ZERO
 ## Also false until the mouse first moves.
 var _is_mouse_in_window: bool = false
@@ -40,6 +47,24 @@ func _input(event: InputEvent) -> void:
 	if mouse != null:
 		_mouse_position = mouse.position
 		_is_mouse_in_window = true
+	# Here, so that it is seen wherever the button is released.
+	if _pressed != null and event.is_action_released(&"select"):
+		get_viewport().set_input_as_handled()
+		var target: Interactable = _pressed
+		_stop_holding()
+		target_clicked.emit(target)
+
+
+func _process(delta: float) -> void:
+	if _pressed == null:
+		return
+	_pressed_seconds += delta
+	if _pressed_seconds >= hold_seconds:
+		var target: Interactable = _pressed
+		_stop_holding()
+		target.held.emit()
+	elif _pressed_seconds > _HOLD_SHOWS_AFTER:
+		_pressed.show_hold(inverse_lerp(_HOLD_SHOWS_AFTER, hold_seconds, _pressed_seconds))
 
 
 ## Checked every frame, because the camera moves under a still mouse.
@@ -58,6 +83,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var target: Interactable = _find_interactable(click.position)
+	if target != null and target.can_hold:
+		_set_hovered(target)
+		_pressed = target
+		_pressed_seconds = 0.0
+		return
 	if target != null:
 		target_clicked.emit(target)
 		return
@@ -81,6 +111,8 @@ func _find_interactable(screen_position: Vector2) -> Interactable:
 func _set_hovered(target: Interactable) -> void:
 	if target == _hovered:
 		return
+	# Moving away from it is how to change your mind.
+	_stop_holding()
 	if _hovered != null:
 		_hovered.set_highlighted(false)
 		_hovered.tree_exiting.disconnect(_set_hovered)
@@ -90,6 +122,12 @@ func _set_hovered(target: Interactable) -> void:
 		_hovered.tree_exiting.connect(_set_hovered.bind(null))
 	_update_cursor()
 	hovered_changed.emit(_hovered)
+
+
+func _stop_holding() -> void:
+	if _pressed != null:
+		_pressed.set_highlighted(true)
+		_pressed = null
 
 
 func _update_cursor() -> void:

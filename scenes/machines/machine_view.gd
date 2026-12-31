@@ -4,6 +4,8 @@ extends StaticBody3D
 
 ## The alien used this machine.
 signal used(machine: SimMachine)
+## The player wants to put this machine somewhere else.
+signal move_requested(machine: SimMachine)
 
 const _SQUASH_SECONDS: float = 0.45
 const _FADED: float = 0.7
@@ -18,6 +20,8 @@ var _squash: Tween
 ## Connects the view to its machine. Call it after adding the view to the tree.
 func bind(_simulation: Simulation, machine: SimMachine) -> void:
 	interactable.interacted.connect(used.emit.bind(machine))
+	interactable.can_hold = not machine.is_fixed
+	interactable.held.connect(move_requested.emit.bind(machine))
 
 
 ## Moves the machine. Its ports are in the right place at once.

@@ -193,7 +193,7 @@ msgid "BUTTON_MOVE"
 msgstr "Move"
 
 msgid "BUTTON_MOVE_TOOLTIP"
-msgstr "Put it somewhere else, for free"
+msgstr "Put it somewhere else, for free.\nOr hold the left mouse button on the machine."
 
 # {amount} is a number such as 12.5K
 msgid "BUILD_MISSING_COINS"
