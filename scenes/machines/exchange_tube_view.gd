@@ -1,9 +1,9 @@
 class_name ExchangeTubeView
 extends MachineView
-## Sells to the captors. Until milestone 4 adds its panel, a click sells
-## everything they buy.
+## Sells to the trader, who passes by in his own ship. Until it has a panel, a
+## click sells everything he buys.
 
-## The captors paid, and the coins come out here.
+## The trader paid, and the coins come out here.
 signal paid(earned: BigNumber, from: Vector3)
 
 var _simulation: Simulation
@@ -32,6 +32,6 @@ func _on_matter_sold(_item_id: StringName, _count: int, earned: BigNumber) -> vo
 func _refresh_hint() -> void:
 	for item_id: StringName in _simulation.inventory.item_ids():
 		if _simulation.config.find_item(item_id).is_sellable():
-			interactable.hint_key = &""
+			interactable.hint_key = &"TUBE_READY_TO_SELL"
 			return
 	interactable.hint_key = &"TUBE_NOTHING_TO_SELL"

@@ -58,7 +58,7 @@ msgstr "Craft proton"
 msgid "RECIPE_NEUTRON"
 msgstr "Craft neutron"
 
-# Goals are orders from the captors.
+# Goals tell the player what to do next.
 msgid "GOAL_SECOND_GENERATOR"
 msgstr "Own a second Quark Generator. One is embarrassing."
 
@@ -66,7 +66,7 @@ msgid "GOAL_PLACE_GENERATOR"
 msgstr "Place a Quark Generator. Mind the paint."
 
 msgid "GOAL_PLACE_ASSEMBLER"
-msgstr "Place a Nucleon Assembler. It bites less than we do."
+msgstr "Place a Nucleon Assembler. It only bites quarks."
 
 msgid "GOAL_CRAFT_PROTON"
 msgstr "Craft a proton. A nice round one."
@@ -75,7 +75,7 @@ msgid "GOAL_CRAFT_NEUTRON"
 msgstr "Craft a neutron. No opinions, please."
 
 msgid "GOAL_SELL_PARTICLES"
-msgstr "Sell us 5 particles. Any 5. We're not picky."
+msgstr "Sell 5 particles. The trader will complain about each one."
 
 # {value} is a number such as 12.5
 msgid "NUMBER_THOUSANDS"
@@ -139,7 +139,7 @@ msgid "BIAS_RANGE"
 msgstr "From {from}% to {to}%"
 
 msgid "BIAS_RANGE_TEXT"
-msgstr "The captors are pretending not to notice."
+msgstr "The quarks are pretending not to notice."
 
 # Only shown in debug builds.
 msgid "DEBUG_SPEED"
@@ -149,8 +149,11 @@ msgstr "F3 | Speed {speed}x"
 msgid "NUCLEONS_WAITING"
 msgstr "Nucleons waiting inside"
 
+msgid "TUBE_READY_TO_SELL"
+msgstr "The trader will call it junk, then pay."
+
 msgid "TUBE_NOTHING_TO_SELL"
-msgstr "Nothing to sell"
+msgstr "Nothing to sell. The trader sighs."
 
 msgid "INVENTORY_TITLE"
 msgstr "Inventory"
@@ -365,7 +368,7 @@ msgid "RESEARCH_UNKNOWN"
 msgstr "???"
 
 msgid "RESEARCH_UNKNOWN_INFO"
-msgstr "The captors change the subject when you ask."
+msgstr "The ship's notes end here. The rest looks chewed."
 
 msgid "RESEARCH_LEVEL"
 msgstr "LVL {level}/{max}"

@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody3D
-## The captive alien. Walks to clicked places, or directly with the keyboard.
+## The alien. Walks to clicked places, or directly with the keyboard.
 
 ## Radians within which the alien counts as facing something.
 const _FACING_TOLERANCE: float = 0.15

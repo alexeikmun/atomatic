@@ -1,6 +1,6 @@
 class_name GoalTracker
 extends RefCounted
-## Follows the captors' orders.
+## Follows what the player has done for each goal.
 
 signal progressed(goal: GoalDef)
 signal completed(goal: GoalDef)

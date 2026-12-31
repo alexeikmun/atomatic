@@ -1,6 +1,6 @@
 class_name GoalDef
 extends Resource
-## An order from the captors.
+## Something for the player to do next.
 
 enum Kind {
 	CRAFT_ITEM,  ## Craft target_id, an item ID.

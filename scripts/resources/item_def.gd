@@ -12,7 +12,7 @@ extends Resource
 ## The items its icon shows inside. Empty for elementary particles. Not typed as
 ## ItemDef, because a script that refers to itself here is never freed.
 @export var parts: Array[Resource] = []
-## Coins paid per unit. 0 means the captors do not buy it.
+## Coins paid per unit. 0 means the trader does not buy it.
 @export var sell_value: float = 0.0
 ## Most that fit in one inventory slot.
 @export var max_stack: int = 1

@@ -184,7 +184,7 @@ func sell(item_id: StringName, amount: int) -> BigNumber:
 	return earned
 
 
-## Sells everything the captors buy. Returns the coins earned.
+## Sells everything the trader buys. Returns the coins earned.
 func sell_all() -> BigNumber:
 	var earned: BigNumber = BigNumber.zero()
 	for item_id: StringName in inventory.item_ids():
