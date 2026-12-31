@@ -50,7 +50,6 @@ func _add_view(machine: SimMachine) -> void:
 	var view: MachineView = machine_scenes[machine.machine_id].instantiate() as MachineView
 	_machines.add_child(view)
 	view.place_at(place_of(machine.footprint))
-	view.ports_moved.connect(_reroute_tubes.bind(machine))
 	view.bind(_simulation, machine)
 	view.used.connect(machine_used.emit)
 	_views[machine.instance_id] = view

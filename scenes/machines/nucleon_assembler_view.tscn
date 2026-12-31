@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://scenes/particles/item_sign.tscn" id="12"]
 
 [ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
-[ext_resource type="Script" path="res://scenes/machines/camera_facing.gd" id="95"]
 [ext_resource type="PackedScene" path="res://scenes/machines/front_step.tscn" id="96"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
@@ -60,8 +59,6 @@ surface_material_override/0 = ExtResource("2")
 [node name="FrontStep" parent="Visual" instance=ExtResource("96")]
 
 [node name="Face" type="Node3D" parent="Visual"]
-unique_name_in_owner = true
-script = ExtResource("95")
 
 [node name="BackPost" type="MeshInstance3D" parent="Visual/Face"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.74)
