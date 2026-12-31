@@ -12,8 +12,6 @@ signal result_changed(result: BuildRules.Result)
 signal refused
 
 const _FLOOR: Plane = Plane(Vector3.UP, 0.0)
-## A right click that moves further than this, in UI units, turns the camera.
-const _CLICK_DISTANCE: float = 11.0
 ## The alien must move this far, in meters, before the place is checked again.
 const _ALIEN_STEP: float = 0.05
 
@@ -32,8 +30,7 @@ var _turns: int = 0
 var _result: BuildRules.Result = BuildRules.Result.OK
 ## What the last check was about, to skip checks that would say the same.
 var _checked: Array = []
-var _is_right_down: bool = false
-var _right_distance: float = 0.0
+var _cancel_click: ClickOrDrag = ClickOrDrag.new(&"build_cancel")
 
 @onready var _ghost: BuildGhost = %Ghost
 @onready var _tiles: FloorTiles = %Tiles
@@ -81,13 +78,8 @@ func _input(event: InputEvent) -> void:
 	var mouse: InputEventMouse = event as InputEventMouse
 	if mouse != null:
 		_mouse_position = mouse.position
-	var motion: InputEventMouseMotion = event as InputEventMouseMotion
-	if motion != null and _is_right_down:
-		_right_distance += motion.relative.length()
-	if _is_right_down and event.is_action_released(&"build_cancel"):
-		_is_right_down = false
-		if _right_distance <= _CLICK_DISTANCE:
-			cancel()
+	if _cancel_click.is_click(event):
+		cancel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,8 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"build_cancel"):
 		# The camera also needs this one.
-		_is_right_down = true
-		_right_distance = 0.0
+		_cancel_click.press()
 	elif event.is_action_pressed(&"select"):
 		get_viewport().set_input_as_handled()
 		_mouse_position = (event as InputEventMouseButton).position
@@ -127,7 +118,7 @@ func _clear() -> void:
 	offer = null
 	moved_machine = null
 	_turns = 0
-	_is_right_down = false
+	_cancel_click.reset()
 	_ghost.clear()
 	_tiles.hide()
 

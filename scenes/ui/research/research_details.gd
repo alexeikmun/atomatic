@@ -81,8 +81,9 @@ func _show_effects(is_complete: bool) -> void:
 	_effects.visible = node.is_known
 	for effect: ResearchEffectDef in node.effects:
 		var bonus: int = _research.bonus(effect.machine_id(), effect.kind)
-		_add_label(_effects, tr(effect.label_key), &"SmallLabel") \
-				.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var title: Label = _add_label(_effects, tr(effect.label_key), &"SmallLabel")
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var value: String = ResearchText.effect_value(effect, bonus)
 		if not is_complete:
 			value = tr(&"EFFECT_CHANGE").format({"from": value,

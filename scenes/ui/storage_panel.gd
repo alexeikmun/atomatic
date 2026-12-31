@@ -7,16 +7,21 @@ extends MachinePanel
 signal store_all_pressed
 
 @export var slot_scene: PackedScene
+@export var chip_scene: PackedScene
 
 var _simulation: Simulation
 var _storage: StorageSim
 var _slots: Array[ItemSlot] = []
+## One for each item in the game.
+var _chips: Array[TubeChip] = []
 var _refresh_queued: bool = false
 
 @onready var _title: Label = %Title
 @onready var _icon: TextureRect = %Icon
 @onready var _grid: GridContainer = %Grid
 @onready var _used: Label = %Used
+@onready var _tubes: Control = %Tubes
+@onready var _chip_box: Control = %Chips
 @onready var _store_all: Button = %StoreAllButton
 @onready var _take_all: Button = %TakeAllButton
 
@@ -31,10 +36,14 @@ func open(simulation: Simulation, storage: StorageSim) -> void:
 	if _storage != null:
 		_storage.contents.changed.disconnect(_queue_refresh)
 		_simulation.inventory.changed.disconnect(_queue_refresh)
+		_simulation.link_added.disconnect(_on_link_changed)
+		_simulation.link_closed.disconnect(_on_link_changed)
 	_simulation = simulation
 	_storage = storage
 	_storage.contents.changed.connect(_queue_refresh)
 	_simulation.inventory.changed.connect(_queue_refresh)
+	_simulation.link_added.connect(_on_link_changed)
+	_simulation.link_closed.connect(_on_link_changed)
 	_title.text = storage.definition.name_key
 	_icon.texture = storage.definition.icon
 	_refresh()
@@ -89,6 +98,37 @@ func _take(index: int, choice: MoveAmount.Choice) -> void:
 		items_taken.emit(item, taken, _slots[index].get_global_rect().get_center())
 
 
+func _on_link_changed(_link: LinkSim) -> void:
+	_queue_refresh()
+
+
+## Removes the tube, or asks for the machine where a new one should end.
+func _on_chip_pressed(item: ItemDef) -> void:
+	var link: LinkSim = _simulation.output_link(_storage, item.id)
+	if link != null:
+		_simulation.remove_link(link)
+	else:
+		tube_requested.emit(item)
+
+
+## Shows what is inside and could go somewhere, and what already has a tube.
+func _refresh_tubes() -> void:
+	_tubes.hide()
+	for i: int in _simulation.config.items.size():
+		var item: ItemDef = _simulation.config.items[i]
+		if i == _chips.size():
+			var chip: TubeChip = chip_scene.instantiate() as TubeChip
+			_chip_box.add_child(chip)
+			chip.pressed.connect(_on_chip_pressed.bind(item))
+			_chips.append(chip)
+		var has_tube: bool = _simulation.is_output_connected(_storage, item.id)
+		_chips[i].visible = has_tube or (_storage.contents.count(item.id) > 0
+				and not _simulation.link_targets(_storage, item.id).is_empty())
+		_chips[i].show_item(item, has_tube)
+		if _chips[i].visible:
+			_tubes.show()
+
+
 ## Moving everything changes many slots, so update once per frame.
 func _queue_refresh() -> void:
 	if not _refresh_queued:
@@ -98,6 +138,7 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
+	_refresh_tubes()
 	var contents: Inventory = _storage.contents
 	while _slots.size() < contents.slot_count():
 		_add_slot()

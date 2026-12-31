@@ -6,11 +6,13 @@
 [ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="4"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/deposit_all.svg" id="5"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/take_all.svg" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/tube_chip.tscn" id="7"]
 
 [node name="StoragePanel" instance=ExtResource("1")]
 script = ExtResource("2")
 view_lift = 2.3
 slot_scene = ExtResource("3")
+chip_scene = ExtResource("7")
 
 [node name="Body" parent="."]
 theme_override_constants/margin_top = 60
@@ -30,6 +32,23 @@ unique_name_in_owner = true
 auto_translate_mode = 2
 theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
+
+[node name="Tubes" type="HBoxContainer" parent="Body/Column"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Body/Column/Tubes"]
+theme_type_variation = &"SmallLabel"
+text = "STORAGE_SEND"
+
+[node name="Chips" type="HFlowContainer" parent="Body/Column/Tubes"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
 
 [node name="Buttons" type="HBoxContainer" parent="Body/Column"]
 theme_override_constants/separation = 8

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/ui/storage_row.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/item_slot.tscn" id="2"]
 [ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/tube_button.tscn" id="4"]
 
 [node name="StorageRow" type="HBoxContainer"]
 theme_override_constants/separation = 8
@@ -22,3 +23,7 @@ script = ExtResource("3")
 is_icon_beside_text = true
 is_squashy = true
 button_mask = 3
+
+[node name="TubeButton" parent="." instance=ExtResource("4")]
+unique_name_in_owner = true
+visible = false

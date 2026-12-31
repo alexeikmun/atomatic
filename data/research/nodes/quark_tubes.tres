@@ -5,6 +5,12 @@
 [ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_tubes.svg" id="icon"]
 
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 9
+amount_per_level = 1
+label_key = &"EFFECT_TUBES"
+
 [resource]
 script = ExtResource("1")
 id = &"quark_tubes"
@@ -13,4 +19,6 @@ description_key = &"RESEARCH_LOGISTICS_INFO"
 icon = ExtResource("icon")
 tab_id = &"subatomic"
 position = Vector2(0, 3)
-is_known = false
+base_cost = 1000.0
+seconds = 60.0
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

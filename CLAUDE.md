@@ -49,7 +49,7 @@ godot --headless -d --path . --quit-after 120 -- --save=user://dev.json
 - Every transfer between containers goes through `ItemContainer.move()`, so items are never lost or duplicated. `Simulation` wraps it as `take`, `take_back`, `deposit` and the `_all` versions; UI code uses those.
 - Coins are `BigNumber`, shown with `NumberFormatter`.
 - The only way to sell is the trader (`TraderSim`). His bay is a `SimMachine` that stands nowhere in the ship and belongs to `simulation.trader`, not to `simulation.machines()`. It can only be loaded while he is docked, and he pays when he leaves.
-- Tubes between machines (`LinkSim`) work but are locked: `tubes_unlocked` is off in the config.
+- Tubes between machines (`LinkSim`) are unlocked by the Logistics research, which turns on `Simulation.tubes_unlocked`. The player connects them from an output in a machine's panel (`TubeMode`). `SimMachine.tube_inputs()` and `tube_outputs()` say what can be connected; each needs a visible `TubePort` in the machine's view.
 
 ### Saves
 

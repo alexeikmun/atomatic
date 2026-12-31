@@ -1,7 +1,8 @@
 class_name LinkSim
 extends RefCounted
 ## A tube that carries one kind of item from a machine's output to another
-## machine's input. Space at the end is held for every item inside.
+## machine's input. Space at the end is held for every item inside. A storage
+## cannot hold space, so there items wait inside the tube if it is full.
 
 signal item_sent(travel_seconds: float)
 
@@ -76,31 +77,45 @@ func load_state(data: Dictionary) -> void:
 	_allowance = clampf(SaveReader.get_float(data, "allowance", 1.0),
 			0.0, maxf(1.0, definition.items_per_second / _ticks_per_second))
 	for ticks_left: int in SaveReader.get_ints(data, "travelling"):
-		if to.input_storage().reserve(item_id):
+		if not to.tube_target() is ItemBuffer or _hold_space():
 			_travelling.append(clampi(ticks_left, 1, maxi(1, _travel_ticks())))
 
 
 func _advance() -> void:
-	var arrived: int = 0
 	var still_inside: Array[int] = []
 	for ticks_left: int in _travelling:
 		if ticks_left > 1:
 			still_inside.append(ticks_left - 1)
-		else:
-			arrived += 1
+		elif not _deliver():
+			still_inside.append(ticks_left)
 	_travelling = still_inside
-	for i: int in arrived:
-		to.input_storage().add_reserved(item_id)
+
+
+## Puts one item into the target. False if it has to wait.
+func _deliver() -> bool:
+	var buffer: ItemBuffer = to.tube_target() as ItemBuffer
+	if buffer != null:
+		buffer.add_reserved(item_id)
+		return true
+	return to.tube_target().add(item_id) == 1
+
+
+## Whether one more item may enter the tube.
+func _hold_space() -> bool:
+	var buffer: ItemBuffer = to.tube_target() as ItemBuffer
+	if buffer != null:
+		return buffer.reserve(item_id)
+	return to.tube_target().free_space(item_id) > _travelling.size()
 
 
 ## Sends one item if there is one and it has a place to go.
 func _send() -> bool:
-	var source: ItemBuffer = from.output_storage()
+	var source: ItemContainer = from.tube_source()
 	if _travel_ticks() == 0:
-		if ItemContainer.move(source, to.input_storage(), item_id, 1) == 0:
+		if ItemContainer.move(source, to.tube_target(), item_id, 1) == 0:
 			return false
 	else:
-		if source.count(item_id) == 0 or not to.input_storage().reserve(item_id):
+		if source.count(item_id) == 0 or not _hold_space():
 			return false
 		_travelling.append(_travel_ticks())
 		source.remove(item_id)

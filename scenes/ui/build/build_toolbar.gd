@@ -139,6 +139,14 @@ func show_placing(offer: ShopOfferDef, moved: SimMachine) -> void:
 	_keys.text = tr(&"BUILD_KEYS") if offer != null else tr(&"BUILD_MOVE_KEYS")
 
 
+## Asks where a tube with this item should end. Null hides the hint.
+func show_connecting(item: ItemDef) -> void:
+	_hint.visible = item != null
+	if item != null:
+		_status.show_status(tr(&"TUBE_CHOOSE").format({"item": tr(item.name_key)}), false)
+		_keys.text = tr(&"TUBE_KEYS")
+
+
 func show_result(result: BuildRules.Result) -> void:
 	_status.show_status(tr(_REASONS[result]), result != BuildRules.Result.OK)
 

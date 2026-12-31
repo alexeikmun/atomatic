@@ -18,6 +18,7 @@ var _hop: Tween
 @onready var _gauge: StorageGauge = %Gauge
 @onready var _electron: ParticleVisual = %Electron
 @onready var _outlet: GlowPop = %Outlet
+@onready var _port: TubePort = %OutPort
 @onready var _orbits: Node3D = %Orbits
 @onready var _lamp: StatusLamp = %Lamp
 @onready var _badge: StatusBadge = %Badge
@@ -29,6 +30,7 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 	super(simulation, machine)
 	_producer = machine as ProducerSim
 	_gauge.bind(_producer.storage, _producer.definition.item)
+	_port.show_item(_producer.definition.item)
 	_producer.item_produced.connect(_on_item_produced)
 	_producer.storage.changed.connect(_refresh)
 	_refresh()
@@ -40,7 +42,7 @@ func _process(delta: float) -> void:
 
 
 func outlet_position(_item_id: StringName) -> Vector3:
-	return _outlet.global_position
+	return _port.mouth()
 
 
 func _on_item_produced(_item_id: StringName) -> void:

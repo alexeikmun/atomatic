@@ -31,7 +31,7 @@ var inventory: Inventory
 var hand: HandCrafter
 var space: SpaceSim
 var trader: TraderSim
-## Whether machines can be linked. Research will turn this on.
+## Whether machines can be linked. Research turns this on.
 var tubes_unlocked: bool
 var tick_count: int = 0
 ## Whole steps per normal step. Above 1 only for testing; never saved.
@@ -184,8 +184,21 @@ func links() -> Array[LinkSim]:
 
 ## Whether a tube collects this item, so it cannot be taken by hand.
 func is_output_connected(machine: SimMachine, item_id: StringName) -> bool:
-	return _links.any(func(link: LinkSim) -> bool:
-		return link.from == machine and link.item_id == item_id and not link.is_closed)
+	return output_link(machine, item_id) != null
+
+
+## The tube that collects this item, or null.
+func output_link(machine: SimMachine, item_id: StringName) -> LinkSim:
+	for link: LinkSim in _links:
+		if link.from == machine and link.item_id == item_id and not link.is_closed:
+			return link
+	return null
+
+
+## Every machine where a new tube with this item could end.
+func link_targets(from: SimMachine, item_id: StringName) -> Array[SimMachine]:
+	return _machines.filter(func(machine: SimMachine) -> bool:
+		return can_add_link(from, item_id, machine))
 
 
 func can_add_link(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
@@ -397,6 +410,8 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 
 
 func _apply_research() -> void:
+	if research.bonus(&"", ResearchEffectDef.Kind.UNLOCK_TUBES) > 0:
+		tubes_unlocked = true
 	space.apply_research(research)
 	trader.apply_research(research)
 	for machine: SimMachine in _machines:
@@ -460,7 +475,7 @@ func _restored_place(definition: MachineDef, data: Dictionary) -> Footprint:
 
 func _has_ports(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
 	return from != null and to != null and from != to \
-			and _has_item(from.output_items(), item_id) and _has_item(to.input_items(), item_id)
+			and _has_item(from.tube_outputs(), item_id) and _has_item(to.tube_inputs(), item_id)
 
 
 func _has_item(items: Array[ItemDef], item_id: StringName) -> bool:

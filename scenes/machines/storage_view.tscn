@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bidoevyd68feh"]
 
+[ext_resource type="PackedScene" path="res://scenes/machines/tube_port.tscn" id="port"]
 [ext_resource type="Script" path="res://scenes/machines/storage_view.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/machines/contact_shadow.tscn" id="3"]
@@ -154,6 +155,15 @@ surface_material_override/0 = ExtResource("6")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.5, -0.05)
 mesh = SubResource("s10")
 surface_material_override/0 = ExtResource("8")
+
+[node name="InPort" parent="Visual/Face" instance=ExtResource("port")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.84, -0.05)
+is_input = true
+
+[node name="OutPort" parent="Visual/Face" instance=ExtResource("port")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.84, -0.05)
 
 [node name="Slots" type="Node3D" parent="Visual/Face"]
 unique_name_in_owner = true

@@ -14,6 +14,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _panels: PanelLayer = %PanelLayer
 @onready var _coin_shower: CoinShower = %CoinShower
 @onready var _build: BuildMode = %BuildMode
+@onready var _tubes: TubeMode = %TubeMode
 @onready var _toolbar: BuildToolbar = %BuildToolbar
 @onready var _research: ResearchWindow = %ResearchWindow
 @onready var _research_moment: ResearchMoment = %ResearchMoment
@@ -49,6 +50,10 @@ func _ready() -> void:
 	_build.changed.connect(_on_build_changed)
 	_build.result_changed.connect(_toolbar.show_result)
 	_build.refused.connect(_toolbar.show_refused)
+	_panels.tube_requested.connect(_tubes.start)
+	_tubes.bind(simulation)
+	_tubes.changed.connect(_on_tubes_changed)
+	_tubes.refused.connect(_toolbar.show_refused)
 	_toolbar.bind(simulation, _ship.machine_scenes)
 	_toolbar.offer_chosen.connect(_build.start_building)
 	_toolbar.menu_toggled.connect(_on_build_menu_toggled)
@@ -140,6 +145,7 @@ func _on_panels_open_changed(is_open: bool) -> void:
 	_toolbar.visible = not is_open
 	if is_open:
 		_build.cancel()
+		_tubes.cancel()
 		_research.close()
 	else:
 		_camera.stop_framing()
@@ -152,6 +158,7 @@ func _on_research_toggled(is_open: bool) -> void:
 	if is_open:
 		_toolbar.close_menu()
 		_build.cancel()
+		_tubes.cancel()
 		_panels.close_all()
 	_update_controls()
 
@@ -175,6 +182,7 @@ func _on_hand_ran_out(_recipe: RecipeDef, missing: Dictionary[StringName, int]) 
 func _on_build_menu_toggled(is_open: bool) -> void:
 	if is_open:
 		_build.cancel()
+		_tubes.cancel()
 		_research.close()
 	_update_pointer()
 
@@ -184,11 +192,17 @@ func _on_build_changed() -> void:
 	_update_pointer()
 
 
+func _on_tubes_changed() -> void:
+	_toolbar.show_connecting(_tubes.item)
+	_update_pointer()
+
+
 func _on_space_pressed() -> void:
 	if _airlock.is_playing:
 		return
 	_toolbar.close_menu()
 	_build.cancel()
+	_tubes.cancel()
 	_research.close()
 	_airlock.play(_change_place, _update_controls)
 	_update_controls()

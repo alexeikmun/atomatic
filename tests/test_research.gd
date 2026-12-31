@@ -50,6 +50,7 @@ func test_numbers_from_the_design() -> void:
 		GLUON: [800, 60],
 		&"electron_generator": [1000, 60],
 		&"storage_tier_1": [1200, 60],
+		&"quark_tubes": [1000, 60],
 		&"longer_hose": [100, 180, 324, 583, 1050, 15],
 		&"better_drill": [150, 270, 486, 875, 1575, 20],
 	}
@@ -126,11 +127,12 @@ func test_requirements() -> void:
 
 
 func test_unknown_nodes_cannot_be_researched() -> void:
-	var simulation: Simulation = _rich_simulation()
-	for node: ResearchNodeDef in CONFIG.research.nodes:
+	var config: GameConfig = _config_with_unknown_node()
+	var simulation: Simulation = new_simulation(config)
+	for node: ResearchNodeDef in config.research.nodes:
 		if node.is_known:
 			learn(simulation, node.id, node.max_level)
-	for node: ResearchNodeDef in CONFIG.research.nodes:
+	for node: ResearchNodeDef in config.research.nodes:
 		check_equal(simulation.research.start(node.id),
 				Result.MAX_LEVEL if node.is_known else Result.UNKNOWN, "%s" % node.id)
 	check_equal(simulation.research.start(&"time_travel"), Result.UNKNOWN, "no such node")
@@ -287,7 +289,7 @@ func test_saved_in_the_middle() -> void:
 
 
 func test_damaged_saves() -> void:
-	var research: ResearchSim = new_simulation().research
+	var research: ResearchSim = new_simulation(_config_with_unknown_node()).research
 	for bad: Dictionary in [{}, {"levels": 3, "active": 4}, {"levels": {"gold": 2}, "active": "gold"},
 			{"levels": {"quark_tubes": 1, "quark_flow": -2}, "active": "quark_tubes"},
 			{"levels": {"quark_flow": "x"}, "ticks_left": 50}]:
@@ -299,6 +301,12 @@ func test_damaged_saves() -> void:
 	check(research.active == null, "nothing left to research")
 	research.load_state({"active": "quark_flow", "ticks_left": 99999})
 	check(is_equal_approx(research.seconds_left(), 20.0), "time is capped")
+
+
+func _config_with_unknown_node() -> GameConfig:
+	var config: GameConfig = editable_config()
+	config.research.find_node(&"quark_tubes").is_known = false
+	return config
 
 
 func _check_coins(actual: BigNumber, expected: float, message: String) -> void:

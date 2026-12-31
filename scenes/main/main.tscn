@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://erdimch0ukly"]
 
+[ext_resource type="Script" path="res://scenes/build/tube_mode.gd" id="tube_mode"]
 [ext_resource type="PackedScene" path="res://scenes/ui/visit_counter.tscn" id="visit"]
 [ext_resource type="AudioStream" path="res://scenes/main/music/ship_theme.ogg" id="music"]
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1"]
@@ -107,6 +108,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -200, 0)
 unique_name_in_owner = true
 camera = NodePath("../FollowCamera")
 player = NodePath("../Player")
+ship = NodePath("../ShipRoom")
+
+[node name="TubeMode" type="Node" parent="." node_paths=PackedStringArray("pointer", "ship")]
+unique_name_in_owner = true
+script = ExtResource("tube_mode")
+pointer = NodePath("../WorldPointer")
 ship = NodePath("../ShipRoom")
 
 [node name="GameCursor" type="Node" parent="."]

@@ -16,6 +16,8 @@ var _config: GameConfig
 var _refresh_queued: bool = false
 
 @onready var _slots: Node3D = %Slots
+@onready var _in_port: TubePort = %InPort
+@onready var _out_port: TubePort = %OutPort
 
 
 func bind(simulation: Simulation, machine: SimMachine) -> void:
@@ -35,6 +37,14 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 		_particles.append(particle)
 		_shown.append(&"")
 	_refresh()
+
+
+func outlet_position(_item_id: StringName) -> Vector3:
+	return _out_port.mouth()
+
+
+func inlet_position(_item_id: StringName) -> Vector3:
+	return _in_port.mouth()
 
 
 ## Moving everything changes many slots, so update once per frame.

@@ -16,6 +16,75 @@ func test_new_games_have_no_links() -> void:
 	check_equal(assembler_of(simulation).inputs.total(), 0, "nothing arrives by itself")
 
 
+func test_logistics_unlocks_tubes() -> void:
+	var simulation: Simulation = new_simulation()
+	check(simulation.link_targets(generator_of(simulation), UP).is_empty(), "no targets yet")
+	learn(simulation, &"quark_tubes", 1)
+	check(simulation.tubes_unlocked, "unlocked")
+	check_equal(simulation.link_targets(generator_of(simulation), UP),
+			[assembler_of(simulation)] as Array[SimMachine], "only what takes quarks")
+	check(simulation.link_targets(assembler_of(simulation), &"proton").is_empty(),
+			"nothing takes protons")
+	var link: LinkSim = simulation.add_link(generator_of(simulation), UP, assembler_of(simulation))
+	check(simulation.output_link(generator_of(simulation), UP) == link, "the tube of that output")
+	check(simulation.output_link(generator_of(simulation), DOWN) == null, "none on the other")
+	check(simulation.link_targets(generator_of(simulation), UP).is_empty(), "already connected")
+	var restored: Simulation = _reload(simulation)
+	check(restored.tubes_unlocked, "still unlocked after loading")
+	check_equal(restored.links().size(), 1, "with its tube")
+
+
+func test_storages_take_and_send_anything() -> void:
+	var simulation: Simulation = _simulation_with_storage(20.0, 0.5)
+	var storage: StorageSim = simulation.find_machine(&"box") as StorageSim
+	var assembler: AssemblerSim = assembler_of(simulation)
+	assembler.tray.add(&"proton", 5)
+	storage.contents.add(DOWN, 30)
+	check(simulation.link_targets(assembler, &"proton").has(storage), "protons can go there")
+	simulation.add_link(assembler, &"proton", storage)
+	simulation.add_link(storage, DOWN, assembler)
+	check_equal(simulation.move_between(storage.contents, 0, simulation.inventory, 4), 4,
+			"still usable by hand")
+	for i: int in 200:
+		for link: LinkSim in simulation.links():
+			link.tick()
+	check_equal(storage.contents.count(&"proton"), 5, "protons arrived")
+	check_equal(assembler.inputs.count(DOWN), 20, "fills the assembler")
+	check_equal(storage.contents.count(DOWN), 6, "and keeps the rest")
+
+
+func test_items_wait_in_the_tube_of_a_full_storage() -> void:
+	var simulation: Simulation = _simulation_with_storage(20.0, 1.0)
+	var storage: StorageSim = simulation.find_machine(&"box") as StorageSim
+	var generator: GeneratorSim = generator_of(simulation)
+	generator.storage.add(UP, 10)
+	var link: LinkSim = simulation.add_link(generator, UP, storage)
+	for i: int in 5:
+		link.tick()
+	var inside: int = link.travelling_count()
+	check(inside > 0, "some are on their way")
+	for i: int in storage.contents.slot_count():
+		storage.contents.slot(i).add(&"electron", 9999)
+	for i: int in 60:
+		link.tick()
+	check_equal(link.travelling_count(), inside, "they wait, and no more follow")
+	var restored: Simulation = _reload(simulation)
+	check_equal(restored.links()[0].travelling_count(), inside, "also after loading")
+	storage.contents.slot(3).remove(&"electron", storage.contents.slot(3).amount)
+	for i: int in 60:
+		link.tick()
+	check_equal(storage.contents.count(UP) + link.travelling_count()
+			+ generator.storage.count(UP), 10, "none are lost")
+	check(storage.contents.count(UP) >= inside, "they arrive once there is room")
+
+
+## Research that finished counts, whatever an older save says about tubes.
+func test_researched_tubes_unlock_while_loading() -> void:
+	var simulation: Simulation = new_simulation()
+	simulation.load_state({"tubes_unlocked": false, "research": {"levels": {"quark_tubes": 1}}})
+	check(simulation.tubes_unlocked, "unlocked by its research")
+
+
 func test_only_compatible_ports_connect() -> void:
 	var simulation: Simulation = _unlocked_simulation()
 	var generator: GeneratorSim = generator_of(simulation)
@@ -174,6 +243,13 @@ func test_damaged_link_data() -> void:
 	check(simulation.links()[1].is_closed, "a second tube on one output only empties itself")
 	run_seconds(simulation, 3.0)
 	check(assembler_of(simulation).inputs.count(UP) >= 6, "still runs")
+
+
+func _simulation_with_storage(rate: float, travel_time: float) -> Simulation:
+	var simulation: Simulation = _unlocked_simulation(rate, travel_time)
+	simulation.load_state({"machines": [{"machine": "storage_tier_1", "instance": "box",
+			"place": {}, "state": {}}], "tubes_unlocked": true})
+	return simulation
 
 
 func _unlocked_simulation(rate: float = 2.0, travel_time: float = 1.5) -> Simulation:

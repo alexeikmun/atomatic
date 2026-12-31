@@ -9,6 +9,9 @@ var _simulation: Simulation
 var _assembler: AssemblerSim
 
 @onready var _gauges: Array[StorageGauge] = [%GaugeLeft, %GaugeRight]
+## Above each of the gauges, in the same order.
+@onready var _inlets: Array[TubePort] = [%LeftInlet, %RightInlet]
+@onready var _outlet: TubePort = %OutPort
 @onready var _sign: ItemSign = %Sign
 @onready var _output_gauge: StorageGauge = %OutputGauge
 @onready var _craft_glow: GlowPop = %CraftGlow
@@ -29,13 +32,12 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 	_refresh_output()
 
 
-## Items leave through the top of the front tube.
 func outlet_position(_item_id: StringName) -> Vector3:
-	return _output_gauge.inlet.global_position
+	return _outlet.mouth()
 
 
 func inlet_position(item_id: StringName) -> Vector3:
-	return _gauge_of(item_id).inlet.global_position
+	return (_inlets[1] if _assembler.input_items()[0].id == item_id else _inlets[0]).mouth()
 
 
 ## The first input goes in the right tube, so that tubes from a generator nest
@@ -43,7 +45,9 @@ func inlet_position(item_id: StringName) -> Vector3:
 func _bind_gauges() -> void:
 	var items: Array[ItemDef] = _assembler.input_items()
 	for i: int in _gauges.size():
-		_gauges[i].bind(_assembler.inputs, items[_gauges.size() - 1 - i])
+		var item: ItemDef = items[_gauges.size() - 1 - i]
+		_gauges[i].bind(_assembler.inputs, item)
+		_inlets[i].show_item(item)
 	_output_gauge.bind(_assembler.tray, _main_output())
 
 
@@ -55,10 +59,6 @@ func _main_output() -> ItemDef:
 		if _assembler.tray.count(item.id) > _assembler.tray.count(main.id):
 			main = item
 	return main
-
-
-func _gauge_of(item_id: StringName) -> StorageGauge:
-	return _gauges[1] if _assembler.input_items()[0].id == item_id else _gauges[0]
 
 
 func _on_craft_started(_recipe_id: StringName, _seconds: float) -> void:
@@ -73,6 +73,7 @@ func _on_craft_finished(item_id: StringName, _count: int) -> void:
 
 func _refresh_output() -> void:
 	_output_gauge.show_item(_main_output())
+	_outlet.show_item(_assembler.selected_recipe.output.item)
 	_sign.show_item(_assembler.selected_recipe.output.item)
 	var stop: AssemblerSim.CraftResult = _assembler.auto_stop
 	if _assembler.is_tray_full():

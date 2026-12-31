@@ -181,6 +181,23 @@ msgstr "Store all"
 msgid "STORAGE_IN_TUBE"
 msgstr "In tube"
 
+# Before the items a storage can send away through tubes
+msgid "STORAGE_SEND"
+msgstr "Send out"
+
+msgid "TUBE_CONNECT_TOOLTIP"
+msgstr "Connect a tube that carries these to another machine"
+
+msgid "TUBE_REMOVE_TOOLTIP"
+msgstr "Remove the tube. What is inside still arrives."
+
+# {item} is the plural or singular name of what the tube will carry
+msgid "TUBE_CHOOSE"
+msgstr "{item}: choose where the tube ends"
+
+msgid "TUBE_KEYS"
+msgstr "Click a machine: connect   Right-click: cancel"
+
 msgid "STORAGE_NO_SPACE"
 msgstr "No space"
 
@@ -307,7 +324,7 @@ msgid "RESEARCH_LOGISTICS"
 msgstr "Logistics"
 
 msgid "RESEARCH_LOGISTICS_INFO"
-msgstr "Things that move without your hands. The ship's notes end here. The rest looks chewed."
+msgstr "Tubes carry items between machines. Press the tube button in a machine's panel."
 
 msgid "RESEARCH_QUARK_GENERATOR_INFO"
 msgstr "Unlocks the Quark Generator in Facilities. No more digging for every quark."
@@ -381,6 +398,12 @@ msgstr "Crafting"
 
 msgid "EFFECT_LOCKED"
 msgstr "Locked"
+
+msgid "EFFECT_UNLOCKED"
+msgstr "Unlocked"
+
+msgid "EFFECT_TUBES"
+msgstr "Tubes"
 
 msgid "EFFECT_EVERY"
 msgstr "Every {seconds} s"

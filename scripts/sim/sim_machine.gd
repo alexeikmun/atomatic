@@ -63,6 +63,24 @@ func output_items() -> Array[ItemDef]:
 	return []
 
 
+## What tubes can bring here, and where it goes.
+func tube_inputs() -> Array[ItemDef]:
+	return input_items()
+
+
+func tube_target() -> ItemContainer:
+	return input_storage()
+
+
+## What tubes can take away, and where it comes from.
+func tube_outputs() -> Array[ItemDef]:
+	return output_items()
+
+
+func tube_source() -> ItemContainer:
+	return output_storage()
+
+
 func save_state() -> Dictionary:
 	return {}
 

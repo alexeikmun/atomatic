@@ -33,6 +33,8 @@ static func effect_value(effect: ResearchEffectDef, bonus: int) -> String:
 		ResearchEffectDef.Kind.VISIT_INTERVAL:
 			return _tr(&"SECONDS").format(
 					{"value": roundi(effect.trader.visit_interval - bonus)})
+		ResearchEffectDef.Kind.UNLOCK_TUBES:
+			return _tr(&"EFFECT_UNLOCKED" if bonus > 0 else &"EFFECT_LOCKED")
 	return ""
 
 

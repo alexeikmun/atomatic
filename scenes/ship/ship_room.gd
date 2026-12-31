@@ -95,7 +95,7 @@ func _bake() -> void:
 func _add_tube(link: LinkSim) -> void:
 	var from: Vector3 = _views[link.from.instance_id].outlet_position(link.item_id)
 	var to: Vector3 = _views[link.to.instance_id].inlet_position(link.item_id)
-	var is_outer: bool = link.from.output_items()[0].id == link.item_id
+	var is_outer: bool = link.from.tube_outputs()[0].id == link.item_id
 	var tube: QuarkTube = tube_scene.instantiate() as QuarkTube
 	add_child(tube)
 	tube.setup(_simulation, link, to_local(from), to_local(to),

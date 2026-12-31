@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://0g236xawkmbd"]
 
+[ext_resource type="PackedScene" path="res://scenes/machines/tube_port.tscn" id="port"]
 [ext_resource type="Script" path="res://scenes/machines/nucleon_assembler_view.gd" id="1"]
 [ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="2"]
 [ext_resource type="Material" path="res://scenes/materials/pastel_lilac.tres" id="3"]
@@ -114,6 +115,22 @@ transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 0.42, 0.3, -0.
 [node name="OutputGauge" parent="Visual/Face" instance=ExtResource("8")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.52)
+
+[node name="LeftInlet" parent="Visual/Face" instance=ExtResource("port")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 2.08, -0.4)
+is_input = true
+color = Color(0.3, 0.55, 1, 1)
+
+[node name="RightInlet" parent="Visual/Face" instance=ExtResource("port")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.08, -0.4)
+is_input = true
+color = Color(1, 0.3, 0.3, 1)
+
+[node name="OutPort" parent="Visual/Face" instance=ExtResource("port")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0.5)
 
 [node name="Sign" parent="Visual/Face" instance=ExtResource("12")]
 unique_name_in_owner = true

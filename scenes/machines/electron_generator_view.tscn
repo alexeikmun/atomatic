@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bkwovqalbgvdg"]
 
+[ext_resource type="PackedScene" path="res://scenes/machines/tube_port.tscn" id="port"]
 [ext_resource type="Script" path="res://scenes/machines/electron_generator_view.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/machines/contact_shadow.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/machines/front_step.tscn" id="3"]
@@ -182,6 +183,11 @@ mesh = SubResource("s11")
 script = ExtResource("10")
 ok_material = ExtResource("11")
 blocked_material = ExtResource("12")
+
+[node name="OutPort" parent="Visual/Face" instance=ExtResource("port")]
+unique_name_in_owner = true
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0.84, 1.92, -0.1)
+color = Color(1, 0.85, 0.25, 1)
 
 [node name="Badge" type="Label3D" parent="."]
 unique_name_in_owner = true
