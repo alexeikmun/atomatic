@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/done.svg" id="2"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/locked.svg" id="3"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/alert.svg" id="4"]
-[ext_resource type="Texture2D" path="res://scenes/ui/icons/coin_small.svg" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="5"]
 [ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="6"]
 
 [node name="ResearchCard" type="Button"]
@@ -120,14 +120,10 @@ theme_type_variation = &"ResearchPrice"
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Coin" type="TextureRect" parent="PriceBox/Row"]
+[node name="Coin" parent="PriceBox/Row" instance=ExtResource("5")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(20, 20)
 size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("5")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Price" type="Label" parent="PriceBox/Row"]
 unique_name_in_owner = true

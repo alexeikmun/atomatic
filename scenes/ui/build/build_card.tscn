@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dejonte08p32s"]
 
 [ext_resource type="Script" path="res://scenes/ui/build/build_card.gd" id="1"]
-[ext_resource type="Texture2D" path="res://scenes/ui/icons/coin_small.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/locked.svg" id="3"]
 [ext_resource type="Script" path="res://scenes/ui/build/recipe_row.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="5"]
@@ -115,14 +115,10 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="Coin" type="TextureRect" parent="Column/Pill/Cost"]
+[node name="Coin" parent="Column/Pill/Cost" instance=ExtResource("2")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(20, 20)
 size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("2")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Price" type="Label" parent="Column/Pill/Cost"]
 unique_name_in_owner = true

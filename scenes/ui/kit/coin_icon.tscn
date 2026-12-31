@@ -1,14 +1,11 @@
 [gd_scene format=3 uid="uid://bg4fwjd36r338"]
 
-[ext_resource type="Script" path="res://scenes/ui/kit/coin_icon.gd" id="1"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/coin_large.svg" id="2"]
-[ext_resource type="Texture2D" path="res://scenes/ui/icons/coin_small.svg" id="3"]
 
 [node name="CoinIcon" type="TextureRect"]
 custom_minimum_size = Vector2(32, 32)
+texture_filter = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-script = ExtResource("1")
-large = ExtResource("2")
-small = ExtResource("3")
+texture = ExtResource("2")

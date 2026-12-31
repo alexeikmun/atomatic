@@ -94,7 +94,7 @@ alignment = 1
 
 [node name="Coin" parent="Column/PriceRow" instance=ExtResource("3")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(20, 20)
 
 [node name="Price" type="Label" parent="Column/PriceRow"]
 unique_name_in_owner = true

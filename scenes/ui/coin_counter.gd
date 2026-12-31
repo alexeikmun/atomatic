@@ -4,7 +4,7 @@ extends PanelContainer
 
 var _wallet: Wallet
 
-@onready var _icon: CoinIcon = %Icon
+@onready var _icon: Control = %Icon
 @onready var _label: Label = %Label
 
 
