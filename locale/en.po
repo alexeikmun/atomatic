@@ -77,6 +77,12 @@ msgstr "Craft a neutron. No opinions, please."
 msgid "GOAL_SELL_PARTICLES"
 msgstr "Sell 5 particles. The trader will complain about each one."
 
+msgid "GOAL_TITLE"
+msgstr "Goal"
+
+msgid "GOAL_DONE"
+msgstr "Goal done!"
+
 # {value} is a number such as 12.5
 msgid "NUMBER_THOUSANDS"
 msgstr "{value}K"
@@ -509,3 +515,27 @@ msgstr "Put quarks in a Nucleon Assembler, or select a stack and discard it."
 
 msgid "HAND_FULL_DISCARD"
 msgstr "Select a stack of quarks and discard it to make room."
+
+msgid "MENU_TITLE"
+msgstr "Menu"
+
+msgid "MENU_CONTINUE"
+msgstr "Continue"
+
+msgid "MENU_NEW_GAME"
+msgstr "New game"
+
+msgid "NEW_GAME_ASK"
+msgstr "Start over from nothing?"
+
+msgid "NEW_GAME_INFO"
+msgstr "Your current game is kept as a copy next to the save file."
+
+msgid "NEW_GAME_CONFIRM"
+msgstr "Start over"
+
+msgid "NEW_GAME_CANCEL"
+msgstr "Go back"
+
+msgid "NEW_GAME_FAILED"
+msgstr "Could not keep a copy of your game, so nothing was changed. Is the disk full?"

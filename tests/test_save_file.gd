@@ -86,6 +86,43 @@ func test_a_whole_game_survives_the_disk() -> void:
 	_clear()
 
 
+func test_a_new_game_keeps_the_old_one() -> void:
+	_start()
+	var game: Node = (load("res://scripts/autoload/game.gd") as GDScript).new()
+	game.start_saving(_PATH)
+	game.simulation.wallet.earn(BigNumber.from_float(77.0))
+	var old: String = _as_read(game.simulation.save_state())
+	check(game.start_new_game(), "starts")
+	var copies: Array = Array(_files()).filter(func(name: String) -> bool:
+		return name.begins_with("save_") and name.ends_with(".json"))
+	check_equal(copies.size(), 1, "one copy")
+	check_equal(JSON.stringify(SaveFile.new(_FOLDER.path_join(copies[0])).read()), old, "the copy is the old game")
+	check_equal(JSON.stringify(SaveFile.new(_PATH).read()),
+			_as_read(game.simulation.save_state()), "the save is the new game")
+	check(game.simulation.wallet.coins.is_equal(BigNumber.from_float(CONFIG.starting_coins)),
+			"starting coins")
+	check(game.start_new_game(), "starts again")
+	game.save()
+	game.save()
+	check_equal(_files().size(), 4, "each new game keeps its own copy")
+	check_equal(JSON.stringify(SaveFile.new(_FOLDER.path_join(copies[0])).read()), old, "and never changes it")
+	game.free()
+	_clear()
+
+
+func test_no_new_game_without_a_copy() -> void:
+	_start()
+	var file: SaveFile = SaveFile.new(_PATH)
+	check(file.keep_copy() != OK, "nothing to copy is an error")
+	check(_files().is_empty(), "and leaves nothing behind")
+	_clear()
+
+
+## JSON has no whole numbers, so a state looks different after reading it.
+func _as_read(state: Dictionary) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(state, "", true, true)))
+
+
 func _files() -> PackedStringArray:
 	if not DirAccess.dir_exists_absolute(_FOLDER):
 		return []

@@ -54,6 +54,24 @@ func start_saving(path: String) -> void:
 			load_problem = &""
 
 
+## Starts over, and keeps the old game as a copy next to the save. Whoever shows
+## the simulation must show the new one. Returns false, and changes nothing, if
+## the copy cannot be made.
+func start_new_game() -> bool:
+	if _save_file != null:
+		var error: Error = _save_file.write(simulation.save_state())
+		if error == OK:
+			error = _save_file.keep_copy()
+		if error != OK:
+			push_warning("Could not keep a copy of the game: %s" % error_string(error))
+			save_problem_found.emit(&"NEW_GAME_FAILED")
+			return false
+	simulation = Simulation.new(CONFIG, randi())
+	load_problem = &""
+	save()
+	return true
+
+
 func save() -> void:
 	_seconds_since_save = 0.0
 	if _save_file == null:

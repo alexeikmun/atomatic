@@ -31,6 +31,15 @@ func main_goal() -> GoalDef:
 	return null
 
 
+## The one to show when there is only space for one: the first unfinished in
+## the order of the data. Null when all are done.
+func current() -> GoalDef:
+	for goal: GoalDef in _goals:
+		if not is_complete(goal):
+			return goal
+	return null
+
+
 ## Unfinished small goals to show, up to the limit.
 func small_goals() -> Array[GoalDef]:
 	var result: Array[GoalDef] = []

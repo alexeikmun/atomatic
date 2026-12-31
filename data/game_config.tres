@@ -40,5 +40,5 @@ hand_queue_limit = 99
 layout = ExtResource("12_1eslq")
 build_categories = Array[ExtResource("15")]([ExtResource("16")])
 locked_machines = Array[ExtResource("17")]([ExtResource("18")])
-goals = Array[ExtResource("1_3pxlu")]([ExtResource("2_second"), ExtResource("2_generator"), ExtResource("2_assembler"), ExtResource("3_6ud31"), ExtResource("4_8hwtl"), ExtResource("5_g4ral")])
+goals = Array[ExtResource("1_3pxlu")]([ExtResource("2_generator"), ExtResource("2_assembler"), ExtResource("3_6ud31"), ExtResource("4_8hwtl"), ExtResource("5_g4ral"), ExtResource("2_second")])
 research = ExtResource("19")

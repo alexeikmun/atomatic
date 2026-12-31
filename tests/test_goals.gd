@@ -38,6 +38,20 @@ func test_goals_complete_through_play() -> void:
 			&"craft_neutron", &"sell_particles", &"own_second_generator"] as Array[StringName], "each completes once, in order")
 
 
+func test_one_goal_at_a_time() -> void:
+	var simulation: Simulation = empty_simulation()
+	check_equal(simulation.goals.current(), CONFIG.goals[0], "the first in the data")
+	for goal: GoalDef in CONFIG.goals:
+		check(not simulation.goals.is_complete(goal), "%s is open" % goal.id)
+	simulation.goals.load_state({String(CONFIG.goals[0].id): 1, String(CONFIG.goals[2].id): 1})
+	check_equal(simulation.goals.current(), CONFIG.goals[1], "skips finished goals")
+	var all: Dictionary = {}
+	for goal: GoalDef in CONFIG.goals:
+		all[String(goal.id)] = goal.amount
+	simulation.goals.load_state(all)
+	check(simulation.goals.current() == null, "none when all are done")
+
+
 func test_small_goal_limit() -> void:
 	var config: GameConfig = editable_config()
 	config.max_small_goals = 2

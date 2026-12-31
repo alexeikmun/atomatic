@@ -17,6 +17,8 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _research: ResearchWindow = %ResearchWindow
 @onready var _indicator: CraftIndicator = %CraftIndicator
 @onready var _toast: Toast = %Toast
+@onready var _goals: GoalsCard = %GoalsCard
+@onready var _menu: GameMenu = %GameMenu
 
 
 func _ready() -> void:
@@ -45,6 +47,9 @@ func _ready() -> void:
 	simulation.research.completed.connect(_on_research_completed)
 	_indicator.bind(simulation)
 	_indicator.pressed.connect(_panels.toggle_inventory)
+	_goals.bind(simulation)
+	_menu.toggled.connect(_on_menu_toggled)
+	_menu.new_game_requested.connect(_on_new_game_requested)
 	simulation.hand.blocked.connect(_on_hand_blocked)
 	simulation.hand.ran_out.connect(_on_hand_ran_out)
 	_ship.machine_used.connect(_on_machine_used)
@@ -56,6 +61,13 @@ func _ready() -> void:
 		_show_save_problem(Game.load_problem)
 	if OS.is_debug_build():
 		_ui.add_child((load(_DEBUG_SPEED_SCENE) as PackedScene).instantiate())
+
+
+## Esc closes whatever is open first, and only then gets here.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_menu.open()
 
 
 ## A machine may stand where the alien starts.
@@ -135,9 +147,19 @@ func _on_build_changed() -> void:
 	_update_pointer()
 
 
+func _on_menu_toggled(_is_open: bool) -> void:
+	_update_controls()
+
+
+## Everything on screen belongs to the old game, so it is all built again.
+func _on_new_game_requested() -> void:
+	if Game.start_new_game():
+		get_tree().reload_current_scene()
+
+
 ## The world ignores the player while a panel or the research window is open.
 func _update_controls() -> void:
-	var is_free: bool = not _panels.is_open() and not _research.visible
+	var is_free: bool = not _is_covered()
 	_player.controls_enabled = is_free
 	_camera.controls_enabled = is_free
 	_update_pointer()
@@ -145,9 +167,12 @@ func _update_controls() -> void:
 
 ## While placing, clicks only place. With a menu open, they only close it.
 func _update_pointer() -> void:
-	_pointer.enabled = not _panels.is_open() and not _research.visible \
-			and not _build.is_active() \
+	_pointer.enabled = not _is_covered() and not _build.is_active() \
 			and not _toolbar.is_menu_open()
+
+
+func _is_covered() -> bool:
+	return _panels.is_open() or _research.visible or _menu.visible
 
 
 func _on_lift_changed(meters: float) -> void:

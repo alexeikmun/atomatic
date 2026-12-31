@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://d1j2fn4f0ugk1"]
+
+[ext_resource type="Script" path="res://scenes/ui/menu/game_menu.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/panel_backdrop.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/framed_panel.tscn" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/menu.svg" id="6"]
+
+[node name="GameMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.06, 0.6)
+script = ExtResource("3")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" parent="Center" instance=ExtResource("4")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+
+[node name="Body" parent="Center/Panel" index="1"]
+theme_override_constants/margin_top = 66
+
+[node name="Column" type="VBoxContainer" parent="Center/Panel/Body" index="0"]
+
+[node name="Choices" type="VBoxContainer" parent="Center/Panel/Body/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="ContinueButton" type="Button" parent="Center/Panel/Body/Column/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "MENU_CONTINUE"
+script = ExtResource("5")
+is_squashy = true
+
+[node name="NewGameButton" type="Button" parent="Center/Panel/Body/Column/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "MENU_NEW_GAME"
+script = ExtResource("5")
+is_squashy = true
+
+[node name="Question" type="VBoxContainer" parent="Center/Panel/Body/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Ask" type="Label" parent="Center/Panel/Body/Column/Question"]
+custom_minimum_size = Vector2(306, 0)
+theme_type_variation = &"ValueLabel"
+text = "NEW_GAME_ASK"
+autowrap_mode = 3
+
+[node name="Info" type="Label" parent="Center/Panel/Body/Column/Question"]
+custom_minimum_size = Vector2(306, 0)
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 14
+text = "NEW_GAME_INFO"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Body/Column/Question"]
+theme_override_constants/separation = 10
+
+[node name="KeepButton" type="Button" parent="Center/Panel/Body/Column/Question/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "NEW_GAME_CANCEL"
+script = ExtResource("5")
+is_squashy = true
+
+[node name="StartOverButton" type="Button" parent="Center/Panel/Body/Column/Question/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 15
+text = "NEW_GAME_CONFIRM"
+script = ExtResource("5")
+is_squashy = true
+
+[node name="Icon" parent="Center/Panel/Chrome/Header/Row" index="0"]
+texture = ExtResource("6")
+
+[node name="Title" parent="Center/Panel/Chrome/Header/Row" index="1"]
+text = "MENU_TITLE"
+
+[editable path="Center/Panel"]

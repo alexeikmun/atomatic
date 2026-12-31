@@ -60,6 +60,21 @@ func read() -> Dictionary:
 	return state
 
 
+## Keeps a dated copy next to the save, which nothing here ever changes. To play
+## it again, give it the name of the save. Returns an error if there is no save.
+func keep_copy() -> Error:
+	if not FileAccess.file_exists(_path):
+		return ERR_FILE_NOT_FOUND
+	var stamp: String = Time.get_datetime_string_from_system().replace("T", "_").replace(":", "-")
+	var base: String = "%s_%s" % [_path.get_basename(), stamp]
+	var copy: String = "%s.%s" % [base, _path.get_extension()]
+	var number: int = 2
+	while FileAccess.file_exists(copy):
+		copy = "%s_%d.%s" % [base, number, _path.get_extension()]
+		number += 1
+	return DirAccess.copy_absolute(_path, copy)
+
+
 func _read_or_set_aside(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}

@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/research/research_window.tscn" id="60"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/toast.tscn" id="61"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory/craft_indicator.tscn" id="62"]
+[ext_resource type="PackedScene" path="res://scenes/ui/goals/goals_card.tscn" id="63"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/game_menu.tscn" id="64"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -115,6 +117,9 @@ unique_name_in_owner = true
 [node name="CoinCounter" parent="UI" instance=ExtResource("21")]
 unique_name_in_owner = true
 
+[node name="GoalsCard" parent="UI" instance=ExtResource("63")]
+unique_name_in_owner = true
+
 [node name="ResearchWindow" parent="UI" instance=ExtResource("60")]
 unique_name_in_owner = true
 
@@ -125,6 +130,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="CraftIndicator" parent="UI" instance=ExtResource("62")]
+unique_name_in_owner = true
+
+[node name="GameMenu" parent="UI" instance=ExtResource("64")]
 unique_name_in_owner = true
 
 [node name="Toast" parent="UI" instance=ExtResource("61")]
