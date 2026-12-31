@@ -3,8 +3,6 @@ extends Node3D
 ## Shows every simulated machine and the tubes that link them.
 
 signal machine_used(machine: SimMachine)
-## An Exchange Tube paid the player.
-signal coins_paid(earned: BigNumber, from: Vector3)
 
 const _LANDING_SQUASH: float = 0.25
 
@@ -53,8 +51,6 @@ func _add_view(machine: SimMachine) -> void:
 	view.ports_moved.connect(_reroute_tubes.bind(machine))
 	view.bind(_simulation, machine)
 	view.used.connect(machine_used.emit)
-	if view is ExchangeTubeView:
-		(view as ExchangeTubeView).paid.connect(coins_paid.emit)
 	_views[machine.instance_id] = view
 	_queue_bake()
 

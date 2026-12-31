@@ -24,6 +24,7 @@ extends Resource
 @export var goals: Array[GoalDef] = []
 @export var research: ResearchTreeDef
 @export var space: SpaceDef
+@export var trader: TraderDef
 
 
 ## Null if the ID is unknown.
@@ -40,6 +41,11 @@ func find_recipe(id: StringName) -> RecipeDef:
 		if recipe.id == id:
 			return recipe
 	return null
+
+
+## Everything the trader buys.
+func sellable_items() -> Array[ItemDef]:
+	return items.filter(func(item: ItemDef) -> bool: return item.is_sellable)
 
 
 ## Known recipes come first.

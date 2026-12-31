@@ -22,6 +22,8 @@ func test_ids_are_set_and_unique() -> void:
 		groups["tabs"].append(tab.id)
 	for zone: SpaceZoneDef in CONFIG.space.zones:
 		groups["zones"].append(zone.id)
+	for item: ItemDef in CONFIG.trader.offer_items:
+		check(item.is_sellable and item == CONFIG.find_item(item.id), "%s can be offered" % item.id)
 	for group: String in groups:
 		var seen: Dictionary[StringName, bool] = {}
 		for id: StringName in groups[group]:
@@ -31,7 +33,7 @@ func test_ids_are_set_and_unique() -> void:
 
 func test_fixed_machines_fit_in_the_room() -> void:
 	var simulation: Simulation = empty_simulation()
-	check(not simulation.machines().is_empty(), "there is an Exchange Tube")
+	check_equal(simulation.machines().size(), CONFIG.layout.placements.size(), "all are there")
 	for machine: SimMachine in simulation.machines():
 		check(machine.is_fixed, "%s is fixed" % machine.instance_id)
 		check_equal(BuildRules.check_place(machine.footprint, simulation.footprints(machine),
@@ -42,9 +44,9 @@ func test_fixed_machines_fit_in_the_room() -> void:
 func test_every_place_of_use_in_a_scene_is_in_the_data() -> void:
 	var room: ShipRoom = (load("res://scenes/ship/ship_room.tscn") as PackedScene) \
 			.instantiate() as ShipRoom
-	for definition: MachineDef in [CONFIG.layout.placements[0].machine,
+	for definition: MachineDef in [
 			definition_of(CONFIG, GENERATOR), definition_of(CONFIG, ASSEMBLER)]:
-		check(definition.icon != null or definition.id == &"exchange_tube", "icon")
+		check(definition.icon != null, "icon")
 		var view: Node = room.machine_scenes[definition.id].instantiate()
 		var middle: Vector2 = Vector2(definition.footprint_size) * 0.5
 		for node: Node in view.find_children("*", "Interactable", true, false):

@@ -3,25 +3,6 @@ extends TestCase
 const Result := BuildRules.Result
 
 
-func test_selling() -> void:
-	var simulation: Simulation = new_simulation()
-	check(simulation.sell_all().is_zero(), "nothing to sell")
-	simulation.inventory.add(&"proton", 7)
-	simulation.inventory.add(&"neutron", 3)
-	simulation.inventory.add(&"electron", 1)
-	check_number(simulation.sell(&"proton", 2), "2e1", "sell only 2")
-	check_equal(simulation.inventory.count(&"proton"), 5, "5 protons are left")
-	check_number(simulation.sell(&"proton", 99), "5e1", "never more than carried")
-	for amount: int in [0, -4]:
-		check(simulation.sell(&"neutron", amount).is_zero(), "selling %d" % amount)
-	check(simulation.sell(&"electron", 1).is_zero(), "electrons have no buyer")
-	check(simulation.sell(&"gold", 1).is_zero(), "unknown item")
-	check_number(simulation.sell_all(), "3e1", "sell the rest")
-	check_number(simulation.wallet.coins, "1e2", "coins received")
-	check_equal(simulation.inventory.item_ids(), [&"electron"] as Array[StringName],
-			"electron stays")
-
-
 func test_affordability() -> void:
 	var simulation: Simulation = empty_simulation()
 	var offer: ShopOfferDef = CONFIG.find_offer(ASSEMBLER)
@@ -34,7 +15,7 @@ func test_affordability() -> void:
 	check_equal(simulation.build(ASSEMBLER, Vector2i(6, 1), 0, ALIEN), Result.NOT_ENOUGH_COINS,
 			"cannot build")
 	check_number(simulation.wallet.coins, "2.995e2", "no coins were taken")
-	check_equal(simulation.machines().size(), 1, "no machine was added")
+	check_equal(simulation.machines().size(), 0, "no machine was added")
 	check_equal(simulation.shop.owned_count(ASSEMBLER), 0, "none owned")
 	check_equal(simulation.build(&"death_ray", Vector2i.ZERO, 0, ALIEN), Result.UNKNOWN_MACHINE,
 			"unknown machine")

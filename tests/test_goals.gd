@@ -22,11 +22,11 @@ func test_goals_complete_through_play() -> void:
 	assembler.select_recipe(&"neutron")
 	assembler.craft()
 	simulation.take_all(assembler)
-	simulation.sell_all()
+	sell_all(simulation)
 	check(_completed.has(&"sell_proton"), "sold a proton")
 	check_equal(simulation.goals.progress(_find(&"sell_particles")), 2, "2 of 5 sold")
 	simulation.inventory.add(&"proton", 5)
-	simulation.sell_all()
+	sell_all(simulation)
 	check(simulation.goals.is_complete(_find(&"sell_particles")), "selling goal is done")
 	simulation.wallet.earn(BigNumber.from_float(5000.0))
 	simulation.move(generator_of(simulation), Vector2i(0, 5), 0, ALIEN)
@@ -35,7 +35,7 @@ func test_goals_complete_through_play() -> void:
 	simulation.build(GENERATOR, Vector2i(3, 1), 0, ALIEN)
 	check(simulation.goals.main_goal() == null, "main goal is done")
 	check_equal(_completed, [&"place_generator", &"place_assembler", &"craft_proton",
-			&"craft_neutron", &"sell_proton", &"sell_particles", &"own_second_generator"] as Array[StringName], "each completes once, in order")
+			&"craft_neutron", &"load_proton", &"sell_proton", &"sell_particles", &"own_second_generator"] as Array[StringName], "each completes once, in order")
 
 
 func test_one_goal_at_a_time() -> void:
@@ -73,11 +73,15 @@ func test_the_first_goals_lead_outside_and_back() -> void:
 	check_equal(simulation.goals.current().id, &"craft_proton", "third")
 	check_equal(simulation.hand.add(&"proton"), HandCrafter.Result.OK, "they make a proton")
 	run_seconds(simulation, 5.0)
-	check_equal(simulation.goals.current().id, &"sell_proton", "fourth")
+	check_equal(simulation.goals.current().id, &"load_proton", "fourth")
+	var bay: LoadingBaySim = bay_of(simulation)
+	dock_trader(simulation)
 	simulation.inventory.add(&"neutron", 1)
-	simulation.sell(&"neutron", 1)
-	check_equal(simulation.goals.current().id, &"sell_proton", "a neutron is no proton")
-	simulation.sell(&"proton", 1)
+	simulation.deposit(bay, &"neutron")
+	check_equal(simulation.goals.current().id, &"load_proton", "a neutron is no proton")
+	simulation.deposit(bay, &"proton")
+	check_equal(simulation.goals.current().id, &"sell_proton", "fifth, which needs his visit")
+	run_seconds(simulation, 20.0)
 	check_equal(simulation.goals.current().id, &"place_generator", "then the old goals")
 
 

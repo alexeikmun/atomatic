@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TraderDef" format=3 uid="uid://di5yk2bpk0ddx"]
+
+[ext_resource type="Resource" path="res://data/machines/loading_bay.tres" id="bay"]
+[ext_resource type="Script" path="res://scripts/resources/trader_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/neutron.tres" id="neutron"]
+[ext_resource type="Resource" path="res://data/items/proton.tres" id="proton"]
+
+[resource]
+script = ExtResource("1")
+visit_interval = 90.0
+docked_seconds = 10.0
+first_visit_delay = 10.0
+warning_seconds = 10.0
+offer_chance = 0.25
+offer_multiplier = 2.0
+offer_items = Array[ExtResource("2")]([ExtResource("proton"), ExtResource("neutron")])
+bay = ExtResource("bay")

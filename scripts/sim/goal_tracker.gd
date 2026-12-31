@@ -60,6 +60,10 @@ func on_sold(item_id: StringName, count: int) -> void:
 	_advance(GoalDef.Kind.SELL_ITEM, item_id, count)
 
 
+func on_loaded(item_id: StringName, count: int) -> void:
+	_advance(GoalDef.Kind.LOAD_ITEM, item_id, count)
+
+
 func on_went_outside() -> void:
 	_advance(GoalDef.Kind.GO_OUTSIDE, &"", 1)
 
@@ -85,6 +89,10 @@ func load_state(data: Dictionary) -> void:
 		var saved: int = SaveReader.get_int(data, String(goal.id))
 		if saved > 0:
 			_progress[goal.id] = mini(saved, goal.amount)
+	for goal: GoalDef in _goals:
+		for later: GoalDef in _goals:
+			if later.id == goal.implied_by and is_complete(later):
+				_progress[goal.id] = goal.amount
 
 
 func _advance(kind: GoalDef.Kind, target_id: StringName, count: int) -> void:

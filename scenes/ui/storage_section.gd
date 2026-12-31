@@ -5,6 +5,12 @@ extends VBoxContainer
 
 ## Items went to the inventory. The position is where they were on screen.
 signal items_taken(item: ItemDef, amount: int, from: Vector2)
+## The button that deposits everything was used and moved this many items.
+signal all_deposited(count: int)
+
+## How many a click moves with the keys for ten and for one.
+const _SOME: int = 10
+const _ONE: int = 1
 
 enum Kind {
 	OUTPUT,  ## Buttons take items.
@@ -20,6 +26,12 @@ enum Kind {
 @export var all_icon: Texture2D
 ## Whether one button moves every item at once.
 @export var has_all_button: bool = true
+## Whether an input also has buttons to take items back.
+@export var can_take_back: bool = false
+@export var back_icon: Texture2D
+## Keeps the deposit buttons working when nothing fits, because someone else
+## says why.
+@export var explains_refusals: bool = false
 
 ## If set, it comes first, and other items only show while some are stored.
 var main_item: ItemDef:
@@ -39,6 +51,7 @@ var _refresh_queued: bool = false
 @onready var _title: Label = %Title
 @onready var _row_box: VBoxContainer = %Rows
 @onready var _all_button: Button = %AllButton
+@onready var _all_back_button: Button = %AllBackButton
 
 
 func _ready() -> void:
@@ -47,6 +60,9 @@ func _ready() -> void:
 	_all_button.visible = has_all_button
 	_title_icon.texture = title_icon
 	_all_button.pressed.connect(_on_all_pressed)
+	_all_back_button.text = "STORAGE_TAKE_ALL"
+	_all_back_button.visible = can_take_back
+	_all_back_button.pressed.connect(_take_all)
 
 
 func show_machine(simulation: Simulation, machine: SimMachine) -> void:
@@ -69,6 +85,13 @@ func _connect_machine() -> void:
 		var row: StorageRow = row_scene.instantiate() as StorageRow
 		_row_box.add_child(row)
 		row.button.icon = row_icon
+		row.button.tooltip_text = "STORAGE_TAKE_TOOLTIP" if kind == Kind.OUTPUT \
+				else "STORAGE_DEPOSIT_TOOLTIP"
+		row.back_button.visible = can_take_back
+		row.back_button.text = "STORAGE_TAKE"
+		row.back_button.icon = back_icon
+		row.back_button.tooltip_text = "STORAGE_TAKE_TOOLTIP"
+		row.back_button.pressed.connect(_on_back_pressed.bind(row, item))
 		row.button.pressed.connect(_on_row_pressed.bind(row, item))
 		_rows.append(row)
 
@@ -87,21 +110,41 @@ func _disconnect_machine() -> void:
 
 func _on_row_pressed(row: StorageRow, item: ItemDef) -> void:
 	if kind == Kind.OUTPUT:
-		_take(row, item)
+		_take(row, item, _chosen_amount())
 	else:
-		_simulation.deposit(_machine, item.id)
+		_simulation.deposit(_machine, item.id, -1, _chosen_amount())
+
+
+func _on_back_pressed(row: StorageRow, item: ItemDef) -> void:
+	_take(row, item, _chosen_amount())
 
 
 func _on_all_pressed() -> void:
 	if kind == Kind.OUTPUT:
-		for i: int in _rows.size():
-			_take(_rows[i], _items[i])
+		_take_all()
 	else:
-		_simulation.deposit_all(_machine)
+		all_deposited.emit(_simulation.deposit_all(_machine))
 
 
-func _take(row: StorageRow, item: ItemDef) -> void:
-	var taken: int = _simulation.take(_machine, item.id)
+func _take_all() -> void:
+	for i: int in _rows.size():
+		_take(_rows[i], _items[i], ItemContainer.EVERYTHING)
+
+
+func _chosen_amount() -> int:
+	if Input.is_action_pressed(&"move_one"):
+		return _ONE
+	if Input.is_action_pressed(&"move_ten"):
+		return _SOME
+	return ItemContainer.EVERYTHING
+
+
+func _take(row: StorageRow, item: ItemDef, amount: int) -> void:
+	var taken: int = 0
+	if kind == Kind.OUTPUT:
+		taken = _simulation.take(_machine, item.id, -1, amount)
+	else:
+		taken = _simulation.take_back(_machine, item.id, -1, amount)
 	if taken > 0:
 		items_taken.emit(item, taken, row.slot.get_global_rect().get_center())
 
@@ -133,6 +176,9 @@ func _refresh() -> void:
 			_row_box.move_child(_rows[i], 0)
 		can_move_any = can_move_any or not _rows[i].button.disabled
 	_all_button.disabled = not can_move_any
+	if explains_refusals:
+		_all_button.disabled = _simulation.inventory.total() == 0
+	_all_back_button.disabled = _storage.total() == 0
 
 
 func _refresh_row(row: StorageRow, item: ItemDef) -> void:
@@ -162,4 +208,5 @@ func _refresh_row(row: StorageRow, item: ItemDef) -> void:
 		row.button.text = "STORAGE_IN_TUBE"
 	elif available > 0 and space == 0:
 		row.button.text = "STORAGE_NO_SPACE"
-	row.button.disabled = has_tube or available == 0 or space == 0
+	row.button.disabled = has_tube or available == 0 or (space == 0 and not explains_refusals)
+	row.back_button.disabled = stored == 0 or _simulation.inventory.free_space(item.id) == 0

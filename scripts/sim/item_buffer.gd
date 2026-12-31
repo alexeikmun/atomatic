@@ -12,6 +12,8 @@ var extra_capacity: int = 0:
 			extra_capacity = value
 			changed.emit()
 var _shared_capacity: int = 0
+## If not empty, nothing else can be stored.
+var _accepted: Array[StringName] = []
 var _capacities: Dictionary[StringName, int] = {}
 var _counts: Dictionary[StringName, int] = {}
 ## Space held for items that are on their way here.
@@ -34,6 +36,12 @@ static func with_shared_limit(new_capacity: int) -> ItemBuffer:
 	return buffer
 
 
+func only_accept(items: Array[ItemDef]) -> void:
+	_accepted.clear()
+	for item: ItemDef in items:
+		_accepted.append(item.id)
+
+
 ## The most of an item that could ever be stored.
 func capacity(item_id: StringName = &"") -> int:
 	if is_shared:
@@ -46,6 +54,8 @@ func count(item_id: StringName) -> int:
 
 
 func free_space(item_id: StringName) -> int:
+	if not _accepted.is_empty() and not _accepted.has(item_id):
+		return 0
 	var used: int = count(item_id) + _reserved.get(item_id, 0)
 	if is_shared:
 		used = total()

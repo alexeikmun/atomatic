@@ -12,5 +12,6 @@ description_key = &"ITEM_PROTON_INFO"
 symbol_key = &"SYMBOL_PROTON"
 color = Color(1, 0.2, 0.62, 1)
 parts = Array[Resource]([ExtResource("up"), ExtResource("up"), ExtResource("down")])
+is_sellable = true
 sell_value = 10.0
 max_stack = 99

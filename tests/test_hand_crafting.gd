@@ -210,7 +210,7 @@ func test_items_are_conserved() -> void:
 				simulation.inventory.move_stack(random.randi_range(0, 9), random.randi_range(0, 9))
 			8:
 				if random.randf() < 0.1:
-					simulation.sell_all()
+					sell_all(simulation)
 			9:
 				if random.randf() < 0.05:
 					var stack: InventorySlot = simulation.inventory.slot(random.randi_range(0, 9))
@@ -256,11 +256,11 @@ func test_a_full_inventory_is_solved_by_discarding() -> void:
 		simulation.wallet.try_spend(simulation.wallet.coins)
 		run_seconds(simulation, 60.0)
 		simulation.take_all(generator_of(simulation))
-		simulation.sell_all()
+		sell_all(simulation)
 		if simulation.hand.add(&"proton") == Result.OK:
 			run_seconds(simulation, 60.0)
 			check(simulation.hand.is_blocked(), "%d: the nucleon does not fit" % up_stacks)
-			simulation.sell_all()
+			sell_all(simulation)
 		check(simulation.wallet.coins.is_zero(), "%d: nothing can be sold" % up_stacks)
 		simulation.discard(3)
 		_check_can_earn(simulation, "%d stacks of up quarks" % up_stacks)
@@ -273,7 +273,7 @@ func _on_spawned(_item_id: StringName, count: int) -> void:
 	_expected += count
 
 
-func _on_sold(item_id: StringName, count: int, _earned: BigNumber) -> void:
+func _on_sold(item_id: StringName, count: int) -> void:
 	_expected -= count * _size_of(item_id)
 
 
@@ -304,7 +304,8 @@ func _spend_in_every_order(
 			is_end = false
 			run_seconds(next, node.seconds)
 			var letter: String = {&"quark_flow": "F", &"quark_storage": "S",
-					&"longer_hose": "H", &"better_drill": "D"}.get(node.id, "x")
+					&"longer_hose": "H", &"better_drill": "D",
+					&"bigger_bay": "B", &"frequent_route": "R"}.get(node.id, "x")
 			endings += _spend_in_every_order(next, path + letter, seen)
 	return endings + (1 if is_end else 0)
 
@@ -328,7 +329,7 @@ func _check_can_earn(simulation: Simulation, message: String) -> void:
 		if simulation.hand.is_idle():
 			simulation.hand.add(&"proton")
 		run_seconds(simulation, 1.0)
-		simulation.sell_all()
+		simulation.deposit_all(bay_of(simulation))
 		if not simulation.wallet.total_earned.is_equal(earned):
 			check(true, message)
 			return

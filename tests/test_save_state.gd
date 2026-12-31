@@ -5,7 +5,7 @@ func test_round_trip_through_json() -> void:
 	var original: Simulation = _played_simulation(CONFIG)
 	var restored: Simulation = _reload(original, CONFIG)
 	check_equal(_as_json(restored), _as_json(original), "state after loading")
-	check_equal(restored.machines().size(), 5, "bought machines are back")
+	check_equal(restored.machines().size(), 4, "bought machines are back")
 	var third: SimMachine = restored.find_machine(&"quark_generator_3")
 	check_equal(third.footprint.cell, Vector2i(4, 6), "third generator is in its cell")
 	check_equal(third.footprint.turns, 3, "and still turned")
@@ -83,11 +83,11 @@ func test_damaged_places_get_a_free_one() -> void:
 	generator_of(original).storage.add(&"quark_up", 6)
 	var data: Dictionary = JSON.parse_string(_as_json(original))
 	for bad: Variant in [null, {}, {"cell": [1]}, {"cell": ["a", {}]}, {"cell": [-3, 1]},
-			{"cell": [900, 900]}, {"cell": [11, 1]}, {"cell": [11, 3]}]:
-		data["machines"][1]["place"] = bad
+			{"cell": [900, 900]}, {"cell": [6, 1]}, {"cell": [6, 3]}]:
+		data["machines"][0]["place"] = bad
 		var restored: Simulation = Simulation.new(CONFIG, SEED)
 		restored.load_state(data)
-		check_equal(restored.machines().size(), 3, "all machines after %s" % bad)
+		check_equal(restored.machines().size(), 2, "all machines after %s" % bad)
 		check_equal(generator_of(restored).storage.count(&"quark_up"), 6, "contents are kept")
 		for machine: SimMachine in restored.machines():
 			check_equal(BuildRules.check_place(machine.footprint, restored.footprints(machine),
@@ -110,7 +110,7 @@ func test_unknown_ids_and_bad_values_are_ignored() -> void:
 					"state": {"inputs": {"quark_up": 500, "quark_down": "x"}, "recipe": "gold"}},
 		],
 	})
-	check_equal(simulation.machines().size(), 3, "no unknown machines")
+	check_equal(simulation.machines().size(), 2, "no unknown machines")
 	check_equal(simulation.inventory.total(), 99, "stack limit still applies")
 	check(simulation.wallet.coins.is_zero(), "bad coins keep the default")
 	check_equal(assembler_of(simulation).inputs.count(&"quark_up"), 20, "input limit applies")

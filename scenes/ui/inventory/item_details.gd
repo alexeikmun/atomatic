@@ -105,9 +105,9 @@ func _refresh() -> void:
 	_name.text = _item.name_key
 	_owned.text = tr(&"DETAILS_OWNED").format({"count": _simulation.inventory.count(_item.id)})
 	_info.text = _item.description_key
-	_coin.visible = _item.is_sellable()
+	_coin.visible = _item.is_sellable
 	_price.text = tr(&"DETAILS_NOT_FOR_SALE")
-	if _item.is_sellable():
+	if _item.is_sellable:
 		_price.text = tr(&"DETAILS_SELLS_FOR").format({
 			"value": NumberFormatter.format(BigNumber.from_float(_item.sell_value))})
 	_refresh_discard()
@@ -117,6 +117,8 @@ func _refresh() -> void:
 	_crafting.visible = _recipe != null
 	_refresh_count()
 	reset_size()
+	# Again once the price knows its width, because it may need a second line.
+	reset_size.call_deferred()
 
 
 func _show_recipes() -> void:

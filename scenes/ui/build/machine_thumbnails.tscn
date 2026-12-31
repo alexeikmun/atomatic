@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cdusi6tg4pdbk"]
 
 [ext_resource type="Script" path="res://scenes/ui/build/machine_thumbnails.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/machines/exchange_tube_view.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/machines/nucleon_assembler_view.tscn" id="2"]
 
 [sub_resource type="Environment" id="env"]
 ambient_light_source = 2

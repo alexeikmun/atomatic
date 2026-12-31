@@ -17,6 +17,8 @@ static func effect_value(effect: ResearchEffectDef, bonus: int) -> String:
 				return _tr(&"EFFECT_LOCKED")
 			return _tr(&"PERCENT_RANGE").format({"from": 50 - bonus, "to": 50 + bonus})
 		ResearchEffectDef.Kind.INPUT_CAPACITY:
+			if effect.machine is LoadingBayDef:
+				return str((effect.machine as LoadingBayDef).capacity + bonus)
 			return str(assembler.input_storage[0].count + bonus)
 		ResearchEffectDef.Kind.OUTPUT_CAPACITY:
 			return str(bonus + (generator.storage[0].count if generator != null \
@@ -28,6 +30,9 @@ static func effect_value(effect: ResearchEffectDef, bonus: int) -> String:
 		ResearchEffectDef.Kind.DRILL_SPEED:
 			return _tr(&"RATE_PER_SECOND").format({"value": String.num(
 					(1.0 + bonus / 100.0) / effect.space.drill_interval, 2)})
+		ResearchEffectDef.Kind.VISIT_INTERVAL:
+			return _tr(&"SECONDS").format(
+					{"value": roundi(effect.trader.visit_interval - bonus)})
 	return ""
 
 

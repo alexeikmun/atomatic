@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LoadingBayDef" format=3 uid="uid://7b67jhemdlc7"]
+
+[ext_resource type="Script" path="res://scripts/resources/loading_bay_def.gd" id="1_qrytw"]
+
+[resource]
+script = ExtResource("1_qrytw")
+id = &"loading_bay"
+name_key = &"TRADER"
+capacity = 50

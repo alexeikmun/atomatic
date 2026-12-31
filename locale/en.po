@@ -15,8 +15,8 @@ msgstr "Quark Generator"
 msgid "MACHINE_NUCLEON_ASSEMBLER"
 msgstr "Nucleon Assembler"
 
-msgid "MACHINE_EXCHANGE_TUBE"
-msgstr "Exchange Tube"
+msgid "TRADER"
+msgstr "The Trader"
 
 msgid "MACHINE_ELECTRON_GENERATOR"
 msgstr "Electron Generator"
@@ -75,7 +75,7 @@ msgid "GOAL_CRAFT_NEUTRON"
 msgstr "Craft a neutron. No opinions, please."
 
 msgid "GOAL_SELL_PARTICLES"
-msgstr "Sell 5 particles. The trader will complain about each one."
+msgstr "Sell 5 particles to the trader. He will complain about each one."
 
 msgid "GOAL_TITLE"
 msgstr "Goal"
@@ -148,12 +148,6 @@ msgstr "F3 | Speed {speed}x"
 # Note under the assembler's name while hovering it.
 msgid "NUCLEONS_WAITING"
 msgstr "Nucleons waiting inside"
-
-msgid "TUBE_READY_TO_SELL"
-msgstr "The trader will call it junk, then pay."
-
-msgid "TUBE_NOTHING_TO_SELL"
-msgstr "Nothing to sell. The trader sighs."
 
 msgid "INVENTORY_TITLE"
 msgstr "Inventory"
@@ -433,7 +427,7 @@ msgid "DETAILS_SELLS_FOR"
 msgstr "Sells for {value}"
 
 msgid "DETAILS_NOT_FOR_SALE"
-msgstr "Not for sale"
+msgstr "He doesn't buy crumbs."
 
 msgid "DETAILS_USED_IN"
 msgstr "Can be used in"
@@ -492,7 +486,7 @@ msgid "HAND_FULL"
 msgstr "Inventory full"
 
 msgid "HAND_FULL_SELL"
-msgstr "Sell something at the Exchange Tube to make room."
+msgstr "Sell nucleons to the trader to make room."
 
 msgid "HAND_FULL_DEPOSIT"
 msgstr "Put quarks in a Nucleon Assembler, or select a stack and discard it."
@@ -531,7 +525,7 @@ msgid "GOAL_MINE_QUARKS"
 msgstr "Mine 3 quarks from a meteorite. It has plenty."
 
 msgid "GOAL_SELL_PROTON"
-msgstr "Sell a proton at the Exchange Tube. The trader will act disappointed."
+msgstr "Get paid when the trader leaves. He pays on the way out."
 
 msgid "SPACE_BUTTON"
 msgstr "Space"
@@ -586,3 +580,86 @@ msgstr "Quarks per second"
 
 msgid "METERS"
 msgstr "{value} m"
+
+msgid "GOAL_LOAD_PROTON"
+msgstr "When the trader docks, click his face beside the coins and sell him the proton."
+
+# Tooltips of the buttons in machine panels.
+msgid "STORAGE_TAKE_TOOLTIP"
+msgstr "Click: take all of them\nShift+click: take 10\nCtrl+click: take 1"
+
+msgid "STORAGE_DEPOSIT_TOOLTIP"
+msgstr "Click: deposit all of them\nShift+click: deposit 10\nCtrl+click: deposit 1"
+
+# The trader's panel.
+msgid "BAY_LOAD"
+msgstr "Load {count}/{capacity}"
+
+msgid "BAY_FREE"
+msgstr "Space for {count} more"
+
+msgid "BAY_FULL"
+msgstr "His ship is full"
+
+msgid "BAY_DID_NOT_FIT"
+msgstr "Full: {count} did not fit"
+
+msgid "BAY_NO_CRUMBS"
+msgstr "He doesn't buy crumbs."
+
+msgid "BAY_VALUE"
+msgstr "Value of the load"
+
+# His visits. {seconds} always has two digits.
+msgid "COUNTDOWN"
+msgstr "{minutes}:{seconds}"
+
+msgid "VISIT_NEXT"
+msgstr "Next visit in"
+
+msgid "VISIT_LEAVES"
+msgstr "Leaves in"
+
+# {offer} is one of the first two texts.
+msgid "OFFER_NONE"
+msgstr "normal prices"
+
+msgid "OFFER_ITEM"
+msgstr "{item} pays x{factor}"
+
+msgid "OFFER_THIS_VISIT"
+msgstr "This visit: {offer}"
+
+msgid "OFFER_NEXT_VISIT"
+msgstr "Next visit: {offer}"
+
+msgid "OFFER_FACTOR"
+msgstr "x{factor}"
+
+msgid "RESEARCH_TAB_TRADE"
+msgstr "Trade"
+
+msgid "RESEARCH_BIGGER_BAY"
+msgstr "Bigger Bay"
+
+msgid "RESEARCH_BIGGER_BAY_INFO"
+msgstr "More room in the trader's ship. He calls it a favor."
+
+msgid "RESEARCH_FREQUENT_ROUTE"
+msgstr "Frequent Route"
+
+msgid "RESEARCH_FREQUENT_ROUTE_INFO"
+msgstr "The trader comes by more often. He says it is not because he likes you."
+
+msgid "EFFECT_BAY_CAPACITY"
+msgstr "Items per visit"
+
+msgid "EFFECT_VISIT_INTERVAL"
+msgstr "Time between visits"
+
+# The button beside the coins while he is docked, and the note if a window covers it.
+msgid "TRADER_BUTTON"
+msgstr "Sell to the trader"
+
+msgid "TRADER_ARRIVED"
+msgstr "The trader is here. He is already bored."

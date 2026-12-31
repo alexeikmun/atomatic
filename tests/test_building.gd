@@ -14,7 +14,7 @@ func test_building_is_one_step() -> void:
 	var note_machine: Callable = func(_machine: SimMachine) -> void: note.call()
 	simulation.machine_added.connect(note_machine)
 	check_equal(simulation.build(GENERATOR, Vector2i(1, 1), 1, ALIEN), Result.OK, "built")
-	check_equal(seen, ["300.0 coins, 2 machines, 1 owned", "300.0 coins, 2 machines, 1 owned"]
+	check_equal(seen, ["300.0 coins, 1 machines, 1 owned", "300.0 coins, 1 machines, 1 owned"]
 			as Array[String], "no listener sees half a purchase")
 	var machine: SimMachine = simulation.find_machine(&"quark_generator_1")
 	check_equal(machine.footprint.cell, Vector2i(1, 1), "cell")
@@ -37,7 +37,7 @@ func test_overlap() -> void:
 	for offset: Vector2i in [Vector2i.ZERO, Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
 		check_equal(_check(simulation, Vector2i(4, 3) + offset), Result.OVERLAP, "offset %s" % offset)
 	check_equal(_check(simulation, Vector2i(6, 3)), Result.OK, "side by side is fine")
-	check_equal(_check(simulation, Vector2i(10, 1)), Result.OVERLAP, "the Exchange Tube too")
+	check_equal(_check(simulation, Vector2i(10, 1)), Result.OVERLAP, "the fixed one too")
 
 
 func test_bounds() -> void:
@@ -114,8 +114,7 @@ func test_diagonal_gaps_are_not_paths() -> void:
 			"machines that touch at a corner close the way")
 
 
-## The Exchange Tube and the front of a machine are not the only things that
-## must stay reachable.
+## The front of a machine is not the only thing that must stay reachable.
 func test_every_place_of_use_must_stay_reachable() -> void:
 	var config: GameConfig = editable_config()
 	var assembler: MachineDef = definition_of(config, ASSEMBLER)
@@ -156,8 +155,8 @@ func test_moving_keeps_contents_and_is_free() -> void:
 			[Vector2i(6, 3), Result.BLOCKS_ACCESS], [Vector2i(6, 5), Result.ON_ALIEN]]:
 		check_equal(simulation.move(generator, refused[0], 0, ALIEN), refused[1], "to %s" % refused[0])
 	check_equal(generator.footprint.cell, Vector2i(2, 2), "refused moves change nothing")
-	var tube: SimMachine = simulation.find_machine(&"exchange_tube_1")
-	check_equal(simulation.move(tube, Vector2i(2, 6), 2, ALIEN), Result.FIXED, "the tube is fixed")
+	var rich: Simulation = _rich_simulation()
+	check_equal(rich.move(rich.find_machine(&"fixed_1"), Vector2i(2, 6), 2, ALIEN), Result.FIXED, "a fixed one")
 	check_equal(simulation.move(null, Vector2i.ZERO, 0, ALIEN), Result.UNKNOWN_MACHINE, "nothing")
 
 
@@ -239,12 +238,17 @@ func test_the_alien_starts_where_it_can_walk() -> void:
 	check_equal(simulation.check_move(machine, cell, 0, spot), Result.OK, "not inside the machine")
 
 
-## Plenty of coins, and the Exchange Tube at the back wall of any room.
+## Plenty of coins, and a machine that cannot be moved at the back wall.
 func _rich_simulation(size: Vector2i = CONFIG.layout.grid_size) -> Simulation:
 	var config: GameConfig = editable_config()
 	config.starting_coins = 1.0e12
 	config.layout.grid_size = size
-	config.layout.placements[0].cell = Vector2i(size.x - 3, 1)
+	var fixed: MachinePlacementDef = MachinePlacementDef.new()
+	fixed.instance_id = &"fixed_1"
+	fixed.machine = MachineDef.new()
+	fixed.machine.id = &"fixed"
+	fixed.cell = Vector2i(size.x - 3, 1)
+	config.layout.placements.append(fixed)
 	return empty_simulation(config)
 
 

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://c2rlsl6d1j1bs"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="4_i6aft"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_bigger_bay.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/machines/loading_bay.tres" id="ref"]
+
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 3
+machine = ExtResource("ref")
+amount_per_level = 50
+label_key = &"EFFECT_BAY_CAPACITY"
+
+[resource]
+script = ExtResource("1")
+id = &"bigger_bay"
+name_key = &"RESEARCH_BIGGER_BAY"
+description_key = &"RESEARCH_BIGGER_BAY_INFO"
+icon = ExtResource("icon")
+tab_id = &"trade"
+max_level = 5
+base_cost = 200.0
+cost_growth = 2.0
+seconds = 20.0
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

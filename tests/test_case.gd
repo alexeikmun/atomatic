@@ -33,7 +33,7 @@ func editable_config() -> GameConfig:
 	return CONFIG.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameConfig
 
 
-## Only the Exchange Tube, with the coins for one of each machine. A real new
+## An empty ship, with the coins for one of each machine. A real new
 ## game has none.
 func empty_simulation(config: GameConfig = CONFIG) -> Simulation:
 	var simulation: Simulation = Simulation.new(config, SEED)
@@ -60,6 +60,25 @@ func generator_of(simulation: Simulation) -> GeneratorSim:
 
 func assembler_of(simulation: Simulation) -> AssemblerSim:
 	return simulation.find_machine(&"nucleon_assembler_1") as AssemblerSim
+
+
+## Lets the trader dock now, if he is not here.
+func dock_trader(simulation: Simulation) -> void:
+	if not simulation.trader.is_docked():
+		simulation.trader._arrive()
+
+
+func bay_of(simulation: Simulation) -> LoadingBaySim:
+	return simulation.trader.bay
+
+
+## Sells all he buys, as far as it fits, in a visit that is over at once.
+func sell_all(simulation: Simulation) -> BigNumber:
+	var before: BigNumber = simulation.wallet.total_earned
+	dock_trader(simulation)
+	simulation.deposit_all(bay_of(simulation))
+	simulation.trader._leave()
+	return simulation.wallet.total_earned.minus(before)
 
 
 ## Gives a research level at once, as if it came from a save.

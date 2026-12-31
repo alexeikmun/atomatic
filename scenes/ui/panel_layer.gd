@@ -29,11 +29,13 @@ var _lift: float = 0.0
 @onready var _taken_pop: QuarkPop = %TakenPop
 @onready var _craft_panel: CraftPanel = %CraftPanel
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
+@onready var _trader_panel: TraderPanel = %TraderPanel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
 @onready var _bag: Control = %Bag
 @onready var _crafting_bar: CraftingBar = %CraftingBar
 @onready var _details: ItemDetails = %ItemDetails
-@onready var _panels: Array[GamePanel] = [_craft_panel, _generator_panel, _inventory_panel]
+@onready var _panels: Array[GamePanel] = [
+	_craft_panel, _generator_panel, _trader_panel, _inventory_panel]
 
 
 func _ready() -> void:
@@ -94,6 +96,17 @@ func show_collected(item: ItemDef, amount: int, from: Vector3) -> void:
 			_inventory_position(item), _on_item_arrived.bind(item))
 
 
+## Opens or closes the trader's panel. It takes the place of a machine's.
+func toggle_trader() -> void:
+	if _trader_panel.visible:
+		_trader_panel.close()
+	elif _simulation.trader.is_docked():
+		_craft_panel.close()
+		_generator_panel.close()
+		_trader_panel.open(_simulation)
+		_update_open()
+
+
 func close_all() -> void:
 	for panel: GamePanel in _panels:
 		panel.close()
@@ -148,7 +161,8 @@ func toggle_inventory() -> void:
 
 
 func _update_open() -> void:
-	var is_machine_open: bool = _craft_panel.visible or _generator_panel.visible
+	var is_machine_open: bool = _craft_panel.visible or _generator_panel.visible \
+			or _trader_panel.visible
 	if _bag.visible != _inventory_panel.visible:
 		_bag.visible = _inventory_panel.visible
 		inventory_toggled.emit(_bag.visible)
@@ -166,7 +180,7 @@ func _update_open() -> void:
 func _update_lift() -> void:
 	var lift: float = 0.0
 	# Beside a machine panel, the inventory is lower and needs no more than it.
-	for panel: GamePanel in [_inventory_panel, _craft_panel, _generator_panel]:
+	for panel: GamePanel in [_inventory_panel, _craft_panel, _generator_panel, _trader_panel]:
 		if panel.visible:
 			lift = panel.view_lift
 	if lift != _lift:

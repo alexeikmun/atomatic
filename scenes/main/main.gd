@@ -10,6 +10,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _ui: CanvasLayer = %UI
 @onready var _hover_label: HoverLabel = %HoverLabel
 @onready var _coin_counter: CoinCounter = %CoinCounter
+@onready var _visits: VisitCounter = %VisitCounter
 @onready var _panels: PanelLayer = %PanelLayer
 @onready var _coin_shower: CoinShower = %CoinShower
 @onready var _build: BuildMode = %BuildMode
@@ -31,9 +32,12 @@ func _ready() -> void:
 	_pointer.target_clicked.connect(_player.use)
 	_pointer.floor_clicked.connect(_on_floor_clicked)
 	_coin_counter.bind(simulation.wallet)
+	_visits.bind(simulation, _coin_counter)
+	_visits.pressed.connect(_on_trader_pressed)
+	simulation.trader.arrived.connect(_on_trader_arrived)
+	simulation.trader.left.connect(_on_trader_left)
 	_coin_shower.target = _coin_counter.coin_position
 	_coin_shower.coin_arrived.connect(_coin_counter.bump)
-	_ship.coins_paid.connect(_coin_shower.burst)
 	_panels.bind(simulation, _player)
 	_panels.open_changed.connect(_on_panels_open_changed)
 	_panels.inventory_toggled.connect(_on_inventory_toggled)
@@ -103,6 +107,23 @@ func _on_machine_used(machine: SimMachine) -> void:
 		_camera.frame(view.global_position)
 
 
+func _on_trader_pressed() -> void:
+	if not _airlock.is_playing:
+		_panels.toggle_trader()
+
+
+## The research window hides the button that shows him.
+func _on_trader_arrived() -> void:
+	if _research.visible:
+		_toast.show_done(_visits.trader_icon, tr(&"TRADER_ARRIVED"))
+
+
+## The coins come from whoever sold the load.
+func _on_trader_left(sale: TraderSale) -> void:
+	if not sale.earned.is_zero():
+		_coin_shower.burst(sale.earned, _panels.carrier.global_position + Vector3.UP)
+
+
 func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: int) -> void:
 	if not Game.simulation.space.is_outside:
 		_panels.show_collected(Game.simulation.config.find_item(item_id), count,
@@ -122,6 +143,7 @@ func _on_panels_open_changed(is_open: bool) -> void:
 
 func _on_research_toggled(is_open: bool) -> void:
 	_toolbar.show_research_open(is_open)
+	_visits.is_covered = is_open
 	if is_open:
 		_toolbar.close_menu()
 		_build.cancel()

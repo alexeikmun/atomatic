@@ -14,9 +14,12 @@
 [ext_resource type="Resource" path="res://data/research/nodes/better_drill.tres" id="better_drill"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_storage.tres" id="quark_storage"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_tubes.tres" id="quark_tubes"]
+[ext_resource type="Resource" path="res://data/research/tabs/trade.tres" id="trade"]
+[ext_resource type="Resource" path="res://data/research/nodes/bigger_bay.tres" id="bigger_bay"]
+[ext_resource type="Resource" path="res://data/research/nodes/frequent_route.tres" id="frequent_route"]
 [ext_resource type="Resource" path="res://data/research/tabs/subatomic.tres" id="subatomic"]
 
 [resource]
 script = ExtResource("1")
-tabs = Array[ExtResource("2")]([ExtResource("subatomic"), ExtResource("logistics"), ExtResource("space")])
-nodes = Array[ExtResource("3")]([ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("quark_tubes"), ExtResource("longer_hose"), ExtResource("better_drill")])
+tabs = Array[ExtResource("2")]([ExtResource("subatomic"), ExtResource("logistics"), ExtResource("space"), ExtResource("trade")])
+nodes = Array[ExtResource("3")]([ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("quark_tubes"), ExtResource("longer_hose"), ExtResource("better_drill"), ExtResource("bigger_bay"), ExtResource("frequent_route")])

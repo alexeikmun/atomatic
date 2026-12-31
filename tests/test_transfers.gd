@@ -44,6 +44,28 @@ func test_partial_deposit_keeps_the_rest() -> void:
 	check_equal(simulation.take_back(assembler, &"quark_up"), 20, "inputs can be taken back")
 
 
+## Shift moves ten and Ctrl moves one, everywhere.
+func test_moving_only_some() -> void:
+	var simulation: Simulation = new_simulation()
+	var generator: GeneratorSim = generator_of(simulation)
+	var assembler: AssemblerSim = assembler_of(simulation)
+	generator.storage.extra_capacity = 20
+	generator.storage.add(&"quark_up", 24)
+	check_equal(simulation.take(generator, &"quark_up", -1, 10), 10, "ten")
+	check_equal(simulation.take(generator, &"quark_up", -1, 1), 1, "one")
+	check_equal(simulation.take(generator, &"quark_up", 5, 10), 10, "ten to a slot")
+	check_equal(simulation.take(generator, &"quark_up", -1, 10), 3, "or as many as there are")
+	check_equal(simulation.inventory.total(), 24, "all in the inventory")
+	check_equal(simulation.deposit(assembler, &"quark_up", -1, 1), 1, "one in")
+	check_equal(simulation.deposit(assembler, &"quark_up", -1, 10), 10, "ten in")
+	check_equal(simulation.deposit(assembler, &"quark_up", -1, 10), 9, "as many as fit")
+	check_equal(simulation.take_back(assembler, &"quark_up", -1, 10), 10, "ten back")
+	check_equal(simulation.take_back(assembler, &"quark_up", -1, 1), 1, "one back")
+	for amount: int in [0, -5]:
+		check_equal(simulation.take_back(assembler, &"quark_up", -1, amount), 0, "%d" % amount)
+	check_equal(assembler.inputs.total() + simulation.inventory.total(), 24, "none lost")
+
+
 func test_dragging_uses_the_chosen_slot() -> void:
 	var simulation: Simulation = new_simulation()
 	var assembler: AssemblerSim = assembler_of(simulation)
@@ -101,7 +123,7 @@ func test_leftovers_that_do_not_fit_stay() -> void:
 	assembler.select_recipe(&"neutron")
 	check_equal(simulation.inventory.count(&"proton"), 990, "4 fit")
 	check_equal(assembler.tray.count(&"proton"), 2, "2 stay")
-	simulation.sell(&"proton", 10)
+	simulation.discard(0)
 	check_equal(simulation.take(assembler, &"proton"), 2, "and can still be taken")
 
 
@@ -171,7 +193,7 @@ func _count_flow(simulation: Simulation, spawned: Array[int], sold: Array[int]) 
 	generator_of(simulation).quark_spawned.connect(func(_id: StringName, _count: int) -> void:
 		spawned[0] += 1)
 	simulation.matter_sold.connect(
-			func(_id: StringName, count: int, _coins: BigNumber) -> void: sold[0] += count * 3)
+			func(_id: StringName, count: int) -> void: sold[0] += count * 3)
 
 
 func _play_random_move(simulation: Simulation, rng: RandomNumberGenerator) -> void:
@@ -190,7 +212,13 @@ func _play_random_move(simulation: Simulation, rng: RandomNumberGenerator) -> vo
 			assembler.craft()
 		6: simulation.take_all(assembler)
 		7: simulation.inventory.move_stack(slot, rng.randi_range(0, 2))
-		8: simulation.sell([&"proton", &"neutron"][rng.randi() % 2], rng.randi_range(-1, 4))
+		8:
+			var nucleon: StringName = [&"proton", &"neutron"][rng.randi() % 2]
+			dock_trader(simulation)
+			if rng.randf() < 0.8:
+				simulation.deposit(bay_of(simulation), nucleon, slot, rng.randi_range(-1, 12))
+			else:
+				simulation.take_back(bay_of(simulation), nucleon, slot, rng.randi_range(-1, 12))
 		9: simulation.add_link(generator, quark, assembler)
 		10:
 			for link: LinkSim in simulation.links():
@@ -201,7 +229,7 @@ func _play_random_move(simulation: Simulation, rng: RandomNumberGenerator) -> vo
 func _quarks_in(simulation: Simulation) -> int:
 	var sum: int = 0
 	for container: ItemContainer in [simulation.inventory, generator_of(simulation).storage,
-			assembler_of(simulation).inputs, assembler_of(simulation).tray]:
+			assembler_of(simulation).inputs, assembler_of(simulation).tray, bay_of(simulation).storage]:
 		for item_id: StringName in container.item_ids():
 			sum += container.count(item_id) * (1 if item_id.begins_with("quark") else 3)
 	for link: LinkSim in simulation.links():

@@ -28,7 +28,7 @@ static func reason(simulation: Simulation, recipe: RecipeDef, count: int) -> Str
 ## What the player can do to make room for a finished item.
 static func full_advice(simulation: Simulation) -> String:
 	for item_id: StringName in simulation.inventory.item_ids():
-		if simulation.config.find_item(item_id).is_sellable():
+		if simulation.config.find_item(item_id).is_sellable:
 			return _tr(&"HAND_FULL_SELL")
 	for machine: SimMachine in simulation.machines():
 		if machine is AssemblerSim:

@@ -73,11 +73,13 @@ custom_minimum_size = Vector2(20, 20)
 
 [node name="Price" type="Label" parent="Body/Column/Stack"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
 size_flags_horizontal = 3
 auto_translate_mode = 2
 theme_type_variation = &"StrongLabel"
 theme_override_font_sizes/font_size = 14
-text_overrun_behavior = 3
+theme_override_constants/line_spacing = -2
+autowrap_mode = 3
 
 [node name="DiscardButton" type="Button" parent="Body/Column/Stack"]
 unique_name_in_owner = true

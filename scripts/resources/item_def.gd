@@ -12,7 +12,9 @@ extends Resource
 ## The items it is made of, shown inside its icon. Empty for elementary particles. Not typed as
 ## ItemDef, because a script that refers to itself here is never freed.
 @export var parts: Array[Resource] = []
-## Coins paid per unit. 0 means the trader does not buy it.
+## Whether the trader buys it. He only wants nucleons and larger things.
+@export var is_sellable: bool = false
+## Coins paid per unit.
 @export var sell_value: float = 0.0
 ## Most that fit in one inventory slot.
 @export var max_stack: int = 1
@@ -22,6 +24,3 @@ extends Resource
 func quark_count() -> int:
 	return maxi(1, parts.size())
 
-
-func is_sellable() -> bool:
-	return sell_value > 0.0

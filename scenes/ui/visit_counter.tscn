@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://cu3rtw6o67m1f"]
+
+[ext_resource type="Script" path="res://scenes/ui/visit_counter.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/time.svg" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/trader.svg" id="5"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="6"]
+
+[node name="VisitCounter" type="MarginContainer"]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 14.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+time_icon = ExtResource("3")
+trader_icon = ExtResource("5")
+
+[node name="Button" type="Button" parent="."]
+unique_name_in_owner = true
+focus_mode = 0
+theme_type_variation = &"HudButton"
+script = ExtResource("6")
+
+[node name="Content" type="MarginContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+
+[node name="Row" type="HBoxContainer" parent="Content"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Content/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 34)
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Content/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+
+[node name="Offer" type="HBoxContainer" parent="Content/Row"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="OfferIcon" parent="Content/Row/Offer" instance=ExtResource("4")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+
+[node name="OfferFactor" type="Label" parent="Content/Row/Offer"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"

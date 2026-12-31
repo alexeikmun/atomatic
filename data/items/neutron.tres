@@ -12,5 +12,6 @@ description_key = &"ITEM_NEUTRON_INFO"
 symbol_key = &"SYMBOL_NEUTRON"
 color = Color(0.45, 0.4, 1, 1)
 parts = Array[Resource]([ExtResource("down"), ExtResource("down"), ExtResource("up")])
+is_sellable = true
 sell_value = 10.0
 max_stack = 99

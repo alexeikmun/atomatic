@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://ycumuxdfkhvn"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/framed_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/trader_panel.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/trader.svg" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/storage_section.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/deposit.svg" id="7"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/deposit_all.svg" id="8"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/time.svg" id="9"]
+
+[node name="TraderPanel" instance=ExtResource("1")]
+custom_minimum_size = Vector2(600, 0)
+script = ExtResource("2")
+view_lift = 2.3
+
+[node name="Columns" type="HBoxContainer" parent="Body"]
+theme_override_constants/separation = 14
+
+[node name="Left" type="VBoxContainer" parent="Body/Columns"]
+theme_override_constants/separation = 0
+
+[node name="HeaderSpace" type="Control" parent="Body/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Load" parent="Body/Columns/Left" instance=ExtResource("4")]
+unique_name_in_owner = true
+size_flags_vertical = 3
+kind = 1
+title_key = &"BAY_LOAD"
+row_icon = ExtResource("7")
+all_icon = ExtResource("8")
+can_take_back = true
+explains_refusals = true
+
+[node name="Right" type="VBoxContainer" parent="Body/Columns"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HeaderSpace" type="Control" parent="Body/Columns/Right"]
+custom_minimum_size = Vector2(0, 32)
+
+[node name="Status" parent="Body/Columns/Right" instance=ExtResource("5")]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+
+[node name="Visit" type="PanelContainer" parent="Body/Columns/Right"]
+size_flags_vertical = 3
+theme_type_variation = &"Inset"
+
+[node name="Row" type="HBoxContainer" parent="Body/Columns/Right/Visit"]
+theme_override_constants/separation = 9
+
+[node name="Icon" type="TextureRect" parent="Body/Columns/Right/Visit/Row"]
+custom_minimum_size = Vector2(26, 26)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VisitTitle" type="Label" parent="Body/Columns/Right/Visit/Row"]
+custom_minimum_size = Vector2(60, 0)
+size_flags_horizontal = 3
+text = "VISIT_LEAVES"
+theme_type_variation = &"SmallLabel"
+autowrap_mode = 3
+
+[node name="VisitTime" type="Label" parent="Body/Columns/Right/Visit/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+
+[node name="Worth" type="PanelContainer" parent="Body/Columns/Right"]
+size_flags_vertical = 3
+theme_type_variation = &"Inset"
+
+[node name="Row" type="HBoxContainer" parent="Body/Columns/Right/Worth"]
+theme_override_constants/separation = 9
+
+[node name="Icon" parent="Body/Columns/Right/Worth/Row" instance=ExtResource("6")]
+
+[node name="Title" type="Label" parent="Body/Columns/Right/Worth/Row"]
+custom_minimum_size = Vector2(60, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"SmallLabel"
+text = "BAY_VALUE"
+autowrap_mode = 3
+
+[node name="Value" type="Label" parent="Body/Columns/Right/Worth/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+
+[node name="Deals" type="PanelContainer" parent="Body/Columns/Right"]
+size_flags_vertical = 3
+theme_type_variation = &"Inset"
+
+[node name="Offers" type="Label" parent="Body/Columns/Right/Deals"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 42)
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="Icon" parent="Chrome/Header/Row"]
+custom_minimum_size = Vector2(28, 28)
+expand_mode = 1
+texture = ExtResource("3")
+
+[node name="Title" parent="Chrome/Header/Row"]
+text = "TRADER"

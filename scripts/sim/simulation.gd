@@ -5,7 +5,10 @@ extends RefCounted
 
 signal machine_added(machine: SimMachine)
 signal machine_moved(machine: SimMachine)
-signal matter_sold(item_id: StringName, count: int, earned: BigNumber)
+## The trader took this much of an item and paid for it.
+signal matter_sold(item_id: StringName, count: int)
+## A deposit left this many items behind, because the machine is full.
+signal deposit_did_not_fit(machine: SimMachine, count: int)
 ## A machine now makes something else, so its old output went to the inventory.
 signal leftovers_collected(machine: SimMachine, item_id: StringName, count: int)
 signal link_added(link: LinkSim)
@@ -27,6 +30,7 @@ var research: ResearchSim
 var inventory: Inventory
 var hand: HandCrafter
 var space: SpaceSim
+var trader: TraderSim
 ## Whether machines can be linked. Research will turn this on.
 var tubes_unlocked: bool
 var tick_count: int = 0
@@ -56,6 +60,8 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	research = ResearchSim.new(config.research, wallet, config.ticks_per_second)
 	research.levels_changed.connect(_apply_research)
 	tubes_unlocked = config.tubes_unlocked
+	trader = TraderSim.new(config, inventory, wallet, random_seed)
+	trader.left.connect(_on_trader_left)
 	_place_starting_machines()
 
 
@@ -84,6 +90,7 @@ func step() -> void:
 	for link: LinkSim in _links.duplicate():
 		link.tick()
 		_remove_if_done(link)
+	trader.tick()
 
 
 func machines() -> Array[SimMachine]:
@@ -100,10 +107,13 @@ func find_machine(instance_id: StringName) -> SimMachine:
 
 ## Collects an item from a machine's output. What does not fit in the
 ## inventory stays there. Returns how many were taken.
-func take(machine: SimMachine, item_id: StringName, slot_index: int = -1) -> int:
+func take(
+		machine: SimMachine, item_id: StringName, slot_index: int = -1,
+		amount: int = ItemContainer.EVERYTHING
+) -> int:
 	if is_output_connected(machine, item_id):
 		return 0
-	return _move_to_inventory(machine.output_storage(), item_id, slot_index)
+	return _move_to_inventory(machine.output_storage(), item_id, slot_index, amount)
 
 
 func take_all(machine: SimMachine) -> int:
@@ -114,23 +124,42 @@ func take_all(machine: SimMachine) -> int:
 
 
 ## Takes an item back out of a machine's input.
-func take_back(machine: SimMachine, item_id: StringName, slot_index: int = -1) -> int:
-	return _move_to_inventory(machine.input_storage(), item_id, slot_index)
+func take_back(
+		machine: SimMachine, item_id: StringName, slot_index: int = -1,
+		amount: int = ItemContainer.EVERYTHING
+) -> int:
+	return _move_to_inventory(machine.input_storage(), item_id, slot_index, amount)
 
 
 ## Puts an item into a machine's input, from one slot or from all of them.
 ## Returns how many were moved.
-func deposit(machine: SimMachine, item_id: StringName, slot_index: int = -1) -> int:
+func deposit(
+		machine: SimMachine, item_id: StringName, slot_index: int = -1,
+		amount: int = ItemContainer.EVERYTHING
+) -> int:
+	if not _is_open(machine) or not _has_item(machine.input_items(), item_id):
+		return 0
 	var source: ItemContainer = inventory
 	if slot_index >= 0:
 		source = inventory.slot(slot_index)
-	return ItemContainer.move(source, machine.input_storage(), item_id)
+	var wanted: int = 0 if source == null else mini(amount, source.count(item_id))
+	var moved: int = _deposit(machine, item_id, source, amount)
+	if moved < wanted:
+		deposit_did_not_fit.emit(machine, wanted - moved)
+	return moved
 
 
+## What the machine does not take stays in the inventory.
 func deposit_all(machine: SimMachine) -> int:
+	if not _is_open(machine):
+		return 0
 	var moved: int = 0
+	var left_over: int = 0
 	for item: ItemDef in machine.input_items():
-		moved += deposit(machine, item.id)
+		moved += _deposit(machine, item.id, inventory, ItemContainer.EVERYTHING)
+		left_over += inventory.count(item.id)
+	if left_over > 0:
+		deposit_did_not_fit.emit(machine, left_over)
 	return moved
 
 
@@ -177,29 +206,6 @@ func discard(slot_index: int) -> int:
 	var amount: int = stack.amount
 	stack.remove(stack.item_id, amount)
 	return amount
-
-
-## Sells up to the given amount of one item from the inventory. Returns the
-## coins earned.
-func sell(item_id: StringName, amount: int) -> BigNumber:
-	var item: ItemDef = config.find_item(item_id)
-	var sold: int = mini(amount, inventory.count(item_id))
-	if item == null or not item.is_sellable() or sold <= 0:
-		return BigNumber.zero()
-	inventory.remove(item_id, sold)
-	var earned: BigNumber = BigNumber.from_float(item.sell_value * sold)
-	wallet.earn(earned)
-	matter_sold.emit(item_id, sold, earned)
-	goals.on_sold(item_id, sold)
-	return earned
-
-
-## Sells everything the trader buys. Returns the coins earned.
-func sell_all() -> BigNumber:
-	var earned: BigNumber = BigNumber.zero()
-	for item_id: StringName in inventory.item_ids():
-		earned = earned.plus(sell(item_id, inventory.count(item_id)))
-	return earned
 
 
 ## What build() would return right now. The alien's position is in meters from
@@ -293,6 +299,7 @@ func save_state() -> Dictionary:
 		"inventory": inventory.save_state(),
 		"hand": hand.save_state(),
 		"space": space.save_state(),
+		"trader": trader.save_state(),
 		"tubes_unlocked": tubes_unlocked,
 		"goals": goals.save_state(),
 		"research": research.save_state(),
@@ -317,6 +324,7 @@ func load_state(data: Dictionary) -> void:
 	goals.load_state(SaveReader.get_dictionary(data, "goals"))
 	# Before the machines, because their contents may only fit with it.
 	research.load_state(SaveReader.get_dictionary(data, "research"))
+	trader.load_state(SaveReader.get_dictionary(data, "trader"))
 	for entry: Dictionary in SaveReader.get_dictionaries(data, "machines"):
 		var machine: SimMachine = _find_or_restore(entry)
 		if machine != null:
@@ -356,6 +364,7 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 
 func _apply_research() -> void:
 	space.apply_research(research)
+	trader.apply_research(research)
 	for machine: SimMachine in _machines:
 		machine.apply_research(research)
 
@@ -449,6 +458,28 @@ func _remove_if_done(link: LinkSim) -> void:
 
 
 ## Fills the chosen slot first, if any, then follows the normal order.
-func _move_to_inventory(from: ItemContainer, item_id: StringName, slot_index: int) -> int:
-	return ItemContainer.move(from, inventory.slot(slot_index), item_id) \
-			+ ItemContainer.move(from, inventory, item_id)
+func _move_to_inventory(
+		from: ItemContainer, item_id: StringName, slot_index: int, amount: int
+) -> int:
+	var moved: int = ItemContainer.move(from, inventory.slot(slot_index), item_id, amount)
+	return moved + ItemContainer.move(from, inventory, item_id, amount - moved)
+
+
+func _deposit(
+		machine: SimMachine, item_id: StringName, source: ItemContainer, amount: int
+) -> int:
+	var moved: int = ItemContainer.move(source, machine.input_storage(), item_id, amount)
+	if moved > 0 and machine == trader.bay:
+		goals.on_loaded(item_id, moved)
+	return moved
+
+
+## The trader's bay can only be loaded while he is here.
+func _is_open(machine: SimMachine) -> bool:
+	return machine != trader.bay or trader.is_docked()
+
+
+func _on_trader_left(sale: TraderSale) -> void:
+	for item_id: StringName in sale.counts:
+		matter_sold.emit(item_id, sale.counts[item_id])
+		goals.on_sold(item_id, sale.counts[item_id])

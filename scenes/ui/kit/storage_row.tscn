@@ -21,3 +21,15 @@ theme_type_variation = &"SecondaryButton"
 script = ExtResource("3")
 is_icon_beside_text = true
 is_squashy = true
+
+[node name="BackButton" type="Button" parent="."]
+visible = false
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 34)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+script = ExtResource("3")
+is_icon_beside_text = true
+is_squashy = true

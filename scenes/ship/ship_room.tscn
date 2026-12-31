@@ -10,7 +10,6 @@
 [ext_resource type="Script" path="res://scenes/ship/ship_room.gd" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/machines/quark_generator_view.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://scenes/machines/nucleon_assembler_view.tscn" id="22"]
-[ext_resource type="PackedScene" path="res://scenes/machines/exchange_tube_view.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/particles/quark_tube.tscn" id="24"]
 [ext_resource type="Script" path="res://scenes/ship/room_wall.gd" id="25"]
 [ext_resource type="Script" path="res://scenes/ship/room_pillar.gd" id="26"]
@@ -83,7 +82,6 @@ region_min_size = 10.0
 [node name="ShipRoom" type="Node3D" groups=["walkable_source"]]
 script = ExtResource("20")
 machine_scenes = Dictionary[StringName, PackedScene]({
-&"exchange_tube": ExtResource("23"),
 &"nucleon_assembler": ExtResource("22"),
 &"quark_generator": ExtResource("21")
 })
