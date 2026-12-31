@@ -10,10 +10,7 @@ const _QUIET_BELOW: float = 0.2
 @export var move_speed: float = 5.0
 @export var acceleration: float = 40.0
 @export var turn_speed: float = 14.0
-@export_group("Waddle")
-@export var waddle_steps_per_meter: float = 0.55
-@export var waddle_angle_degrees: float = 5.0
-@export var waddle_height: float = 0.06
+@export var steps_per_meter: float = 0.8
 
 ## While false, the alien stands still.
 var controls_enabled: bool = true:
@@ -26,11 +23,11 @@ var _is_walking: bool = false
 ## What to use after arriving.
 var _pending: Interactable = null
 var _wanted_yaw: float = 0.0
-var _waddle_phase: float = 0.0
+var _step_phase: float = 0.0
 
 @onready var _agent: NavigationAgent3D = %NavigationAgent
 @onready var _step: AudioStreamPlayer = %Step
-@onready var _visual: Node3D = %Visual
+@onready var _visual: AlienBody = %Visual
 
 
 func _ready() -> void:
@@ -60,7 +57,7 @@ func _physics_process(delta: float) -> void:
 		if not planar.is_zero_approx():
 			_wanted_yaw = atan2(planar.x, planar.y)
 	_visual.rotation.y = rotate_toward(_visual.rotation.y, _wanted_yaw, turn_speed * delta)
-	_animate_waddle(delta)
+	_animate_steps(delta)
 	_use_pending_when_ready()
 
 
@@ -123,13 +120,14 @@ func _on_map_changed(map: RID) -> void:
 		_agent.target_position = _agent.target_position
 
 
-func _animate_waddle(delta: float) -> void:
+func _animate_steps(delta: float) -> void:
 	var speed: float = Vector2(velocity.x, velocity.z).length()
-	var strength: float = clampf(speed / move_speed, 0.0, 1.0)
-	var phase: float = _waddle_phase + speed * waddle_steps_per_meter * TAU * 0.5 * delta
-	# A foot lands at each half turn, when the body is lowest.
-	if floori(phase / PI) != floori(_waddle_phase / PI) and strength > _QUIET_BELOW:
+	var pace: float = clampf(speed / move_speed, 0.0, 1.0)
+	var phase: float = _step_phase + speed * steps_per_meter * PI * delta
+	# A foot lands at each half turn.
+	if floori(phase / PI) != floori(_step_phase / PI) and pace > _QUIET_BELOW:
 		_step.play()
-	_waddle_phase = fposmod(phase, TAU)
-	_visual.rotation.z = sin(_waddle_phase) * deg_to_rad(waddle_angle_degrees) * strength
-	_visual.position.y = absf(sin(_waddle_phase)) * waddle_height * strength
+	_step_phase = fposmod(phase, TAU)
+	_visual.pace = pace
+	_visual.step_phase = _step_phase
+	_visual.animate(delta)

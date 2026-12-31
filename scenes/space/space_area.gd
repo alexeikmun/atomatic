@@ -104,7 +104,8 @@ func _show_state(delta: float) -> void:
 	var drilled: Meteorite = _space.drill.target
 	alien.show_state(_place(_space.previous_position.lerp(_space.position, fraction)),
 			_space.velocity, drilled != null,
-			Vector3.ZERO if drilled == null else _place(drilled.position()), delta)
+			Vector3.ZERO if drilled == null else _place(drilled.position()),
+			_space.drill.extra_pace, delta)
 	_float_sound.show_state(_space.velocity.length() / _space.definition.move_speed, delta)
 	_drill_sound.show_state(drilled != null, _space.drill.extra_pace, delta)
 	_hose.show_between(_hose.to_local(_hatch.global_position), _hose.to_local(alien.hose_end()),
@@ -159,6 +160,7 @@ func _on_crack_changed() -> void:
 
 
 func _on_quarks_mined(item_id: StringName, count: int) -> void:
+	alien.kick()
 	_quark_pop.pop(count)
 	quarks_mined.emit(_simulation.config.find_item(item_id), count,
 			to_global(_place(_space.drill.target.position())))
