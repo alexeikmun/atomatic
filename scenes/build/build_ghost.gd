@@ -16,18 +16,10 @@ func _process(delta: float) -> void:
 		transform = transform.interpolate_with(_target, 1.0 - exp(-_SPEED * delta))
 
 
-## Copies only what can be seen, so it can be neither clicked nor bumped into.
 func show_machine(scene: PackedScene) -> void:
 	clear()
-	var view: MachineView = scene.instantiate() as MachineView
-	_copy = view.get_node(^"Visual") as Node3D
-	view.remove_child(_copy)
-	view.free()
-	_copy.owner = null
+	_copy = MachineView.take_visual(scene)
 	add_child(_copy)
-	# An empty machine: nothing stored yet.
-	for fill: Node in _copy.find_children("Fill", "Node3D", true, false):
-		(fill as Node3D).hide()
 	for node: Node in _copy.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	show()

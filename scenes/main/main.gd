@@ -32,7 +32,7 @@ func _ready() -> void:
 	_build.changed.connect(_on_build_changed)
 	_build.result_changed.connect(_toolbar.show_result)
 	_build.refused.connect(_toolbar.show_refused)
-	_toolbar.bind(simulation)
+	_toolbar.bind(simulation, _ship.machine_scenes)
 	_toolbar.offer_chosen.connect(_build.start_building)
 	_toolbar.menu_toggled.connect(_on_build_menu_toggled)
 	_ship.machine_used.connect(_on_machine_used)

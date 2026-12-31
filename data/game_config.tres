@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://data/tube.tres" id="14_tube"]
 [ext_resource type="Script" path="res://scripts/resources/build_category_def.gd" id="15"]
 [ext_resource type="Resource" path="res://data/build_categories/facilities.tres" id="16"]
+[ext_resource type="Script" path="res://scripts/resources/machine_def.gd" id="17"]
+[ext_resource type="Resource" path="res://data/machines/electron_generator.tres" id="18"]
 
 [resource]
 script = ExtResource("13_lrn8w")
@@ -31,4 +33,5 @@ max_small_goals = 3
 items = Array[ExtResource("6_qkoce")]([ExtResource("7_rlq72"), ExtResource("8_g77pd"), ExtResource("9_n4e23"), ExtResource("10_0b6me"), ExtResource("11_e2uw2")])
 layout = ExtResource("12_1eslq")
 build_categories = Array[ExtResource("15")]([ExtResource("16")])
+locked_machines = Array[ExtResource("17")]([ExtResource("18")])
 goals = Array[ExtResource("1_3pxlu")]([ExtResource("2_second"), ExtResource("2_generator"), ExtResource("2_assembler"), ExtResource("3_6ud31"), ExtResource("4_8hwtl"), ExtResource("5_g4ral")])

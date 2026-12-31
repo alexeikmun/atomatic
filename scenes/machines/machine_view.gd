@@ -32,6 +32,19 @@ func place_at(place: Transform3D) -> void:
 	_face.realign()
 
 
+## Only what can be seen of an empty machine. It cannot be clicked, and it works
+## without a simulated machine.
+static func take_visual(scene: PackedScene) -> Node3D:
+	var view: Node = scene.instantiate()
+	var copy: Node3D = view.get_node(^"Visual") as Node3D
+	view.remove_child(copy)
+	view.free()
+	copy.owner = null
+	for fill: Node in copy.find_children("Fill", "Node3D", true, false):
+		(fill as Node3D).hide()
+	return copy
+
+
 ## The direction the indicators point to, as an angle around the up axis.
 func indicator_direction() -> float:
 	return _face.direction()

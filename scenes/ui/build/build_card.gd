@@ -1,53 +1,91 @@
 class_name BuildCard
 extends GameButton
-## One machine for sale: its icon, name, price and how many are owned.
+## One machine in the build menu: its picture, name, recipe and price. A locked
+## one only shows its outline.
 
-const _DISABLED_ALPHA: float = 0.45
+const _DIMMED: float = 0.45
+const _OUTLINE_COLOR: Color = Color(0.09, 0.08, 0.17)
+const _PRICE_COLOR: Color = Color(1.0, 0.965, 0.902)
+const _EXPENSIVE_COLOR: Color = Color(1.0, 0.6, 0.36)
+const _RAISED: Vector2 = Vector2(0.0, -3.0)
+const _RAISE_SECONDS: float = 0.08
 
-var offer: ShopOfferDef
+## The machine that is hinted at, or the one for sale.
+var machine: MachineDef
+## Null if it is locked.
+var offer: ShopOfferDef = null
 
 var _shop: Shop
 
-@onready var _content: Control = %Content
-@onready var _key: Label = %Key
-@onready var _owned: Label = %Owned
-@onready var _icon: TextureRect = %Icon
+@onready var _picture: TextureRect = %Picture
 @onready var _name: Label = %Name
+@onready var _owned: Label = %Owned
+@onready var _owned_badge: Control = %OwnedBadge
+@onready var _recipe: RecipeRow = %Recipe
 @onready var _price: Label = %Price
-@onready var _missing: Label = %Missing
-@onready var _faded: Array[CanvasItem] = [_owned, _icon, _name, %Cost, %KeyCap]
+@onready var _dimmed_parts: Array[CanvasItem] = [_picture, _name, _owned_badge, %RecipeBox,
+		%Coin, %KeyCap]
 
 
 func _ready() -> void:
 	super()
-	_content.minimum_size_changed.connect(_fit_content)
-	_fit_content()
+	mouse_entered.connect(_update_raised)
+	mouse_exited.connect(_update_raised)
 
 
 ## A key of 0 means that no number selects it.
 func show_offer(new_offer: ShopOfferDef, shop: Shop, key: int) -> void:
 	offer = new_offer
+	machine = offer.machine
 	_shop = shop
-	_key.text = str(key)
-	(%KeyCap as Control).visible = key > 0
-	_icon.texture = offer.machine.icon
-	_name.text = offer.machine.name_key
+	_show_key(key)
+	_name.text = machine.name_key
+	_recipe.show_machine(machine)
 	refresh()
 
 
+func show_locked(new_machine: MachineDef, key: int) -> void:
+	machine = new_machine
+	_show_key(key)
+	_name.text = &"BUILD_LOCKED_NAME"
+	_name.modulate.a = _DIMMED
+	_picture.self_modulate = _OUTLINE_COLOR
+	(%RecipeBox as CanvasItem).modulate.a = 0.0
+	_owned_badge.hide()
+	(%Cost as Control).hide()
+	(%Padlock as Control).show()
+	(%SmallPadlock as Control).show()
+	disabled = true
+
+
+## Null while it is still being made.
+func show_picture(picture: Texture2D) -> void:
+	_picture.texture = picture
+
+
 func refresh() -> void:
+	if offer == null:
+		return
+	var owned: int = _shop.owned_count(machine.id)
+	_owned.text = tr(&"BUILD_OWNED").format({"count": owned})
+	_owned_badge.visible = owned > 0
 	_price.text = NumberFormatter.format(_shop.next_cost(offer))
-	_owned.text = tr(&"BUILD_OWNED").format({"count": _shop.owned_count(offer.machine.id)})
 	disabled = not _shop.can_afford(offer)
-	for part: CanvasItem in _faded:
-		part.modulate.a = _DISABLED_ALPHA if disabled else 1.0
-	# Its line stays when it is empty, so nothing moves under the mouse.
-	_missing.text = tr(&"BUILD_MISSING_COINS").format({
-		"amount": NumberFormatter.format(_shop.missing_coins(offer)),
-	}) if disabled else " "
+	_price.add_theme_color_override(&"font_color", _EXPENSIVE_COLOR if disabled else _PRICE_COLOR)
+	for part: CanvasItem in _dimmed_parts:
+		part.modulate.a = _DIMMED if disabled else 1.0
+	_update_raised()
 
 
-## A button only makes room for its own text and icon, not for its children.
-func _fit_content() -> void:
-	custom_minimum_size = _content.get_combined_minimum_size() \
-			+ get_theme_stylebox(&"normal").get_minimum_size()
+func _show_key(key: int) -> void:
+	(%Key as Label).text = str(key)
+	(%KeyCap as Control).visible = key > 0
+
+
+## Only how it is drawn moves, so the mouse cannot fall off its edge.
+func _update_raised() -> void:
+	var target: Vector2 = _RAISED if is_hovered() and not disabled else Vector2.ZERO
+	if offset_transform_position != target:
+		offset_transform_enabled = true
+		create_tween().tween_property(self, ^"offset_transform_position", target, _RAISE_SECONDS) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

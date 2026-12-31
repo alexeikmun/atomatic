@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/resources/generator_def.gd" id="2_pbfsc"]
 [ext_resource type="Resource" path="res://data/items/quark_up.tres" id="3_s852b"]
 [ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
-[ext_resource type="DPITexture" path="res://scenes/ui/icons/atom.svg" id="80_icon"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/quarks.svg" id="80_icon"]
 
 [sub_resource type="Resource" id="limit_0"]
 script = ExtResource("90_amount")

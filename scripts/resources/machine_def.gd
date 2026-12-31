@@ -26,3 +26,8 @@ func consumed_items() -> Array[ItemDef]:
 ## What it can make.
 func produced_items() -> Array[ItemDef]:
 	return []
+
+
+## How many items it takes in to make one.
+func consumed_count() -> int:
+	return 0

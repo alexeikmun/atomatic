@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scenes/ui/build/build_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_card.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_details.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/build/menu_pointer.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build/machine_thumbnails.tscn" id="5"]
 
 [node name="BuildMenu" type="Control"]
 anchors_preset = 15
@@ -12,20 +14,74 @@ mouse_filter = 2
 script = ExtResource("1")
 card_scene = ExtResource("2")
 
-[node name="Box" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-mouse_force_pass_scroll_events = false
-theme_type_variation = &"BuildBar"
-
-[node name="Scroll" type="ScrollContainer" parent="Box"]
-unique_name_in_owner = true
-horizontal_scroll_mode = 0
-
-[node name="Grid" type="GridContainer" parent="Box/Scroll"]
+[node name="Popup" type="Control" parent="."]
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+
+[node name="Box" type="PanelContainer" parent="Popup"]
+unique_name_in_owner = true
+mouse_force_pass_scroll_events = false
+theme_type_variation = &"BuildMenu"
+
+[node name="Rows" type="VBoxContainer" parent="Popup/Box"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Popup/Box/Rows"]
+custom_minimum_size = Vector2(0, 28)
+mouse_filter = 2
+theme_type_variation = &"BuildMenuHeader"
+
+[node name="Row" type="HBoxContainer" parent="Popup/Box/Rows/Header"]
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Popup/Box/Rows/Header/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Popup/Box/Rows/Header/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+
+[node name="Sides" type="MarginContainer" parent="Popup/Box/Rows"]
+mouse_filter = 2
+theme_override_constants/margin_left = 9
+theme_override_constants/margin_right = 9
+
+[node name="Scroll" type="ScrollContainer" parent="Popup/Box/Rows/Sides"]
+unique_name_in_owner = true
+vertical_scroll_mode = 0
+
+[node name="List" type="MarginContainer" parent="Popup/Box/Rows/Sides/Scroll"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="Popup/Box/Rows/Sides/Scroll/List"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Pointer" type="Control" parent="Popup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 9)
+offset_right = 20.0
+offset_bottom = 9.0
+mouse_filter = 2
+script = ExtResource("4")
+fill = Color(0.145, 0.137, 0.251, 1)
+line = Color(0.29, 0.275, 0.447, 1)
 
 [node name="Details" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[node name="Thumbnails" parent="." instance=ExtResource("5")]
 unique_name_in_owner = true

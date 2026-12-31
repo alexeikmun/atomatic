@@ -43,13 +43,14 @@ func _ready() -> void:
 	_menu.offer_chosen.connect(_on_offer_chosen)
 
 
-func bind(simulation: Simulation) -> void:
-	_menu.bind(simulation)
+func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedScene]) -> void:
+	_menu.bind(simulation, machine_scenes)
 	for category: BuildCategoryDef in simulation.config.used_build_categories():
 		var button: CategoryButton = button_scene.instantiate() as CategoryButton
 		_row.add_child(button)
 		_buttons.append(button)
-		button.show_category(category, _buttons.size() if _buttons.size() <= _HOTKEY_COUNT else 0)
+		button.show_category(category, _buttons.size() if _buttons.size() <= _HOTKEY_COUNT else 0,
+				simulation.config.offers_in(category.id).is_empty())
 		button.pressed.connect(_toggle.bind(button))
 	simulation.wallet.changed.connect(_queue_refresh)
 	simulation.machine_added.connect(func(_machine: SimMachine) -> void: _queue_refresh())
@@ -79,7 +80,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			if _open != null:
 				_menu.choose(i)
-			elif i < _buttons.size():
+			elif i < _buttons.size() and not _buttons[i].disabled:
 				_toggle(_buttons[i])
 			return
 
@@ -118,7 +119,7 @@ func _toggle(button: CategoryButton) -> void:
 		return
 	_open = button.category
 	menu_toggled.emit(true)
-	_menu.open(_open, button)
+	_menu.open(_open, button, _bar)
 	_update_buttons()
 
 
@@ -135,7 +136,7 @@ func _update_buttons() -> void:
 	elif _placing != null:
 		active_id = _placing.machine.category_id
 	for button: CategoryButton in _buttons:
-		button.set_active(button.category.id == active_id)
+		button.set_active(button.category.id == active_id, _open != null)
 
 
 ## Selling many things at once still updates the cards only once.

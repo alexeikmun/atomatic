@@ -16,3 +16,4 @@ interval = 2.0
 storage = Array[ExtResource("90_amount")]([SubResource("limit_0")])
 id = &"electron_generator"
 name_key = &"MACHINE_ELECTRON_GENERATOR"
+category_id = &"facilities"

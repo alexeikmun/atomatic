@@ -1,6 +1,7 @@
 class_name BuildDetails
 extends PanelContainer
-## Explains a machine for sale: what it does, what goes in and out, its size.
+## Explains a machine for sale: what it does, what goes in and out, its size
+## and the coins that are missing.
 
 const _ICON_SIZE: Vector2 = Vector2(22.0, 22.0)
 
@@ -11,9 +12,12 @@ const _ICON_SIZE: Vector2 = Vector2(22.0, 22.0)
 @onready var _uses: Container = %Uses
 @onready var _makes: Container = %Makes
 @onready var _size: Label = %Size
+@onready var _icon: TextureRect = %Icon
+@onready var _missing: Label = %Missing
 
 
 func show_machine(machine: MachineDef) -> void:
+	_icon.texture = machine.icon
 	_name.text = machine.name_key
 	_text.text = machine.description_key
 	_list(_uses, machine.consumed_items())
@@ -21,6 +25,11 @@ func show_machine(machine: MachineDef) -> void:
 	_size.text = tr(&"BUILD_CELLS").format({
 		"width": machine.footprint_size.x, "depth": machine.footprint_size.y,
 	})
+
+
+func show_missing(coins: BigNumber) -> void:
+	_missing.visible = not coins.is_zero()
+	_missing.text = tr(&"BUILD_MISSING_COINS").format({"amount": NumberFormatter.format(coins)})
 
 
 func _list(box: Container, items: Array[ItemDef]) -> void:

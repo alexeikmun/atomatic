@@ -254,7 +254,7 @@ msgid "MACHINE_NUCLEON_ASSEMBLER_INFO"
 msgstr "Squeezes three quarks into one proton or neutron."
 
 msgid "BUILD_OWNED"
-msgstr "Owned: {count}"
+msgstr "x{count}"
 
 msgid "BUILD_USES"
 msgstr "Uses"
@@ -270,3 +270,14 @@ msgstr "Size"
 
 msgid "BUILD_CELLS"
 msgstr "{width} × {depth} cells"
+
+# How many items a recipe needs, before their icons
+msgid "BUILD_COUNT"
+msgstr "{count}x"
+
+# Between the icons of two things a machine can make
+msgid "BUILD_OR"
+msgstr "or"
+
+msgid "BUILD_LOCKED_NAME"
+msgstr "???"

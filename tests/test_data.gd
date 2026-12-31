@@ -12,6 +12,8 @@ func test_ids_are_set_and_unique() -> void:
 		groups["machines"].append(placement.machine.id)
 	for offer: ShopOfferDef in CONFIG.layout.offers:
 		groups["machines"].append(offer.machine.id)
+	for machine: MachineDef in CONFIG.locked_machines:
+		groups["machines"].append(machine.id)
 	for category: BuildCategoryDef in CONFIG.build_categories:
 		groups["categories"].append(category.id)
 	for group: String in groups:

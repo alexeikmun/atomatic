@@ -25,3 +25,11 @@ func produced_items() -> Array[ItemDef]:
 		if not result.has(recipe.output.item):
 			result.append(recipe.output.item)
 	return result
+
+
+## All recipes of a machine need the same number of items.
+func consumed_count() -> int:
+	var sum: int = 0
+	for input: ItemAmount in recipes[0].inputs:
+		sum += input.count
+	return sum

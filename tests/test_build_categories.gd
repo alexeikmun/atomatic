@@ -22,6 +22,8 @@ func test_empty_categories_are_hidden_and_the_rest_are_in_order() -> void:
 			func(category: BuildCategoryDef) -> StringName: return category.id),
 			[&"first", &"facilities", &"last"], "visible categories")
 	check(config.offers_in(&"empty").is_empty(), "nothing in the empty one")
+	config.locked_machines.append(_offer(&"empty").machine)
+	check_equal(config.used_build_categories().size(), 4, "a locked machine is something to show")
 	check_equal(config.offers_in(&"last").size(), 1, "a machine moves by changing its ID")
 
 
@@ -32,6 +34,23 @@ func test_machines_say_what_goes_in_and_out() -> void:
 	check_equal(_ids(generator.produced_items()), [&"quark_up", &"quark_down"], "makes quarks")
 	check_equal(_ids(assembler.consumed_items()), [&"quark_up", &"quark_down"], "each input once")
 	check_equal(_ids(assembler.produced_items()), [&"proton", &"neutron"], "one per recipe")
+	check_equal(generator.consumed_count(), 0, "a generator needs no items")
+	for recipe: RecipeDef in (assembler as AssemblerDef).recipes:
+		var sum: int = 0
+		for input: ItemAmount in recipe.inputs:
+			sum += input.count
+		check_equal(assembler.consumed_count(), sum, "items for one %s" % recipe.id)
+
+
+func test_locked_machines_cannot_be_bought() -> void:
+	var config: GameConfig = editable_config()
+	config.starting_coins = 1.0e9
+	var simulation: Simulation = empty_simulation(config)
+	check_equal(CONFIG.locked_in(&"facilities").size(), 1, "one locked machine")
+	for machine: MachineDef in config.locked_machines:
+		check(config.find_offer(machine.id) == null, "%s is not for sale" % machine.id)
+		check_equal(simulation.build(machine.id, Vector2i(1, 1), 0, ALIEN),
+				BuildRules.Result.UNKNOWN_MACHINE, "%s cannot be built" % machine.id)
 
 
 func _offer(category_id: StringName) -> ShopOfferDef:

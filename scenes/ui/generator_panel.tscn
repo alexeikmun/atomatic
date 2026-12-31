@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_panel.tscn" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/generator_panel.gd" id="2"]
-[ext_resource type="DPITexture" path="res://scenes/ui/icons/atom.svg" id="3"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/quarks.svg" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/storage_section.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_preview.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="6"]
