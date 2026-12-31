@@ -27,3 +27,5 @@ tray_capacity = 10
 id = &"nucleon_assembler"
 name_key = &"MACHINE_NUCLEON_ASSEMBLER"
 icon = ExtResource("80_icon")
+description_key = &"MACHINE_NUCLEON_ASSEMBLER_INFO"
+category_id = &"facilities"

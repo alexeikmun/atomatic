@@ -11,15 +11,15 @@ const _BUMP_SECONDS: float = 0.16
 
 
 ## Grows and fades in from the bottom center.
-static func pop_in(control: Control) -> void:
+static func pop_in(control: Control, seconds: float = POP_SECONDS) -> void:
 	control.offset_transform_enabled = true
 	control.offset_transform_pivot_ratio = Vector2(0.5, 1.0)
 	control.offset_transform_scale = Vector2.ONE * _POP_SCALE
 	control.modulate.a = 0.0
 	var tween: Tween = control.create_tween().set_parallel()
-	tween.tween_property(control, ^"offset_transform_scale", Vector2.ONE, POP_SECONDS) \
+	tween.tween_property(control, ^"offset_transform_scale", Vector2.ONE, seconds) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(control, ^"modulate:a", 1.0, POP_SECONDS * 0.6)
+	tween.tween_property(control, ^"modulate:a", 1.0, seconds * 0.6)
 
 
 static func press(control: Control) -> void:

@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://m0mobylydlto"]
+
+[ext_resource type="Script" path="res://scenes/ui/build/build_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build/build_card.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build/build_details.tscn" id="3"]
+
+[node name="BuildMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+card_scene = ExtResource("2")
+
+[node name="Box" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+mouse_force_pass_scroll_events = false
+theme_type_variation = &"BuildBar"
+
+[node name="Scroll" type="ScrollContainer" parent="Box"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Box/Scroll"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Details" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true

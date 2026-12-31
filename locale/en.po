@@ -206,7 +206,7 @@ msgstr "Put it somewhere else, for free"
 
 # {amount} is a number such as 12.5K
 msgid "BUILD_MISSING_COINS"
-msgstr "{amount} more coins needed"
+msgstr "Need {amount} more"
 
 msgid "BUILD_KEYS"
 msgstr "Click: place   R: turn   Shift: keep placing   Right-click: cancel"
@@ -243,3 +243,30 @@ msgstr "This would block another machine's front"
 
 msgid "BUILD_UNREACHABLE"
 msgstr "You could not reach every machine"
+
+msgid "CATEGORY_FACILITIES"
+msgstr "Facilities"
+
+msgid "MACHINE_QUARK_GENERATOR_INFO"
+msgstr "Pops out quarks, up or down at random."
+
+msgid "MACHINE_NUCLEON_ASSEMBLER_INFO"
+msgstr "Squeezes three quarks into one proton or neutron."
+
+msgid "BUILD_OWNED"
+msgstr "Owned: {count}"
+
+msgid "BUILD_USES"
+msgstr "Uses"
+
+msgid "BUILD_MAKES"
+msgstr "Makes"
+
+msgid "BUILD_NOTHING"
+msgstr "Nothing"
+
+msgid "BUILD_SIZE"
+msgstr "Size"
+
+msgid "BUILD_CELLS"
+msgstr "{width} × {depth} cells"

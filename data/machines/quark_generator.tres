@@ -27,3 +27,5 @@ bias_range_per_level = 0.1
 id = &"quark_generator"
 name_key = &"MACHINE_QUARK_GENERATOR"
 icon = ExtResource("80_icon")
+description_key = &"MACHINE_QUARK_GENERATOR_INFO"
+category_id = &"facilities"

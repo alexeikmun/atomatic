@@ -33,7 +33,8 @@ func _ready() -> void:
 	_build.result_changed.connect(_toolbar.show_result)
 	_build.refused.connect(_toolbar.show_refused)
 	_toolbar.bind(simulation)
-	_toolbar.offer_chosen.connect(_on_offer_chosen)
+	_toolbar.offer_chosen.connect(_build.start_building)
+	_toolbar.menu_toggled.connect(_on_build_menu_toggled)
 	_ship.machine_used.connect(_on_machine_used)
 	_ship.show_simulation(simulation)
 	simulation.leftovers_collected.connect(_on_leftovers_collected)
@@ -57,6 +58,7 @@ func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: in
 func _on_panels_open_changed(is_open: bool) -> void:
 	_player.controls_enabled = not is_open
 	_camera.controls_enabled = not is_open
+	_toolbar.close_menu()
 	_toolbar.visible = not is_open
 	if is_open:
 		_build.cancel()
@@ -65,12 +67,11 @@ func _on_panels_open_changed(is_open: bool) -> void:
 	_update_pointer()
 
 
-## Choosing the same machine again puts it back.
-func _on_offer_chosen(offer: ShopOfferDef) -> void:
-	if _build.offer == offer:
+## Choosing something else puts back what was being placed.
+func _on_build_menu_toggled(is_open: bool) -> void:
+	if is_open:
 		_build.cancel()
-	else:
-		_build.start_building(offer)
+	_update_pointer()
 
 
 func _on_build_changed() -> void:
@@ -78,9 +79,10 @@ func _on_build_changed() -> void:
 	_update_pointer()
 
 
-## While placing, clicks only place.
+## While placing, clicks only place. With a menu open, they only close it.
 func _update_pointer() -> void:
-	_pointer.enabled = not _panels.is_open() and not _build.is_active()
+	_pointer.enabled = not _panels.is_open() and not _build.is_active() \
+			and not _toolbar.is_menu_open()
 
 
 func _on_lift_changed(meters: float) -> void:

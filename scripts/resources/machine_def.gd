@@ -6,9 +6,23 @@ extends Resource
 @export var id: StringName
 @export var name_key: StringName
 @export var icon: Texture2D
+## One short sentence for the build menu.
+@export var description_key: StringName
+## ID of the build category that lists it.
+@export var category_id: StringName
 @export_group("Footprint")
 ## Cells it covers, as width and depth, when it faces the front of the ship.
 @export var footprint_size: Vector2i = Vector2i(2, 2)
 ## Cells the alien uses it from, counted from its back left cell. All of them
 ## must stay free and reachable.
 @export var access_cells: Array[Vector2i] = [Vector2i(0, 2), Vector2i(1, 2)]
+
+
+## What it takes in, to explain it to the player.
+func consumed_items() -> Array[ItemDef]:
+	return []
+
+
+## What it can make.
+func produced_items() -> Array[ItemDef]:
+	return []

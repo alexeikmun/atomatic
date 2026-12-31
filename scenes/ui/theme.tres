@@ -1031,6 +1031,42 @@ corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 corner_detail = 12
 
+[sub_resource type="StyleBoxFlat" id="kit_scroll"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.063, 0.051, 0.133, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="kit_grabber"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.478, 0.420, 0.769, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="kit_grabber_on"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.659, 0.545, 1.000, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 12
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -1247,3 +1283,8 @@ KeyCap/styles/panel = SubResource("kit_key")
 HintBox/base_type = &"PanelContainer"
 HintBox/styles/panel = SubResource("kit_hint")
 TooltipPanel/styles/panel = SubResource("kit_tooltip")
+VScrollBar/styles/scroll = SubResource("kit_scroll")
+VScrollBar/styles/scroll_focus = SubResource("kit_scroll")
+VScrollBar/styles/grabber = SubResource("kit_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("kit_grabber_on")
+VScrollBar/styles/grabber_pressed = SubResource("kit_grabber_on")

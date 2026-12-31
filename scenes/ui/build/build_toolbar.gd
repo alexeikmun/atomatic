@@ -1,9 +1,11 @@
 class_name BuildToolbar
-extends VBoxContainer
-## Every machine for sale, at the bottom of the screen. Above it, a hint says
-## what a click would do while something is being placed.
+extends Control
+## One button per build category, at the bottom of the screen. Each opens a menu
+## with its machines. While something is being placed, a hint above the bar says
+## what a click would do.
 
 signal offer_chosen(offer: ShopOfferDef)
+signal menu_toggled(is_open: bool)
 
 const _REASONS: Dictionary[BuildRules.Result, StringName] = {
 	BuildRules.Result.OK: &"BUILD_OK",
@@ -19,12 +21,18 @@ const _REASONS: Dictionary[BuildRules.Result, StringName] = {
 }
 const _HOTKEY_COUNT: int = 9
 
-@export var slot_scene: PackedScene
+@export var button_scene: PackedScene
 
-var _slots: Array[BuildSlot] = []
+var _buttons: Array[CategoryButton] = []
+## The category of the open menu, or null.
+var _open: BuildCategoryDef = null
+## The machine being bought, or null.
+var _placing: ShopOfferDef = null
 var _refresh_queued: bool = false
 
-@onready var _row: HBoxContainer = %Slots
+@onready var _bar: Control = %Bar
+@onready var _row: HBoxContainer = %Buttons
+@onready var _menu: BuildMenu = %Menu
 @onready var _hint: Control = %Hint
 @onready var _status: StatusPill = %Status
 @onready var _keys: Label = %Keys
@@ -32,33 +40,66 @@ var _refresh_queued: bool = false
 
 func _ready() -> void:
 	_hint.hide()
+	_menu.offer_chosen.connect(_on_offer_chosen)
 
 
 func bind(simulation: Simulation) -> void:
-	for offer: ShopOfferDef in simulation.config.layout.offers:
-		var slot: BuildSlot = slot_scene.instantiate() as BuildSlot
-		_row.add_child(slot)
-		_slots.append(slot)
-		slot.show_offer(offer, simulation.shop, _slots.size())
-		slot.pressed.connect(offer_chosen.emit.bind(offer))
+	_menu.bind(simulation)
+	for category: BuildCategoryDef in simulation.config.used_build_categories():
+		var button: CategoryButton = button_scene.instantiate() as CategoryButton
+		_row.add_child(button)
+		_buttons.append(button)
+		button.show_category(category, _buttons.size() if _buttons.size() <= _HOTKEY_COUNT else 0)
+		button.pressed.connect(_toggle.bind(button))
 	simulation.wallet.changed.connect(_queue_refresh)
 	simulation.machine_added.connect(func(_machine: SimMachine) -> void: _queue_refresh())
 
 
+## A click anywhere else only closes the menu, so nothing else may get it. Other
+## buttons and the wheel still control the camera.
+func _input(event: InputEvent) -> void:
+	if _open == null or not event.is_action_pressed(&"select"):
+		return
+	var point: Vector2 = (event as InputEventMouseButton).position
+	if not _menu.has_point(point) and not _bar.get_global_rect().has_point(point):
+		get_viewport().set_input_as_handled()
+		close_menu()
+
+
+## Numbers choose a card in the open menu, or open a menu.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or event.is_echo():
 		return
-	for i: int in mini(_slots.size(), _HOTKEY_COUNT):
+	if _open != null and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close_menu()
+		return
+	for i: int in _HOTKEY_COUNT:
 		if event.is_action_pressed(StringName("build_slot_%d" % (i + 1))):
 			get_viewport().set_input_as_handled()
-			if not _slots[i].disabled:
-				offer_chosen.emit(_slots[i].offer)
+			if _open != null:
+				_menu.choose(i)
+			elif i < _buttons.size():
+				_toggle(_buttons[i])
+			return
+
+
+func is_menu_open() -> bool:
+	return _open != null
+
+
+func close_menu() -> void:
+	if _open != null:
+		_open = null
+		_menu.close()
+		_update_buttons()
+		menu_toggled.emit(false)
 
 
 ## Pass null for both to show that nothing is being placed.
 func show_placing(offer: ShopOfferDef, moved: SimMachine) -> void:
-	for slot: BuildSlot in _slots:
-		slot.set_pressed_no_signal(offer != null and slot.offer == offer)
+	_placing = offer
+	_update_buttons()
 	_hint.visible = offer != null or moved != null
 	_keys.text = tr(&"BUILD_KEYS") if offer != null else tr(&"BUILD_MOVE_KEYS")
 
@@ -71,13 +112,39 @@ func show_refused() -> void:
 	UiMotion.bump(_status)
 
 
+func _toggle(button: CategoryButton) -> void:
+	if _open == button.category:
+		close_menu()
+		return
+	_open = button.category
+	menu_toggled.emit(true)
+	_menu.open(_open, button)
+	_update_buttons()
+
+
+func _on_offer_chosen(offer: ShopOfferDef) -> void:
+	close_menu()
+	offer_chosen.emit(offer)
+
+
+## Highlights the open category, or the one of the machine being placed.
+func _update_buttons() -> void:
+	var active_id: StringName = &""
+	if _open != null:
+		active_id = _open.id
+	elif _placing != null:
+		active_id = _placing.machine.category_id
+	for button: CategoryButton in _buttons:
+		button.set_active(button.category.id == active_id)
+
+
+## Selling many things at once still updates the cards only once.
 func _queue_refresh() -> void:
-	if not _refresh_queued:
+	if _open != null and not _refresh_queued:
 		_refresh_queued = true
 		_refresh.call_deferred()
 
 
 func _refresh() -> void:
 	_refresh_queued = false
-	for slot: BuildSlot in _slots:
-		slot.refresh()
+	_menu.refresh()

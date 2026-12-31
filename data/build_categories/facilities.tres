@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildCategoryDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/build_category_def.gd" id="1"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/facilities.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"facilities"
+name_key = &"CATEGORY_FACILITIES"
+icon = ExtResource("2")
+order = 10

@@ -2,7 +2,7 @@ extends TestCase
 
 
 func test_ids_are_set_and_unique() -> void:
-	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": []}
+	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": [], "categories": []}
 	for item: ItemDef in CONFIG.items:
 		groups["items"].append(item.id)
 	for goal: GoalDef in CONFIG.goals:
@@ -12,6 +12,8 @@ func test_ids_are_set_and_unique() -> void:
 		groups["machines"].append(placement.machine.id)
 	for offer: ShopOfferDef in CONFIG.layout.offers:
 		groups["machines"].append(offer.machine.id)
+	for category: BuildCategoryDef in CONFIG.build_categories:
+		groups["categories"].append(category.id)
 	for group: String in groups:
 		var seen: Dictionary[StringName, bool] = {}
 		for id: StringName in groups[group]:
@@ -68,7 +70,9 @@ func test_every_text_key_has_english_text() -> void:
 	for placement: MachinePlacementDef in CONFIG.layout.placements:
 		keys.append(placement.machine.name_key)
 	for offer: ShopOfferDef in CONFIG.layout.offers:
-		keys.append(offer.machine.name_key)
+		keys.append_array([offer.machine.name_key, offer.machine.description_key])
+	for category: BuildCategoryDef in CONFIG.build_categories:
+		keys.append(category.name_key)
 	for key: StringName in keys:
 		check(key != &"" and TranslationServer.translate(key) != key, "no text for '%s'" % key)
 

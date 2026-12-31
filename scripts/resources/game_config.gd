@@ -14,6 +14,7 @@ extends Resource
 @export var max_small_goals: int = 0
 @export var items: Array[ItemDef] = []
 @export var layout: ShipLayoutDef
+@export var build_categories: Array[BuildCategoryDef] = []
 @export var goals: Array[GoalDef] = []
 
 
@@ -31,3 +32,18 @@ func find_offer(machine_id: StringName) -> ShopOfferDef:
 		if offer.machine.id == machine_id:
 			return offer
 	return null
+
+
+## Machines for sale in a category, in the order of the layout.
+func offers_in(category_id: StringName) -> Array[ShopOfferDef]:
+	return layout.offers.filter(func(offer: ShopOfferDef) -> bool:
+		return offer.machine.category_id == category_id)
+
+
+## Categories with something for sale, in their order.
+func used_build_categories() -> Array[BuildCategoryDef]:
+	var result: Array[BuildCategoryDef] = build_categories.filter(
+			func(category: BuildCategoryDef) -> bool: return not offers_in(category.id).is_empty())
+	result.sort_custom(func(a: BuildCategoryDef, b: BuildCategoryDef) -> bool:
+		return a.order < b.order)
+	return result

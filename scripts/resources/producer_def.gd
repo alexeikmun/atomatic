@@ -6,3 +6,7 @@ extends MachineDef
 @export var interval: float = 0.0
 ## How many of the item it can hold.
 @export var storage: Array[ItemAmount] = []
+
+
+func produced_items() -> Array[ItemDef]:
+	return [item]
