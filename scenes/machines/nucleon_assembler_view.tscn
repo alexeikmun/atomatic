@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/machines/inner_gauge.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/machines/two_sided_gauge.tscn" id="9"]
 [ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="11"]
-[ext_resource type="PackedScene" path="res://scenes/particles/item_sign.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="12"]
 
 [ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
 [ext_resource type="PackedScene" path="res://scenes/machines/front_step.tscn" id="96"]

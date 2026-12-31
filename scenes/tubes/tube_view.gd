@@ -8,6 +8,9 @@ const _BLOCKED: Color = Color(1.0, 0.62, 0.2)
 const _ALPHA: float = 0.24
 const _BLOCKED_ALPHA: float = 0.42
 const _GLOW: float = 0.7
+## Items grow while they enter, over this share of the way.
+const _ENTER_SHARE: float = 0.1
+const _ITEM_RADIUS: float = 0.145
 const _POP_SECONDS: float = 0.4
 ## How often the shown numbers change while hovered.
 const _REFRESH_SECONDS: float = 0.5
@@ -23,7 +26,7 @@ var _items: TubeItems
 var _curve: Curve3D
 var _color: Color = _NEUTRAL
 ## The items on screen, in the order of those inside.
-var _shown: Array[Sprite3D] = []
+var _shown: Array[ParticleVisual] = []
 var _seconds_to_refresh: float = 0.0
 
 @onready var _glass: MeshInstance3D = %Glass
@@ -70,8 +73,8 @@ func pop() -> void:
 
 ## Call it before freeing the view, or its items are lost to the others.
 func release_items() -> void:
-	for sprite: Sprite3D in _shown:
-		_items.give_back(sprite)
+	for particle: ParticleVisual in _shown:
+		_items.give_back(particle)
 	_shown.clear()
 
 
@@ -91,16 +94,17 @@ func _show_items() -> void:
 	while _shown.size() > inside.size():
 		_items.give_back(_shown.pop_back())
 	while _shown.size() < inside.size():
-		var sprite: Sprite3D = _items.borrow()
-		if sprite == null:
+		var particle: ParticleVisual = _items.borrow()
+		if particle == null:
 			break
-		_shown.append(sprite)
+		_shown.append(particle)
 	var length: float = _curve.get_baked_length()
 	var fraction: float = _simulation.step_fraction()
 	for i: int in _shown.size():
-		_shown[i].texture = _items.picture_of(_simulation.config.find_item(inside[i].item_id))
-		_shown[i].position = _curve.sample_baked(
-				_link.progress_of(inside[i], fraction) * length, true)
+		_shown[i].show_item(_simulation.config.find_item(inside[i].item_id), _ITEM_RADIUS)
+		var progress: float = _link.progress_of(inside[i], fraction)
+		_shown[i].position = _curve.sample_baked(progress * length, true)
+		_shown[i].scale = Vector3.ONE * clampf(progress / _ENTER_SHARE, 0.3, 1.0)
 
 
 ## Blocked tubes turn orange and show a warning sign.

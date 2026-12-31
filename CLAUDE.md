@@ -64,6 +64,6 @@ godot --headless -d --path . --quit-after 120 -- --save=user://dev.json
 - Check UI at 1280x720 (the base size) and at 4K. `window/stretch/scale` is 0.75, so the UI has 1707x960 units to lay out in. Reuse the theme `scenes/ui/theme.tres` and the parts in `scenes/ui/kit/`.
 - To announce something, push a `Notice` to the `NoticeStack`. Its cards keep away from every visible control in the group `keep_clear`, so add new HUD parts and panels to it.
 - Up quarks are red, down quarks blue and electrons yellow, but color is never the only cue: add a letter, icon or text.
-- Particles are capped and pooled.
+- Particles are capped and pooled. In the world they are `ParticleVisual` (3D balls, looks shared through `ParticleLook`); in the UI they are `ItemIcon`.
 - Do not bind an object to a signal of its own (`signal.connect(f.bind(self))`): it would never be freed. Bind its ID instead.
 - Commit the `.uid` and `.import` files together with their assets.

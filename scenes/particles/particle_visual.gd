@@ -1,21 +1,30 @@
 class_name ParticleVisual
 extends Node3D
-## One particle in the world, with the same icon as in the inventory. Purely
-## visual and reusable.
+## One particle in the world: a shiny ball with its symbol, or a glass bubble with
+## the balls it is made of. Purely visual and reusable.
 
 const _POP_SECONDS: float = 0.35
-## Radius of the icon inside its picture, in pixels.
-const _ICON_PIXELS: float = 112.0
 
+var _item: ItemDef
 var _pop: Tween
 
-@onready var _sign: ItemSign = %Sign
+@onready var _body: MeshInstance3D = %Body
+@onready var _bubble: MeshInstance3D = %Bubble
 
 
 func show_item(item: ItemDef, radius: float) -> void:
-	_sign.pixel_size = radius / _ICON_PIXELS
-	_sign.show_item(item)
 	show()
+	_body.scale = Vector3.ONE * radius
+	_bubble.scale = _body.scale
+	if item == _item:
+		return
+	_item = item
+	var look: ParticleLook = ParticleLook.of(item)
+	_body.mesh = look.body_mesh
+	_body.material_override = look.body_material
+	_bubble.visible = look.bubble_material != null
+	_bubble.mesh = look.bubble_mesh
+	_bubble.material_override = look.bubble_material
 
 
 ## Grows in from nothing.

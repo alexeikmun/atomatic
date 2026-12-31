@@ -55,6 +55,12 @@ func output_links(machine: SimMachine, item_id: StringName = &"") -> Array[LinkS
 		return link.from == machine and (item_id.is_empty() or link.from_port.accepts(item_id)))
 
 
+## Whether a new item of this machine leaves through a tube instead of staying.
+func takes_from(machine: SimMachine, item_id: StringName) -> bool:
+	return output_links(machine, item_id).any(func(link: LinkSim) -> bool:
+		return not link.is_stuck())
+
+
 ## Whether a tube can start at this port.
 func check_port(machine: SimMachine, port_id: StringName) -> Result:
 	if not is_unlocked:

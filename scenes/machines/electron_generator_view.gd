@@ -1,7 +1,8 @@
 class_name ElectronGeneratorView
 extends MachineView
 ## Shows stored electrons in a tube. New ones jump off the glowing core and drop
-## into it. The orbits around the core stop when the tube is full.
+## into it, unless a tube to another machine takes them. The orbits around the core
+## stop when it is full.
 
 const _TURN_SPEED: float = 1.6
 const _RISE_SECONDS: float = 0.28
@@ -11,6 +12,7 @@ const _HOP_TOP: Vector3 = Vector3(0.0, 2.75, 0.3)
 const _HOP_END: Vector3 = Vector3(0.0, 0.62, 0.46)
 const _ELECTRON_RADIUS: float = 0.21
 
+var _network: LinkNetwork
 var _producer: ProducerSim
 var _is_full: bool = false
 var _hop: Tween
@@ -27,6 +29,7 @@ var _hop: Tween
 
 func bind(simulation: Simulation, machine: SimMachine) -> void:
 	super(simulation, machine)
+	_network = simulation.network
 	_producer = machine as ProducerSim
 	_gauge.bind(_producer.storage, _producer.definition.item)
 	_producer.item_produced.connect(_on_item_produced)
@@ -39,13 +42,18 @@ func _process(delta: float) -> void:
 		_orbits.rotate_y(_TURN_SPEED * delta)
 
 
-func _on_item_produced(_item_id: StringName) -> void:
+func _on_item_produced(item_id: StringName) -> void:
 	var item: ItemDef = _producer.definition.item
 	_outlet.pop(item.color)
 	squash()
 	# The ship is hidden while the alien is outside, where it cannot be heard.
 	if is_visible_in_tree():
 		_pop.pop(1)
+	if not _network.takes_from(_producer, item_id):
+		_drop(item)
+
+
+func _drop(item: ItemDef) -> void:
 	if _hop != null:
 		_hop.kill()
 	_electron.show_item(item, _ELECTRON_RADIUS)

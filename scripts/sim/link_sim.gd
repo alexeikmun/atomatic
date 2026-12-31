@@ -133,6 +133,11 @@ func update_blocked() -> void:
 		blocked_changed.emit()
 
 
+## Whether nothing more can enter until the other end has room.
+func is_stuck() -> bool:
+	return is_blocked and _parcels.size() >= _capacity
+
+
 ## What is inside, oldest first.
 func parcels() -> Array[Parcel]:
 	return _parcels

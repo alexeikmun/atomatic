@@ -1,7 +1,8 @@
 class_name QuarkGeneratorView
 extends MachineView
 ## Shows stored quarks in two inner tubes. New ones hop out of a nozzle and drop
-## into their tube. Warns when storage is full.
+## into their tube, unless a tube to another machine takes them. Warns when
+## storage is full.
 
 const _KNOB_TRAVEL: float = 0.3
 const _RISE_SECONDS: float = 0.28
@@ -14,6 +15,7 @@ const _QUARK_RADIUS: float = 0.21
 ## How much higher the second quark of a cluster starts and flies.
 const _CLUSTER_GAP: float = 0.36
 
+var _network: LinkNetwork
 var _generator: GeneratorSim
 var _hops: Dictionary[ParticleVisual, Tween] = {}
 
@@ -32,6 +34,7 @@ var _hops: Dictionary[ParticleVisual, Tween] = {}
 
 func bind(simulation: Simulation, machine: SimMachine) -> void:
 	super(simulation, machine)
+	_network = simulation.network
 	_generator = machine as GeneratorSim
 	_up_gauge.bind(_generator.storage, _generator.definition.up_item)
 	_down_gauge.bind(_generator.storage, _generator.definition.down_item)
@@ -46,8 +49,9 @@ func _on_quark_spawned(item_id: StringName, count: int) -> void:
 	var is_up: bool = item_id == _generator.definition.up_item.id
 	var item: ItemDef = _generator.definition.up_item if is_up else _generator.definition.down_item
 	(_up_outlet if is_up else _down_outlet).pop(item.color)
-	for i: int in count:
-		_hop((_up_quarks if is_up else _down_quarks)[i], item, i * _CLUSTER_GAP)
+	if not _network.takes_from(_generator, item_id):
+		for i: int in count:
+			_hop((_up_quarks if is_up else _down_quarks)[i], item, i * _CLUSTER_GAP)
 	squash()
 	# The ship is hidden while the alien is outside, where it cannot be heard.
 	if is_visible_in_tree():

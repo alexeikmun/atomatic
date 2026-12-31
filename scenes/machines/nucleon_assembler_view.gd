@@ -1,16 +1,18 @@
 class_name NucleonAssemblerView
 extends MachineView
 ## Shows finished nucleons in a front tube and stored quarks in two tubes behind
-## it. An icon above the dome shows what it makes. Warns when the output is full, or
+## it. A particle above the dome shows what it makes. Warns when the output is full, or
 ## when automatic crafting has to wait. Nucleons stay until the player takes them
 ## or changes the recipe.
+
+const _SIGN_RADIUS: float = 0.42
 
 var _simulation: Simulation
 var _assembler: AssemblerSim
 
 @onready var _gauges: Array[StorageGauge] = [%GaugeLeft, %GaugeRight]
 @onready var _outlet: TubePort = %OutPort
-@onready var _sign: ItemSign = %Sign
+@onready var _sign: ParticleVisual = %Sign
 @onready var _output_gauge: StorageGauge = %OutputGauge
 @onready var _craft_glow: GlowPop = %CraftGlow
 @onready var _lamp: StatusLamp = %Lamp
@@ -61,7 +63,7 @@ func _on_craft_finished(item_id: StringName, _count: int) -> void:
 func _refresh_output() -> void:
 	_output_gauge.show_item(_main_output())
 	_outlet.show_item(_assembler.selected_recipe.output.item)
-	_sign.show_item(_assembler.selected_recipe.output.item)
+	_sign.show_item(_assembler.selected_recipe.output.item, _SIGN_RADIUS)
 	var stop: AssemblerSim.CraftResult = _assembler.auto_stop
 	if _assembler.is_tray_full():
 		stop = AssemblerSim.CraftResult.TRAY_FULL
