@@ -14,6 +14,8 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _coin_shower: CoinShower = %CoinShower
 @onready var _build: BuildMode = %BuildMode
 @onready var _toolbar: BuildToolbar = %BuildToolbar
+@onready var _research: ResearchWindow = %ResearchWindow
+@onready var _toast: ResearchToast = %ResearchToast
 
 
 func _ready() -> void:
@@ -35,6 +37,10 @@ func _ready() -> void:
 	_toolbar.bind(simulation, _ship.machine_scenes)
 	_toolbar.offer_chosen.connect(_build.start_building)
 	_toolbar.menu_toggled.connect(_on_build_menu_toggled)
+	_toolbar.research_pressed.connect(_research.toggle)
+	_research.bind(simulation)
+	_research.toggled.connect(_on_research_toggled)
+	simulation.research.completed.connect(_on_research_completed)
 	_ship.machine_used.connect(_on_machine_used)
 	_ship.show_simulation(simulation)
 	simulation.leftovers_collected.connect(_on_leftovers_collected)
@@ -54,23 +60,36 @@ func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: in
 			_ship.view_of(machine).outlet_position(item_id))
 
 
-## The world ignores the player while a panel is open.
 func _on_panels_open_changed(is_open: bool) -> void:
-	_player.controls_enabled = not is_open
-	_camera.controls_enabled = not is_open
 	_toolbar.close_menu()
 	_toolbar.visible = not is_open
 	if is_open:
 		_build.cancel()
+		_research.close()
 	else:
 		_camera.stop_framing()
-	_update_pointer()
+	_update_controls()
+
+
+func _on_research_toggled(is_open: bool) -> void:
+	_toolbar.show_research_open(is_open)
+	if is_open:
+		_toolbar.close_menu()
+		_build.cancel()
+		_panels.close_all()
+	_update_controls()
+
+
+func _on_research_completed(node: ResearchNodeDef, level: int) -> void:
+	if not _research.visible:
+		_toast.show_completed(node, level)
 
 
 ## Choosing something else puts back what was being placed.
 func _on_build_menu_toggled(is_open: bool) -> void:
 	if is_open:
 		_build.cancel()
+		_research.close()
 	_update_pointer()
 
 
@@ -79,9 +98,18 @@ func _on_build_changed() -> void:
 	_update_pointer()
 
 
+## The world ignores the player while a panel or the research window is open.
+func _update_controls() -> void:
+	var is_free: bool = not _panels.is_open() and not _research.visible
+	_player.controls_enabled = is_free
+	_camera.controls_enabled = is_free
+	_update_pointer()
+
+
 ## While placing, clicks only place. With a menu open, they only close it.
 func _update_pointer() -> void:
-	_pointer.enabled = not _panels.is_open() and not _build.is_active() \
+	_pointer.enabled = not _panels.is_open() and not _research.visible \
+			and not _build.is_active() \
 			and not _toolbar.is_menu_open()
 
 

@@ -18,6 +18,7 @@ extends Resource
 ## Machines the build menu only hints at. They cannot be bought.
 @export var locked_machines: Array[MachineDef] = []
 @export var goals: Array[GoalDef] = []
+@export var research: ResearchTreeDef
 
 
 ## Null if the ID is unknown.

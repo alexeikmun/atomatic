@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://bhhx2avq1pd8"]
+
+[ext_resource type="Script" path="res://scenes/ui/research/research_toast.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/done.svg" id="3"]
+
+[node name="ResearchToast" type="PanelContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 14.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("2")
+theme_type_variation = &"BuildNote"
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Icon" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 34)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+
+[node name="Done" type="TextureRect" parent="Row"]
+custom_minimum_size = Vector2(20, 20)
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5

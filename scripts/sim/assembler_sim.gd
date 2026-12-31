@@ -1,11 +1,13 @@
 class_name AssemblerSim
 extends SimMachine
 ## Stores quarks and crafts them into nucleons, which wait in a tray. It only
-## makes the selected recipe.
+## makes the selected recipe, by hand or, once researched, by itself.
 
 signal craft_started(recipe_id: StringName, seconds: float)
 signal craft_finished(item_id: StringName, count: int)
 signal recipe_changed
+## Automatic crafting works, stopped, or stopped for another reason.
+signal auto_craft_changed
 
 enum CraftResult { OK, BUSY, MISSING_INPUTS, TRAY_FULL }
 
@@ -14,6 +16,14 @@ var inputs: ItemBuffer
 var tray: ItemBuffer
 ## What craft() makes. Change it with select_recipe().
 var selected_recipe: RecipeDef
+## Whether it crafts by itself.
+var is_automatic: bool = false
+## Why automatic crafting has to wait, or OK.
+var auto_stop: CraftResult = CraftResult.OK
+## How many of each input it waits for.
+var auto_missing: Dictionary[StringName, int] = {}
+var _auto_ticks: int = 0
+var _auto_ticks_left: int = 0
 var _active_recipe: RecipeDef = null
 var _craft_ticks_left: int = 0
 
@@ -28,6 +38,27 @@ func _init(new_definition: AssemblerDef, ticks_per_second: int) -> void:
 
 func tick() -> void:
 	_advance_craft()
+	if is_automatic:
+		_craft_by_itself()
+
+
+## How close the next automatic craft is, from 0 to 1.
+func auto_progress() -> float:
+	return 1.0 - float(_auto_ticks_left) / _auto_ticks if is_automatic else 0.0
+
+
+func apply_research(research: ResearchSim) -> void:
+	inputs.extra_capacity = research.bonus(machine_id, ResearchEffectDef.Kind.INPUT_CAPACITY)
+	tray.extra_capacity = research.bonus(machine_id, ResearchEffectDef.Kind.OUTPUT_CAPACITY)
+	var seconds: int = research.bonus(machine_id, ResearchEffectDef.Kind.AUTO_CRAFT)
+	if is_automatic == (seconds > 0):
+		return
+	is_automatic = seconds > 0
+	_auto_ticks = _to_ticks(seconds)
+	_auto_ticks_left = _auto_ticks
+	auto_stop = CraftResult.OK
+	auto_missing = {}
+	auto_craft_changed.emit()
 
 
 func input_storage() -> ItemBuffer:
@@ -125,6 +156,8 @@ func save_state() -> Dictionary:
 		"tray": tray.save_state(),
 		"selected_recipe": String(selected_recipe.id),
 	}
+	if is_automatic:
+		data["auto_ticks_left"] = _auto_ticks_left
 	if _active_recipe != null:
 		data["recipe"] = String(_active_recipe.id)
 		data["craft_ticks_left"] = _craft_ticks_left
@@ -136,12 +169,34 @@ func load_state(data: Dictionary, config: GameConfig) -> void:
 	tray.load_state(SaveReader.get_dictionary(data, "tray"), config)
 	if not select_recipe(StringName(SaveReader.get_text(data, "selected_recipe"))):
 		select_recipe(definition.recipes[0].id)
+	_auto_ticks_left = clampi(
+			SaveReader.get_int(data, "auto_ticks_left", _auto_ticks), 0, _auto_ticks)
 	_active_recipe = _find_recipe(StringName(SaveReader.get_text(data, "recipe")))
 	if _active_recipe != null:
 		_craft_ticks_left = clampi(SaveReader.get_int(data, "craft_ticks_left"),
 				0, _to_ticks(_active_recipe.craft_time))
 		if _craft_ticks_left == 0:
 			_finish_craft()
+
+
+## Crafts at most once per interval. If something is missing when it is time,
+## it waits and crafts as soon as it can.
+func _craft_by_itself() -> void:
+	_auto_ticks_left = maxi(0, _auto_ticks_left - 1)
+	if _auto_ticks_left > 0:
+		return
+	var result: CraftResult = craft()
+	if result == CraftResult.OK:
+		_auto_ticks_left = _auto_ticks
+	# A longer craft that is still running is not a reason to complain.
+	var stop: CraftResult = CraftResult.OK if result == CraftResult.BUSY else result
+	var missing: Dictionary[StringName, int] = {}
+	if stop == CraftResult.MISSING_INPUTS:
+		missing = missing_inputs()
+	if stop != auto_stop or missing != auto_missing:
+		auto_stop = stop
+		auto_missing = missing
+		auto_craft_changed.emit()
 
 
 func _advance_craft() -> void:

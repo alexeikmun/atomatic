@@ -1,13 +1,17 @@
 class_name NucleonAssemblerView
 extends MachineView
 ## Shows finished nucleons in a front tube and stored quarks in two tubes behind
-## it. Warns when the output is full. Nucleons stay until the player takes them
+## it. A ball on the dome shows what it makes. Warns when the output is full, or
+## when automatic crafting has to wait. Nucleons stay until the player takes them
 ## or changes the recipe.
+
+const _SIGN_RADIUS: float = 0.24
 
 var _simulation: Simulation
 var _assembler: AssemblerSim
 
 @onready var _gauges: Array[StorageGauge] = [%GaugeLeft, %GaugeRight]
+@onready var _sign: ParticleVisual = %Sign
 @onready var _output_gauge: StorageGauge = %OutputGauge
 @onready var _craft_glow: GlowPop = %CraftGlow
 @onready var _lamp: StatusLamp = %Lamp
@@ -23,6 +27,7 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 	_bind_gauges()
 	_assembler.tray.changed.connect(_refresh_output)
 	_assembler.recipe_changed.connect(_refresh_output)
+	_assembler.auto_craft_changed.connect(_refresh_output)
 	_refresh_output()
 
 
@@ -70,7 +75,11 @@ func _on_craft_finished(item_id: StringName, _count: int) -> void:
 
 func _refresh_output() -> void:
 	_output_gauge.show_item(_main_output())
-	var is_full: bool = _assembler.is_tray_full()
-	_badge.show_message(tr(&"STATUS_OUTPUT_FULL") if is_full else "")
-	_lamp.set_blocked(is_full)
+	_sign.show_item(_assembler.selected_recipe.output.item, _SIGN_RADIUS)
+	var stop: AssemblerSim.CraftResult = _assembler.auto_stop
+	if _assembler.is_tray_full():
+		stop = AssemblerSim.CraftResult.TRAY_FULL
+	var text: String = CraftText.stop_text(stop, _assembler.auto_missing, _simulation.config)
+	_badge.show_message(text)
+	_lamp.set_blocked(not text.is_empty())
 	interactable.hint_key = &"" if _assembler.tray.total() == 0 else &"NUCLEONS_WAITING"

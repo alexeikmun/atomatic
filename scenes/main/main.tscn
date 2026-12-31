@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://scenes/coin/coin_shower.tscn" id="50"]
 [ext_resource type="PackedScene" path="res://scenes/build/build_mode.tscn" id="51"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_toolbar.tscn" id="52"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_window.tscn" id="60"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_toast.tscn" id="61"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -112,8 +114,14 @@ unique_name_in_owner = true
 [node name="CoinCounter" parent="UI" instance=ExtResource("21")]
 unique_name_in_owner = true
 
+[node name="ResearchWindow" parent="UI" instance=ExtResource("60")]
+unique_name_in_owner = true
+
 [node name="BuildToolbar" parent="UI" instance=ExtResource("52")]
 unique_name_in_owner = true
 
 [node name="PanelLayer" parent="UI" instance=ExtResource("20")]
+unique_name_in_owner = true
+
+[node name="ResearchToast" parent="UI" instance=ExtResource("61")]
 unique_name_in_owner = true

@@ -1,0 +1,36 @@
+class_name ResearchText
+## Turns the effects of research into numbers the player knows from the machines.
+
+
+## The value of an effect with this much bonus from research.
+static func effect_value(effect: ResearchEffectDef, bonus: int) -> String:
+	var generator: GeneratorDef = effect.machine as GeneratorDef
+	var assembler: AssemblerDef = effect.machine as AssemblerDef
+	match effect.kind:
+		ResearchEffectDef.Kind.SPAWN_RATE:
+			var rate: float = (1.0 + bonus / 100.0) / generator.spawn_interval
+			return _tr(&"RATE_PER_SECOND").format({"value": String.num(rate, 2)})
+		ResearchEffectDef.Kind.DOUBLE_SPAWN:
+			return _tr(&"PERCENT").format({"value": bonus})
+		ResearchEffectDef.Kind.SLIDER_RANGE:
+			if bonus == 0:
+				return _tr(&"EFFECT_LOCKED")
+			return _tr(&"PERCENT_RANGE").format({"from": 50 - bonus, "to": 50 + bonus})
+		ResearchEffectDef.Kind.INPUT_CAPACITY:
+			return str(assembler.input_storage[0].count + bonus)
+		ResearchEffectDef.Kind.OUTPUT_CAPACITY:
+			return str(bonus + (generator.storage[0].count if generator != null \
+					else assembler.tray_capacity))
+		ResearchEffectDef.Kind.AUTO_CRAFT:
+			if bonus == 0:
+				return _tr(&"EFFECT_BY_HAND")
+			return _tr(&"EFFECT_EVERY").format({"seconds": bonus})
+	return ""
+
+
+static func level(current: int, highest: int) -> String:
+	return _tr(&"RESEARCH_LEVEL").format({"level": current, "max": highest})
+
+
+static func _tr(key: StringName) -> String:
+	return TranslationServer.translate(key)

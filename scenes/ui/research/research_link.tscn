@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://dp0xn6hcfy0d1"]
+
+[ext_resource type="Script" path="res://scenes/ui/research/research_link.gd" id="1"]
+[ext_resource type="Shader" path="res://scenes/ui/research/research_link.gdshader" id="2"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="3"]
+
+[sub_resource type="ShaderMaterial" id="light"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/line_length = 100.0
+shader_parameter/fill = 0.0
+shader_parameter/pulse = -1.0
+shader_parameter/deep = Color(0.2, 0.62, 0.85, 1)
+shader_parameter/bright = Color(0.45, 0.93, 1, 1)
+
+[node name="ResearchLink" type="Node2D"]
+script = ExtResource("1")
+socket_color = Color(0.55, 0.52, 0.72, 1)
+dash_color = Color(0.42, 0.39, 0.62, 1)
+dash_lit_color = Color(0.72, 0.68, 0.95, 1)
+
+[node name="Case" type="Line2D" parent="."]
+unique_name_in_owner = true
+width = 17.0
+default_color = Color(0.42, 0.39, 0.62, 1)
+texture_mode = 2
+joint_mode = 2
+antialiased = true
+
+[node name="Empty" type="Line2D" parent="."]
+unique_name_in_owner = true
+width = 12.0
+default_color = Color(0.17, 0.155, 0.3, 1)
+texture_mode = 2
+joint_mode = 2
+antialiased = true
+
+[node name="Light" type="Line2D" parent="."]
+unique_name_in_owner = true
+material = SubResource("light")
+width = 11.0
+default_color = Color(1, 1, 1, 1)
+texture_mode = 2
+joint_mode = 2
+antialiased = true
+
+[node name="LevelBox" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme = ExtResource("3")
+theme_type_variation = &"ResearchPrice"
+
+[node name="Level" type="Label" parent="LevelBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"BuildNumber"

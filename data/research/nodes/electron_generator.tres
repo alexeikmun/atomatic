@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://dxdfety0eoh54"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_electron_generator.svg" id="icon"]
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"gluon_binding"
+
+[resource]
+script = ExtResource("1")
+id = &"electron_generator"
+name_key = &"RESEARCH_ELECTRON_GENERATOR"
+description_key = &"RESEARCH_ELECTRON_GENERATOR_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(2, 2)
+is_known = false
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])

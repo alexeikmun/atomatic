@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://tidbkb8pu7wk"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_tubes.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"quark_tubes"
+name_key = &"RESEARCH_QUARK_TUBES"
+description_key = &"RESEARCH_QUARK_TUBES_INFO"
+icon = ExtResource("icon")
+tab_id = &"logistics"
+is_known = false

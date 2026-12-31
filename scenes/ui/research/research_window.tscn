@@ -1,0 +1,153 @@
+[gd_scene format=3 uid="uid://ch2m74ks3ctpx"]
+
+[ext_resource type="Script" path="res://scenes/ui/research/research_window.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+[ext_resource type="Script" path="res://scenes/ui/panel_backdrop.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/research/research_frame.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/research/flask_icon.gd" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research.svg" id="6"]
+[ext_resource type="Script" path="res://scenes/ui/research/research_tree.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_card.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_link.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_details.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_tab.tscn" id="11"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="12"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/close.svg" id="13"]
+
+[sub_resource type="StyleBoxFlat" id="inner"]
+bg_color = Color(0.106, 0.092, 0.212, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17, 0.15, 0.33, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 12
+
+[node name="ResearchWindow" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+tab_scene = ExtResource("11")
+
+[node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("3")
+
+[node name="Window" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 14.0
+offset_right = -24.0
+offset_bottom = -76.0
+mouse_force_pass_scroll_events = false
+
+[node name="Frame" type="Control" parent="Window"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")
+fill = Color(0.227, 0.204, 0.443, 1)
+edge = Color(0.796, 0.722, 1, 1)
+hex_line = Color(0.42, 0.38, 0.72, 0.16)
+inner_style = SubResource("inner")
+
+[node name="Header" type="HBoxContainer" parent="Window"]
+unique_name_in_owner = true
+offset_left = 20.0
+offset_top = 10.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Window/Header"]
+custom_minimum_size = Vector2(38, 38)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("5")
+
+[node name="Title" type="Label" parent="Window/Header"]
+theme_type_variation = &"PanelTitle"
+theme_override_font_sizes/font_size = 25
+text = "RESEARCH_TITLE"
+
+[node name="End" type="Control" parent="Window/Header"]
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
+[node name="Tabs" type="HBoxContainer" parent="Window"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 16.0
+offset_right = -196.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Tree" type="Control" parent="Window"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 11.0
+offset_top = 69.0
+offset_right = -316.0
+offset_bottom = -11.0
+mouse_filter = 2
+script = ExtResource("7")
+card_scene = ExtResource("8")
+link_scene = ExtResource("9")
+
+[node name="Board" type="Control" parent="Window/Tree"]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Details" parent="Window" instance=ExtResource("10")]
+unique_name_in_owner = true
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -308.0
+offset_top = 78.0
+offset_right = -20.0
+offset_bottom = -20.0
+
+[node name="CloseButton" type="Button" parent="Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 32)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -62.0
+offset_top = 86.0
+offset_right = -28.0
+offset_bottom = 118.0
+focus_mode = 0
+theme_type_variation = &"IconButton"
+tooltip_text = "BUTTON_CLOSE"
+icon = ExtResource("13")
+icon_alignment = 1
+script = ExtResource("12")
+is_squashy = true

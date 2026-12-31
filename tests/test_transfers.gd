@@ -168,7 +168,7 @@ func test_random_play_conserves_items() -> void:
 
 
 func _count_flow(simulation: Simulation, spawned: Array[int], sold: Array[int]) -> void:
-	generator_of(simulation).quark_spawned.connect(func(_id: StringName) -> void:
+	generator_of(simulation).quark_spawned.connect(func(_id: StringName, _count: int) -> void:
 		spawned[0] += 1)
 	simulation.matter_sold.connect(
 			func(_id: StringName, count: int, _coins: BigNumber) -> void: sold[0] += count * 3)

@@ -138,7 +138,7 @@ func _played_simulation(config: GameConfig) -> Simulation:
 	simulation.take_all(assembler)
 	assembler.craft()
 	run_seconds(simulation, 3.0)
-	generator_of(simulation).set_bias_level(3)
+	learn(simulation, &"flavor_control", 3)
 	generator_of(simulation).set_up_chance(0.7)
 	return simulation
 

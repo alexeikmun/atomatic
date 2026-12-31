@@ -52,12 +52,14 @@ func _show_assembler(assembler: AssemblerSim) -> void:
 		_assembler.craft_started.disconnect(_on_craft_event)
 		_assembler.craft_finished.disconnect(_on_craft_event)
 		_assembler.recipe_changed.disconnect(_queue_refresh)
+		_assembler.auto_craft_changed.disconnect(_queue_refresh)
 	_assembler = assembler
 	_assembler.inputs.changed.connect(_queue_refresh)
 	_assembler.tray.changed.connect(_queue_refresh)
 	_assembler.craft_started.connect(_on_craft_event)
 	_assembler.craft_finished.connect(_on_craft_event)
 	_assembler.recipe_changed.connect(_queue_refresh)
+	_assembler.auto_craft_changed.connect(_queue_refresh)
 	var products: Array[ItemDef] = []
 	for recipe: RecipeDef in assembler.definition.recipes:
 		products.append(recipe.output.item)
@@ -88,11 +90,13 @@ func _refresh() -> void:
 
 
 func _refresh_status() -> void:
-	if _assembler.is_crafting():
+	var stop: String = CraftText.stop_text(
+			_assembler.check_craft(), _assembler.missing_inputs(), _simulation.config)
+	if not stop.is_empty():
+		_status.show_status(stop, true)
+	elif _assembler.is_automatic:
+		_status.show_status(tr(&"STATUS_AUTOMATIC"), false)
+	elif _assembler.is_crafting():
 		_status.show_status(tr(&"CRAFT_BUSY"), false)
-	elif _assembler.is_tray_full():
-		_status.show_status(tr(&"STATUS_OUTPUT_FULL"), true)
-	elif _assembler.check_craft() == AssemblerSim.CraftResult.OK:
-		_status.show_status(tr(&"STATUS_READY"), false)
 	else:
-		_status.show_status(tr(&"STATUS_NEEDS_QUARKS"), true)
+		_status.show_status(tr(&"STATUS_READY"), false)

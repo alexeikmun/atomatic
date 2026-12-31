@@ -132,12 +132,13 @@ msgid "BIAS_LOCKED"
 msgstr "Locked at 50/50"
 
 msgid "BIAS_LOCKED_TEXT"
-msgstr "The captors kept the key."
+msgstr "Research Flavor Control to unlock."
 
-msgid "BIAS_LEVEL"
-msgstr "Bias level {level}"
+# How far the slider can go, in percent
+msgid "BIAS_RANGE"
+msgstr "From {from}% to {to}%"
 
-msgid "BIAS_LEVEL_TEXT"
+msgid "BIAS_RANGE_TEXT"
 msgstr "The captors are pretending not to notice."
 
 # Only shown in debug builds.
@@ -194,9 +195,6 @@ msgstr "{value}/s"
 # Short badges on the assembler's picture
 msgid "STATUS_READY"
 msgstr "Ready"
-
-msgid "STATUS_NEEDS_QUARKS"
-msgstr "Needs quarks"
 
 msgid "BUTTON_MOVE"
 msgstr "Move"
@@ -281,3 +279,128 @@ msgstr "or"
 
 msgid "BUILD_LOCKED_NAME"
 msgstr "???"
+
+msgid "RESEARCH_TITLE"
+msgstr "Research"
+
+msgid "RESEARCH_TAB_SUBATOMIC"
+msgstr "Subatomic"
+
+msgid "RESEARCH_TAB_LOGISTICS"
+msgstr "Logistics"
+
+msgid "RESEARCH_QUARK_FLOW"
+msgstr "Quark Flow"
+
+msgid "RESEARCH_QUARK_FLOW_INFO"
+msgstr "Quark Generators spit faster. Wear a hat."
+
+msgid "RESEARCH_QUARK_STORAGE"
+msgstr "Quark Storage"
+
+msgid "RESEARCH_QUARK_STORAGE_INFO"
+msgstr "Bigger tubes. Generators and assemblers hold more quarks, and assemblers hold more finished nucleons."
+
+msgid "RESEARCH_FLAVOR_CONTROL"
+msgstr "Flavor Control"
+
+msgid "RESEARCH_FLAVOR_CONTROL_INFO"
+msgstr "Unlocks the slider on Quark Generators, to choose more up or more down quarks."
+
+msgid "RESEARCH_QUARK_CLUSTERS"
+msgstr "Quark Clusters"
+
+msgid "RESEARCH_QUARK_CLUSTERS_INFO"
+msgstr "Sometimes two equal quarks pop out together. They are shy."
+
+msgid "RESEARCH_GLUON_BINDING"
+msgstr "Gluon Binding"
+
+msgid "RESEARCH_GLUON_BINDING_INFO"
+msgstr "Assemblers craft their selected recipe by themselves. Your hands may rest."
+
+# Labels of what a research changes. Keep them short.
+msgid "EFFECT_SPAWN_RATE"
+msgstr "Quarks per second"
+
+msgid "EFFECT_DOUBLE_SPAWN"
+msgstr "Double quark chance"
+
+msgid "EFFECT_SLIDER_RANGE"
+msgstr "Slider range"
+
+msgid "EFFECT_GENERATOR_STORAGE"
+msgstr "Generator, per type"
+
+msgid "EFFECT_ASSEMBLER_INPUT"
+msgstr "Assembler, per type"
+
+msgid "EFFECT_ASSEMBLER_OUTPUT"
+msgstr "Assembler output"
+
+msgid "EFFECT_AUTO_CRAFT"
+msgstr "Crafting"
+
+msgid "EFFECT_LOCKED"
+msgstr "Locked"
+
+msgid "EFFECT_BY_HAND"
+msgstr "By hand"
+
+msgid "EFFECT_EVERY"
+msgstr "Every {seconds} s"
+
+# Current value, then the value after the research
+msgid "EFFECT_CHANGE"
+msgstr "{from} > {to}"
+
+msgid "PERCENT_RANGE"
+msgstr "{from}-{to}%"
+
+# s means seconds
+msgid "SECONDS"
+msgstr "{value} s"
+
+msgid "RESEARCH_UNKNOWN"
+msgstr "???"
+
+msgid "RESEARCH_UNKNOWN_INFO"
+msgstr "The captors change the subject when you ask."
+
+msgid "RESEARCH_LEVEL"
+msgstr "LVL {level}/{max}"
+
+# On a tube between two nodes
+msgid "RESEARCH_NEEDS_LEVEL"
+msgstr "LVL {level}"
+
+msgid "RESEARCH_NEEDS_NODE"
+msgstr "Needs {name} LVL {level}"
+
+msgid "RESEARCH_NEEDS_MACHINE"
+msgstr "First build a {machine}"
+
+msgid "RESEARCH_START"
+msgstr "Research"
+
+msgid "RESEARCH_ACTIVE"
+msgstr "Researching..."
+
+msgid "RESEARCH_COMPLETE"
+msgstr "Complete"
+
+# {name} is what is being researched now
+msgid "RESEARCH_BUSY"
+msgstr "Busy with {name}"
+
+msgid "RESEARCH_TOAST"
+msgstr "Research done: {name}"
+
+msgid "RESEARCH_TOAST_LEVEL"
+msgstr "Research done: {name} LVL {level}"
+
+msgid "STATUS_AUTOMATIC"
+msgstr "Automatic"
+
+msgid "CRAFT_AUTOMATIC"
+msgstr "Crafts by itself."

@@ -11,14 +11,17 @@ const _HOP_TOP: float = 2.45
 ## Low enough that the quark always sinks into what is already stored.
 const _HOP_END: float = 0.62
 const _QUARK_RADIUS: float = 0.21
+## How much higher the second quark of a cluster starts and flies.
+const _CLUSTER_GAP: float = 0.36
 
 var _generator: GeneratorSim
 var _hops: Dictionary[ParticleVisual, Tween] = {}
 
 @onready var _up_outlet: GlowPop = %UpOutlet
 @onready var _down_outlet: GlowPop = %DownOutlet
-@onready var _up_quark: ParticleVisual = %UpQuark
-@onready var _down_quark: ParticleVisual = %DownQuark
+## The second one only appears in a cluster.
+@onready var _up_quarks: Array[ParticleVisual] = [%UpQuark, %UpQuark2]
+@onready var _down_quarks: Array[ParticleVisual] = [%DownQuark, %DownQuark2]
 @onready var _up_gauge: StorageGauge = %UpGauge
 @onready var _down_gauge: StorageGauge = %DownGauge
 @onready var _knob: Node3D = %BiasKnob
@@ -43,22 +46,23 @@ func outlet_position(item_id: StringName) -> Vector3:
 	return (_up_outlet if is_up else _down_outlet).global_position
 
 
-func _on_quark_spawned(item_id: StringName) -> void:
+func _on_quark_spawned(item_id: StringName, count: int) -> void:
 	var is_up: bool = item_id == _generator.definition.up_item.id
 	var item: ItemDef = _generator.definition.up_item if is_up else _generator.definition.down_item
 	(_up_outlet if is_up else _down_outlet).pop(item.color)
-	_hop(_up_quark if is_up else _down_quark, item)
+	for i: int in count:
+		_hop((_up_quarks if is_up else _down_quarks)[i], item, i * _CLUSTER_GAP)
 	squash()
 
 
 ## The new quark jumps out of its nozzle and falls into its tube.
-func _hop(quark: ParticleVisual, item: ItemDef) -> void:
+func _hop(quark: ParticleVisual, item: ItemDef, extra_height: float) -> void:
 	if _hops.has(quark):
 		_hops[quark].kill()
 	quark.show_item(item, _QUARK_RADIUS)
-	quark.position.y = _HOP_FROM
+	quark.position.y = _HOP_FROM + extra_height
 	var tween: Tween = create_tween()
-	tween.tween_property(quark, ^"position:y", _HOP_TOP, _RISE_SECONDS) \
+	tween.tween_property(quark, ^"position:y", _HOP_TOP + extra_height, _RISE_SECONDS) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(quark, ^"position:y", _HOP_END, _FALL_SECONDS) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

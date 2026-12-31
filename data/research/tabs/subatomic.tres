@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ResearchTabDef" format=3 uid="uid://cn0y5q7vbymot"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_tab_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"subatomic"
+name_key = &"RESEARCH_TAB_SUBATOMIC"

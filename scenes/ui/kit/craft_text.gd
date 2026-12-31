@@ -1,0 +1,22 @@
+class_name CraftText
+## Says why an assembler cannot craft, for its panel and for the machine itself.
+
+
+## Empty if nothing stops it.
+static func stop_text(
+		result: AssemblerSim.CraftResult, missing: Dictionary[StringName, int],
+		config: GameConfig
+) -> String:
+	match result:
+		AssemblerSim.CraftResult.TRAY_FULL:
+			return _tr(&"STATUS_OUTPUT_FULL")
+		AssemblerSim.CraftResult.MISSING_INPUTS:
+			var names: PackedStringArray = []
+			for item_id: StringName in missing:
+				names.append(_tr(config.find_item(item_id).name_key))
+			return _tr(&"CRAFT_MISSING").format({"items": ", ".join(names)})
+	return ""
+
+
+static func _tr(key: StringName) -> String:
+	return TranslationServer.translate(key)

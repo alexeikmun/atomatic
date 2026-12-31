@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://ch65bt3oorasq"]
+
+[ext_resource type="Script" path="res://scenes/ui/research/research_details.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/done.svg" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/locked.svg" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/coin_small.svg" id="4"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/time.svg" id="5"]
+[ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="6"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="7"]
+
+[node name="ResearchDetails" type="PanelContainer"]
+custom_minimum_size = Vector2(286, 0)
+mouse_filter = 2
+theme_type_variation = &"ResearchDetails"
+script = ExtResource("1")
+met_icon = ExtResource("2")
+unmet_icon = ExtResource("3")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="VBoxContainer" parent="Column"]
+custom_minimum_size = Vector2(0, 44)
+mouse_filter = 2
+theme_override_constants/separation = -3
+
+[node name="Name" type="Label" parent="Column/Title"]
+unique_name_in_owner = true
+theme_type_variation = &"PanelTitle"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Level" type="Label" parent="Column/Title"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+
+[node name="Window" type="PanelContainer" parent="Column"]
+custom_minimum_size = Vector2(0, 110)
+mouse_filter = 2
+theme_type_variation = &"ResearchPicture"
+
+[node name="Icon" type="TextureRect" parent="Column/Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="Label" parent="Column"]
+unique_name_in_owner = true
+theme_type_variation = &"SmallLabel"
+theme_override_constants/line_spacing = -1
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Effects" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="Needs" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Space" type="Control" parent="Column"]
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="CostBox" type="PanelContainer" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"ResearchPicture"
+
+[node name="Row" type="HBoxContainer" parent="Column/CostBox"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Coin" type="TextureRect" parent="Column/CostBox/Row"]
+custom_minimum_size = Vector2(24, 24)
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="Column/CostBox/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="Gap" type="Control" parent="Column/CostBox/Row"]
+custom_minimum_size = Vector2(14, 0)
+mouse_filter = 2
+
+[node name="Clock" type="TextureRect" parent="Column/CostBox/Row"]
+custom_minimum_size = Vector2(22, 22)
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Time" type="Label" parent="Column/CostBox/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+
+[node name="ProgressBox" type="PanelContainer" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"ResearchPicture"
+
+[node name="Rows" type="VBoxContainer" parent="Column/ProgressBox"]
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Top" type="HBoxContainer" parent="Column/ProgressBox/Rows"]
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Column/ProgressBox/Rows/Top"]
+size_flags_horizontal = 3
+theme_type_variation = &"StrongLabel"
+theme_override_colors/font_color = Color(0.55, 0.92, 1, 1)
+text = "RESEARCH_ACTIVE"
+
+[node name="Percent" type="Label" parent="Column/ProgressBox/Rows/Top"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+
+[node name="Meter" type="Control" parent="Column/ProgressBox/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 17)
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="TimeLeft" type="Label" parent="Column/ProgressBox/Rows"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+
+[node name="Reason" type="Label" parent="Column"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ResearchButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "RESEARCH_START"
+script = ExtResource("7")
+is_squashy = true

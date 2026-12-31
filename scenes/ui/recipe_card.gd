@@ -20,6 +20,8 @@ var _repeat_in: float = 0.0
 @onready var _arrow: TextureRect = %Arrow
 @onready var _status: Label = %Status
 @onready var _button: Button = %CraftButton
+## Fills until the next automatic craft.
+@onready var _meter: MeterBar = %Meter
 
 
 func _ready() -> void:
@@ -27,6 +29,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _meter.visible and is_visible_in_tree():
+		_meter.progress = _assembler.auto_progress()
 	if not _is_held:
 		return
 	if not is_visible_in_tree():
@@ -71,6 +75,7 @@ func refresh() -> void:
 		_show_recipe(_assembler.selected_recipe)
 	var result: AssemblerSim.CraftResult = _assembler.check_craft()
 	var missing: Dictionary[StringName, int] = _assembler.missing_inputs()
+	_meter.visible = _assembler.is_automatic
 	_button.disabled = result != AssemblerSim.CraftResult.OK
 	_status.text = _status_text(result, missing)
 	_status.theme_type_variation = &"SmallWarning" \
@@ -123,7 +128,7 @@ func _status_text(
 ) -> String:
 	match result:
 		AssemblerSim.CraftResult.OK:
-			return tr(&"CRAFT_READY")
+			return tr(&"CRAFT_AUTOMATIC" if _assembler.is_automatic else &"CRAFT_READY")
 		AssemblerSim.CraftResult.BUSY:
 			return tr(&"CRAFT_BUSY")
 		AssemblerSim.CraftResult.TRAY_FULL:

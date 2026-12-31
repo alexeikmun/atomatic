@@ -5,6 +5,12 @@ extends ItemContainer
 
 ## True if all items share one capacity.
 var is_shared: bool = false
+## Added to the capacity by research.
+var extra_capacity: int = 0:
+	set(value):
+		if value != extra_capacity:
+			extra_capacity = value
+			changed.emit()
 var _shared_capacity: int = 0
 var _capacities: Dictionary[StringName, int] = {}
 var _counts: Dictionary[StringName, int] = {}
@@ -30,7 +36,9 @@ static func with_shared_limit(new_capacity: int) -> ItemBuffer:
 
 ## The most of an item that could ever be stored.
 func capacity(item_id: StringName = &"") -> int:
-	return _shared_capacity if is_shared else _capacities.get(item_id, 0)
+	if is_shared:
+		return _shared_capacity + extra_capacity
+	return _capacities[item_id] + extra_capacity if _capacities.has(item_id) else 0
 
 
 func count(item_id: StringName) -> int:

@@ -6,10 +6,9 @@ func test_fills_smoothly_until_the_next_quark() -> void:
 	var simulation: Simulation = new_simulation()
 	var generator: GeneratorSim = \
 			simulation.find_machine(&"quark_generator_1") as GeneratorSim
-	var clock: ProductionClock = ProductionClock.new(
-			simulation, generator, generator.definition.spawn_interval)
+	var clock: ProductionClock = ProductionClock.new(simulation, generator)
 	var spawns: Array[int] = [0]
-	generator.quark_spawned.connect(func(_item_id: StringName) -> void: spawns[0] += 1)
+	generator.quark_spawned.connect(func(_id: StringName, _count: int) -> void: spawns[0] += 1)
 	var frame: float = 1.0 / 144.0
 	var last: float = 0.0
 	var restarts: int = 0
@@ -35,8 +34,7 @@ func test_reading_it_changes_nothing() -> void:
 	var watched: Simulation = new_simulation()
 	var plain: Simulation = new_simulation()
 	var generator: GeneratorSim = watched.find_machine(&"quark_generator_1") as GeneratorSim
-	var clock: ProductionClock = ProductionClock.new(
-			watched, generator, generator.definition.spawn_interval)
+	var clock: ProductionClock = ProductionClock.new(watched, generator)
 	for i: int in 600:
 		watched.advance(1.0 / 60.0)
 		plain.advance(1.0 / 60.0)

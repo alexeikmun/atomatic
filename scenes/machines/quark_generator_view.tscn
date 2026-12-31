@@ -144,6 +144,11 @@ unique_name_in_owner = true
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.8, 0.3)
 
+[node name="UpQuark2" parent="Visual/Face" instance=ExtResource("13")]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.8, 0.3)
+
 [node name="UpOutlet" parent="Visual/Face" instance=ExtResource("6")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 2.05, 0.3)
@@ -160,6 +165,11 @@ mesh = SubResource("s7")
 surface_material_override/0 = ExtResource("7")
 
 [node name="DownQuark" parent="Visual/Face" instance=ExtResource("13")]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.8, 0.3)
+
+[node name="DownQuark2" parent="Visual/Face" instance=ExtResource("13")]
 unique_name_in_owner = true
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.8, 0.3)

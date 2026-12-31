@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://bne26s41r5q4n"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_clusters.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="quark_generator"]
+
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 1
+machine = ExtResource("quark_generator")
+amount_per_level = 10
+label_key = &"EFFECT_DOUBLE_SPAWN"
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"quark_flow"
+level = 3
+
+[resource]
+script = ExtResource("1")
+id = &"quark_clusters"
+name_key = &"RESEARCH_QUARK_CLUSTERS"
+description_key = &"RESEARCH_QUARK_CLUSTERS_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(1, 1)
+max_level = 3
+base_cost = 500.0
+cost_growth = 2.5
+seconds = 45.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

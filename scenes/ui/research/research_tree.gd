@@ -1,0 +1,103 @@
+class_name ResearchTree
+extends Control
+## The nodes of one tab and the tubes between them.
+
+signal node_chosen(node: ResearchNodeDef)
+
+## Distance from one column or row to the next.
+const _STEP: Vector2 = Vector2(300.0, 184.0)
+## Tubes that leave the same node start this far apart.
+const _PORT_GAP: float = 30.0
+
+@export var card_scene: PackedScene
+@export var link_scene: PackedScene
+
+var _research: ResearchSim
+var _cards: Dictionary[StringName, ResearchCard] = {}
+var _links: Array[ResearchLink] = []
+
+@onready var _board: Control = %Board
+
+
+func _ready() -> void:
+	resized.connect(_center)
+
+
+func bind(research: ResearchSim) -> void:
+	_research = research
+
+
+func show_tab(tab: ResearchTabDef) -> void:
+	for child: Node in _board.get_children():
+		_board.remove_child(child)
+		child.queue_free()
+	_cards.clear()
+	_links.clear()
+	var nodes: Array[ResearchNodeDef] = _research.tree.nodes_in(tab.id)
+	for node: ResearchNodeDef in nodes:
+		_add_card(node)
+	for node: ResearchNodeDef in nodes:
+		for requirement: ResearchRequirement in node.requirements:
+			_add_link(requirement, node)
+	_center()
+
+
+func select(node: ResearchNodeDef) -> void:
+	for card: ResearchCard in _cards.values():
+		card.set_selected(card.node == node)
+
+
+func refresh(is_animated: bool) -> void:
+	for card: ResearchCard in _cards.values():
+		card.refresh()
+	for link: ResearchLink in _links:
+		link.show_met(_research.is_met(link.requirement), is_animated)
+
+
+## Light runs from a finished node through its tubes.
+func celebrate(node: ResearchNodeDef) -> void:
+	if not _cards.has(node.id):
+		return
+	UiMotion.bump(_cards[node.id])
+	for link: ResearchLink in _links:
+		if link.requirement.node_id == node.id:
+			link.pulse()
+
+
+func _add_card(node: ResearchNodeDef) -> void:
+	var card: ResearchCard = card_scene.instantiate() as ResearchCard
+	_board.add_child(card)
+	card.position = node.position * _STEP
+	card.size = card.custom_minimum_size
+	card.show_node(node, _research)
+	card.pressed.connect(node_chosen.emit.bind(node))
+	_cards[node.id] = card
+
+
+func _add_link(requirement: ResearchRequirement, node: ResearchNodeDef) -> void:
+	var from: Rect2 = _cards[requirement.node_id].get_rect()
+	var to: Rect2 = _cards[node.id].get_rect()
+	# Its place among the tubes that leave the same node, from top to bottom.
+	var starts: Array[ResearchNodeDef] = _research.tree.nodes.filter(
+			func(other: ResearchNodeDef) -> bool:
+				return other.requirements.any(func(needed: ResearchRequirement) -> bool:
+					return needed.node_id == requirement.node_id))
+	starts.sort_custom(func(a: ResearchNodeDef, b: ResearchNodeDef) -> bool:
+		return a.position.y < b.position.y)
+	var port: float = (starts.find(node) - (starts.size() - 1) * 0.5) * _PORT_GAP
+	var link: ResearchLink = link_scene.instantiate() as ResearchLink
+	_board.add_child(link)
+	# Under the cards.
+	_board.move_child(link, 0)
+	link.setup(requirement, Vector2(from.end.x, from.get_center().y + port),
+			Vector2(to.position.x, to.get_center().y), not node.is_known)
+	_links.append(link)
+
+
+func _center() -> void:
+	if _cards.is_empty():
+		return
+	var area: Rect2 = (_cards.values()[0] as Control).get_rect()
+	for card: ResearchCard in _cards.values():
+		area = area.merge(card.get_rect())
+	_board.position = (size * 0.5 - area.get_center()).round()

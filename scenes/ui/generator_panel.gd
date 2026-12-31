@@ -1,7 +1,7 @@
 class_name GeneratorPanel
 extends MachinePanel
 ## A generator's live picture, stored quarks, production and up/down slider.
-## The slider is locked until the bias level is above 0.
+## The slider is locked until research gives it a range.
 
 @export var locked_icon: Texture2D
 @export var unlocked_icon: Texture2D
@@ -43,7 +43,7 @@ func open(simulation: Simulation, generator: GeneratorSim, view: MachineView) ->
 	_generator = generator
 	_generator.bias_changed.connect(_refresh)
 	_generator.blocked_changed.connect(_refresh)
-	_clock = ProductionClock.new(simulation, generator, generator.definition.spawn_interval)
+	_clock = ProductionClock.new(simulation, generator)
 	_storage.show_machine(simulation, generator)
 	_preview.show_machine(view)
 	_up_icon.show_item(generator.definition.up_item)
@@ -87,11 +87,11 @@ func _current_rate() -> float:
 		useful_share += _generator.up_chance
 	if not _generator.blocked_items.has(_generator.definition.down_item.id):
 		useful_share += 1.0 - _generator.up_chance
-	return useful_share / _generator.definition.spawn_interval
+	return useful_share * _generator.quarks_per_second()
 
 
 func _refresh_bias() -> void:
-	var is_locked: bool = _generator.bias_level == 0
+	var is_locked: bool = _generator.slider_range == 0
 	_slider.is_locked = is_locked
 	_slider.set_value_no_signal(1.0 - _generator.up_chance)
 	var up_percent: int = roundi(_generator.up_chance * 100.0)
@@ -101,8 +101,9 @@ func _refresh_bias() -> void:
 		part.modulate.a = 0.55 if is_locked else 1.0
 	_lock_icon.texture = locked_icon if is_locked else unlocked_icon
 	_lock_title.text = tr(&"BIAS_LOCKED") if is_locked \
-			else tr(&"BIAS_LEVEL").format({"level": _generator.bias_level})
-	_lock_text.text = tr(&"BIAS_LOCKED_TEXT") if is_locked else tr(&"BIAS_LEVEL_TEXT")
+			else tr(&"BIAS_RANGE").format({
+				"from": 50 - _generator.slider_range, "to": 50 + _generator.slider_range})
+	_lock_text.text = tr(&"BIAS_LOCKED_TEXT") if is_locked else tr(&"BIAS_RANGE_TEXT")
 
 
 func _item(item_id: StringName) -> ItemDef:

@@ -22,6 +22,7 @@ var grid: FloorGrid
 var wallet: Wallet
 var shop: Shop
 var goals: GoalTracker
+var research: ResearchSim
 ## What the alien carries.
 var inventory: Inventory
 ## Whether machines can be linked. Research will turn this on.
@@ -45,6 +46,8 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	shop = Shop.new(wallet)
 	goals = GoalTracker.new(config.goals, config.max_small_goals)
 	inventory = Inventory.new(config)
+	research = ResearchSim.new(config.research, wallet, shop, config.ticks_per_second)
+	research.levels_changed.connect(_apply_research)
 	tubes_unlocked = config.tubes_unlocked
 	_place_starting_machines()
 
@@ -61,6 +64,7 @@ func advance(frame_seconds: float) -> void:
 ## Runs exactly one fixed step.
 func step() -> void:
 	tick_count += 1
+	research.tick()
 	for machine: SimMachine in _machines:
 		machine.tick()
 	for link: LinkSim in _links.duplicate():
@@ -265,6 +269,7 @@ func save_state() -> Dictionary:
 		"inventory": inventory.save_state(),
 		"tubes_unlocked": tubes_unlocked,
 		"goals": goals.save_state(),
+		"research": research.save_state(),
 		"machines": machine_data,
 		"links": link_data,
 	}
@@ -282,6 +287,8 @@ func load_state(data: Dictionary) -> void:
 	inventory.load_state(SaveReader.get_dictionaries(data, "inventory"))
 	tubes_unlocked = SaveReader.get_bool(data, "tubes_unlocked", tubes_unlocked)
 	goals.load_state(SaveReader.get_dictionary(data, "goals"))
+	# Before the machines, because their contents may only fit with it.
+	research.load_state(SaveReader.get_dictionary(data, "research"))
 	for entry: Dictionary in SaveReader.get_dictionaries(data, "machines"):
 		var machine: SimMachine = _find_or_restore(entry)
 		if machine != null:
@@ -309,6 +316,7 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 	machine.instance_id = instance_id
 	machine.footprint = place
 	_machines.append(machine)
+	machine.apply_research(research)
 	if machine is AssemblerSim:
 		var assembler: AssemblerSim = machine as AssemblerSim
 		assembler.craft_finished.connect(goals.on_crafted)
@@ -316,6 +324,11 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 		assembler.recipe_changed.connect(_collect_leftovers.bind(instance_id))
 		assembler.craft_finished.connect(_on_craft_finished.bind(instance_id))
 	return machine
+
+
+func _apply_research() -> void:
+	for machine: SimMachine in _machines:
+		machine.apply_research(research)
 
 
 ## Moves what the assembler no longer makes to the inventory. What does not fit

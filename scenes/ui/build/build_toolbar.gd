@@ -1,11 +1,12 @@
 class_name BuildToolbar
 extends Control
 ## One button per build category, at the bottom of the screen. Each opens a menu
-## with its machines. While something is being placed, a hint above the bar says
+## with its machines. Next to them, a button opens the research window. While something is being placed, a hint above the bar says
 ## what a click would do.
 
 signal offer_chosen(offer: ShopOfferDef)
 signal menu_toggled(is_open: bool)
+signal research_pressed
 
 const _REASONS: Dictionary[BuildRules.Result, StringName] = {
 	BuildRules.Result.OK: &"BUILD_OK",
@@ -31,7 +32,8 @@ var _placing: ShopOfferDef = null
 var _refresh_queued: bool = false
 
 @onready var _bar: Control = %Bar
-@onready var _row: HBoxContainer = %Buttons
+@onready var _row: HBoxContainer = %Categories
+@onready var _research_button: ResearchButton = %ResearchButton
 @onready var _menu: BuildMenu = %Menu
 @onready var _hint: Control = %Hint
 @onready var _status: StatusPill = %Status
@@ -41,10 +43,12 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	_hint.hide()
 	_menu.offer_chosen.connect(_on_offer_chosen)
+	_research_button.pressed.connect(research_pressed.emit)
 
 
 func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedScene]) -> void:
 	_menu.bind(simulation, machine_scenes)
+	_research_button.bind(simulation.research)
 	for category: BuildCategoryDef in simulation.config.used_build_categories():
 		var button: CategoryButton = button_scene.instantiate() as CategoryButton
 		_row.add_child(button)
@@ -83,6 +87,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			elif i < _buttons.size() and not _buttons[i].disabled:
 				_toggle(_buttons[i])
 			return
+
+
+func show_research_open(is_open: bool) -> void:
+	_research_button.set_active(is_open)
 
 
 func is_menu_open() -> bool:
@@ -136,7 +144,7 @@ func _update_buttons() -> void:
 	elif _placing != null:
 		active_id = _placing.machine.category_id
 	for button: CategoryButton in _buttons:
-		button.set_active(button.category.id == active_id, _open != null)
+		button.show_state(button.category.id == active_id, _open != null)
 
 
 ## Selling many things at once still updates the cards only once.

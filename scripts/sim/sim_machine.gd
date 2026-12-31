@@ -29,6 +29,11 @@ func tick() -> void:
 	pass
 
 
+## Takes over what was researched for its type. Called again after every change.
+func apply_research(_research: ResearchSim) -> void:
+	pass
+
+
 ## Where items can be put in. Null if the machine takes none.
 func input_storage() -> ItemBuffer:
 	return null

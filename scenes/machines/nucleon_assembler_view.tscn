@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/machines/inner_gauge.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/machines/two_sided_gauge.tscn" id="9"]
 [ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="12"]
 
 [ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
 [ext_resource type="Script" path="res://scenes/machines/camera_facing.gd" id="95"]
@@ -113,10 +114,15 @@ transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 0.42, 0.3, -0.
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.52)
 
+[node name="Sign" parent="Visual/Face" instance=ExtResource("12")]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.26, 0)
+
 [node name="Badge" type="Label3D" parent="."]
 unique_name_in_owner = true
 layers = 2
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.82, 0)
 billboard = 1
 no_depth_test = true
 render_priority = 6

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://8jgbxxe6i8o6"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_gluon_binding.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/machines/nucleon_assembler.tres" id="nucleon_assembler"]
+
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 5
+machine = ExtResource("nucleon_assembler")
+amount_per_level = 2
+label_key = &"EFFECT_AUTO_CRAFT"
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"quark_storage"
+
+[resource]
+script = ExtResource("1")
+id = &"gluon_binding"
+name_key = &"RESEARCH_GLUON_BINDING"
+description_key = &"RESEARCH_GLUON_BINDING_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(1, 2)
+base_cost = 800.0
+seconds = 60.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

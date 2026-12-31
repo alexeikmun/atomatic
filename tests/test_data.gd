@@ -2,7 +2,7 @@ extends TestCase
 
 
 func test_ids_are_set_and_unique() -> void:
-	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": [], "categories": []}
+	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": [], "categories": [], "research": [], "tabs": []}
 	for item: ItemDef in CONFIG.items:
 		groups["items"].append(item.id)
 	for goal: GoalDef in CONFIG.goals:
@@ -16,6 +16,10 @@ func test_ids_are_set_and_unique() -> void:
 		groups["machines"].append(machine.id)
 	for category: BuildCategoryDef in CONFIG.build_categories:
 		groups["categories"].append(category.id)
+	for node: ResearchNodeDef in CONFIG.research.nodes:
+		groups["research"].append(node.id)
+	for tab: ResearchTabDef in CONFIG.research.tabs:
+		groups["tabs"].append(tab.id)
 	for group: String in groups:
 		var seen: Dictionary[StringName, bool] = {}
 		for id: StringName in groups[group]:
@@ -75,6 +79,13 @@ func test_every_text_key_has_english_text() -> void:
 		keys.append_array([offer.machine.name_key, offer.machine.description_key])
 	for category: BuildCategoryDef in CONFIG.build_categories:
 		keys.append(category.name_key)
+	for tab: ResearchTabDef in CONFIG.research.tabs:
+		keys.append(tab.name_key)
+	for node: ResearchNodeDef in CONFIG.research.nodes:
+		if node.is_known:
+			keys.append_array([node.name_key, node.description_key])
+		for effect: ResearchEffectDef in node.effects:
+			keys.append(effect.label_key)
 	for key: StringName in keys:
 		check(key != &"" and TranslationServer.translate(key) != key, "no text for '%s'" % key)
 

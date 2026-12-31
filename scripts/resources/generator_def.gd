@@ -7,9 +7,6 @@ extends MachineDef
 @export var spawn_interval: float = 0.0
 ## How many of each item it can hold.
 @export var storage: Array[ItemAmount] = []
-@export_range(0, 5) var max_bias_level: int = 0
-## How far each level lets the up chance move away from 50%.
-@export var bias_range_per_level: float = 0.0
 
 
 func produced_items() -> Array[ItemDef]:

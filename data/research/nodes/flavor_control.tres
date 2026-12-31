@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://bkcrs4fy30nmh"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_flavor_control.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="quark_generator"]
+
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 2
+machine = ExtResource("quark_generator")
+amount_per_level = 10
+label_key = &"EFFECT_SLIDER_RANGE"
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"quark_flow"
+
+[resource]
+script = ExtResource("1")
+id = &"flavor_control"
+name_key = &"RESEARCH_FLAVOR_CONTROL"
+description_key = &"RESEARCH_FLAVOR_CONTROL_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(1, 0)
+max_level = 5
+base_cost = 250.0
+cost_growth = 1.6
+seconds = 30.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

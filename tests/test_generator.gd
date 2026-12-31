@@ -22,17 +22,18 @@ func test_even_odds_by_default() -> void:
 	check(absf(up_share - 0.5) < 0.03, "up share is %.3f" % up_share)
 
 
-func test_bias_levels() -> void:
-	var generator: GeneratorSim = generator_of(new_simulation())
+func test_flavor_control_levels() -> void:
+	var simulation: Simulation = new_simulation()
+	var generator: GeneratorSim = generator_of(simulation)
 	for level: int in 6:
-		generator.set_bias_level(level)
+		learn(simulation, &"flavor_control", level)
 		generator.set_up_chance(1.0)
 		check(is_equal_approx(generator.up_chance, 0.5 + level * 0.1), "level %d maximum" % level)
 		generator.set_up_chance(0.0)
 		check(is_equal_approx(generator.up_chance, 0.5 - level * 0.1), "level %d minimum" % level)
-	generator.set_bias_level(99)
-	check_equal(generator.bias_level, 5, "level is capped")
-	generator.set_bias_level(0)
+	learn(simulation, &"flavor_control", 99)
+	check_equal(generator.slider_range, 50, "level is capped")
+	learn(simulation, &"flavor_control", 0)
 	check_equal(generator.up_chance, 0.5, "losing levels pulls the chance back")
 
 
@@ -40,7 +41,7 @@ func test_level_five_allows_a_single_type() -> void:
 	for chance: float in [0.0, 1.0]:
 		_spawned.clear()
 		var simulation: Simulation = _watched_simulation(_roomy_config())
-		generator_of(simulation).set_bias_level(5)
+		learn(simulation, &"flavor_control", 5)
 		generator_of(simulation).set_up_chance(chance)
 		run_seconds(simulation, 500.0)
 		var wanted: StringName = &"quark_up" if chance == 1.0 else &"quark_down"
@@ -103,8 +104,8 @@ func _watched_simulation(config: GameConfig) -> Simulation:
 	return simulation
 
 
-func _on_spawned(item_id: StringName) -> void:
-	_spawned[item_id] = _spawned.get(item_id, 0) + 1
+func _on_spawned(item_id: StringName, count: int) -> void:
+	_spawned[item_id] = _spawned.get(item_id, 0) + count
 
 
 func _on_skipped(item_id: StringName) -> void:

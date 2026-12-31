@@ -5,6 +5,7 @@
 [ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_menu.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/research/research_button.tscn" id="6"]
 
 [node name="BuildToolbar" type="Control"]
 anchors_preset = 15
@@ -55,6 +56,14 @@ theme_type_variation = &"BuildBar"
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 8
+
+[node name="Categories" type="HBoxContainer" parent="Dock/Bar/Buttons"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ResearchButton" parent="Dock/Bar/Buttons" instance=ExtResource("6")]
+unique_name_in_owner = true
 
 [node name="Menu" parent="." instance=ExtResource("5")]
 unique_name_in_owner = true

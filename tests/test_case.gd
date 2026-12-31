@@ -58,6 +58,13 @@ func assembler_of(simulation: Simulation) -> AssemblerSim:
 	return simulation.find_machine(&"nucleon_assembler_1") as AssemblerSim
 
 
+## Gives a research level at once, as if it came from a save.
+func learn(simulation: Simulation, node_id: StringName, level: int) -> void:
+	var data: Dictionary = simulation.research.save_state()
+	data["levels"][String(node_id)] = level
+	simulation.research.load_state(data)
+
+
 func run_steps(simulation: Simulation, count: int) -> void:
 	for i: int in count:
 		simulation.step()
