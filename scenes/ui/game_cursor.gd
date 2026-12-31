@@ -1,13 +1,14 @@
 class_name GameCursor
 extends Node
-## Replaces the system pointer with alien gloves, sized to match the UI.
+## Replaces the system pointer with alien gloves, sized to match the UI. The
+## drawings are made by tools/build_cursors.gd.
 
 ## Width of the drawings that the hotspots below refer to.
 const _DRAWING_SIZE: float = 64.0
 ## Largest pointer the engine accepts, in pixels.
 const _MAX_PIXELS: int = 256
-const _NORMAL_TIP: Vector2 = Vector2(17.6, 12.7)
-const _POINTING_TIP: Vector2 = Vector2(26.4, 10.6)
+const _NORMAL_TIP: Vector2 = Vector2(18.8, 15.1)
+const _POINTING_TIP: Vector2 = Vector2(27.2, 11.2)
 const _PALM: Vector2 = Vector2(32.0, 32.0)
 
 @export var normal: Texture2D
@@ -17,7 +18,7 @@ const _PALM: Vector2 = Vector2(32.0, 32.0)
 ## Shown while dragging anywhere else.
 @export var forbidden: Texture2D
 ## Size in UI units, so it looks the same at any resolution.
-@export var size: float = 46.0
+@export var size: float = 36.0
 
 var _pixels: int = 0
 
@@ -35,6 +36,10 @@ func _exit_tree() -> void:
 
 func _update_size() -> void:
 	var ui_scale: float = get_window().get_final_transform().get_scale().y
+	# macOS draws each pixel of a pointer as a point, which is larger on a Retina
+	# screen.
+	if OS.has_feature("macos"):
+		ui_scale /= DisplayServer.screen_get_max_scale()
 	var pixels: int = clampi(roundi(size * ui_scale), 16, _MAX_PIXELS)
 	if pixels == _pixels:
 		return

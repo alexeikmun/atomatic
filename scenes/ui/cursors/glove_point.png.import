@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nsclg2gajlvp"
-path="res://.godot/imported/glove_stop.svg-da5966a419189de88d73b914b6b3c9e3.ctex"
+uid="uid://b4g1aghn0368d"
+path="res://.godot/imported/glove_point.png-cf919a6fcbf143a2f2c59455ad101410.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/ui/cursors/glove_stop.svg"
-dest_files=["res://.godot/imported/glove_stop.svg-da5966a419189de88d73b914b6b3c9e3.ctex"]
+source_file="res://scenes/ui/cursors/glove_point.png"
+dest_files=["res://.godot/imported/glove_point.png-cf919a6fcbf143a2f2c59455ad101410.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=4.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

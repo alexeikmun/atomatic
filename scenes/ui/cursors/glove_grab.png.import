@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d67dx2ee4e6n"
-path="res://.godot/imported/glove.svg-cb03c6441e38db9014510a72d6aded0a.ctex"
+uid="uid://xvre82abe3in"
+path="res://.godot/imported/glove_grab.png-012e19162fca2d1b23c0435a400f206a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/ui/cursors/glove.svg"
-dest_files=["res://.godot/imported/glove.svg-cb03c6441e38db9014510a72d6aded0a.ctex"]
+source_file="res://scenes/ui/cursors/glove_grab.png"
+dest_files=["res://.godot/imported/glove_grab.png-012e19162fca2d1b23c0435a400f206a.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=4.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
