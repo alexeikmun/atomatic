@@ -24,6 +24,7 @@ script = ExtResource("4_qrr7q")
 recipes = Array[ExtResource("1_2qo2h")]([ExtResource("2_m52es"), ExtResource("3_lil5b")])
 input_storage = Array[ExtResource("90_amount")]([SubResource("limit_0"), SubResource("limit_1")])
 tray_capacity = 10
+craft_interval = 5.0
 id = &"nucleon_assembler"
 name_key = &"MACHINE_NUCLEON_ASSEMBLER"
 icon = ExtResource("80_icon")

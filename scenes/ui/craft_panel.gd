@@ -33,7 +33,6 @@ func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) ->
 	_refresh()
 	show()
 	UiMotion.pop_in(self)
-	_card.focus_button()
 
 
 ## Anywhere on the panel works for quarks from the inventory.
@@ -103,9 +102,5 @@ func _refresh_status() -> void:
 			_assembler.check_craft(), _assembler.missing_inputs(), _simulation.config)
 	if not stop.is_empty():
 		_status.show_status(stop, true)
-	elif _assembler.is_automatic:
-		_status.show_status(tr(&"STATUS_AUTOMATIC"), false)
-	elif _assembler.is_crafting():
-		_status.show_status(tr(&"CRAFT_BUSY"), false)
 	else:
-		_status.show_status(tr(&"STATUS_READY"), false)
+		_status.show_status(tr(&"STATUS_AUTOMATIC"), false)

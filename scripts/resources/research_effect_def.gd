@@ -9,7 +9,7 @@ enum Kind {
 	SLIDER_RANGE,  ## Percent points the up chance may move away from 50%.
 	INPUT_CAPACITY,  ## Items of each kind.
 	OUTPUT_CAPACITY,  ## Items of each kind, or of all kinds if they share the space.
-	AUTO_CRAFT,  ## Seconds between automatic crafts.
+	AUTO_CRAFT,  ## Seconds between crafts, instead of the normal ones.
 	HOSE_LENGTH,  ## Meters.
 	DRILL_SPEED,  ## Percent of the normal pace.
 }

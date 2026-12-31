@@ -108,6 +108,30 @@ func test_makes_only_the_selected_recipe() -> void:
 	check_equal(changes[0], 1, "reported once")
 
 
+func test_crafts_by_itself_every_five_seconds() -> void:
+	var simulation: Simulation = new_simulation()
+	var assembler: AssemblerSim = assembler_of(simulation)
+	assembler.inputs.add(&"quark_up", 20)
+	assembler.inputs.add(&"quark_down", 20)
+	run_seconds(simulation, 4.95)
+	check_equal(assembler.tray.total(), 0, "not yet")
+	run_steps(simulation, 1)
+	check_equal(assembler.tray.count(&"proton"), 1, "first after 5 s")
+	run_seconds(simulation, 10.0)
+	check_equal(assembler.tray.count(&"proton"), 3, "then one every 5 s")
+	assembler.select_recipe(&"neutron")
+	run_seconds(simulation, 5.0)
+	check_equal(assembler.tray.count(&"neutron"), 1, "of the selected recipe")
+
+
+func test_saves_from_when_it_was_manual_still_load() -> void:
+	var assembler: AssemblerSim = assembler_of(new_simulation())
+	var data: Dictionary = assembler.save_state()
+	data.erase("auto_ticks_left")
+	assembler.load_state(data, CONFIG)
+	check_equal(assembler.auto_progress(), 0.0, "starts a new interval")
+
+
 func test_missing_inputs_follow_the_selection() -> void:
 	var assembler: AssemblerSim = assembler_of(new_simulation())
 	assembler.inputs.add(&"quark_up", 2)

@@ -109,12 +109,6 @@ msgstr "Storage full"
 msgid "STATUS_OUTPUT_FULL"
 msgstr "Output full"
 
-msgid "CRAFT_READY"
-msgstr "Ready. Hold to keep crafting."
-
-msgid "CRAFT_BUSY"
-msgstr "Crafting..."
-
 msgid "CRAFT_OUTPUT_FULL"
 msgstr "The output is full. Take some first."
 
@@ -201,10 +195,6 @@ msgstr "Next quark"
 msgid "RATE_PER_SECOND"
 msgstr "{value}/s"
 
-# Short badges on the assembler's picture
-msgid "STATUS_READY"
-msgstr "Ready"
-
 msgid "BUTTON_MOVE"
 msgstr "Move"
 
@@ -258,7 +248,7 @@ msgid "MACHINE_QUARK_GENERATOR_INFO"
 msgstr "Pops out quarks, up or down at random."
 
 msgid "MACHINE_NUCLEON_ASSEMBLER_INFO"
-msgstr "Squeezes three quarks into one proton or neutron."
+msgstr "Squeezes three quarks into one proton or neutron, all by itself."
 
 msgid "BUILD_OWNED"
 msgstr "x{count}"
@@ -326,7 +316,7 @@ msgid "RESEARCH_GLUON_BINDING"
 msgstr "Gluon Binding"
 
 msgid "RESEARCH_GLUON_BINDING_INFO"
-msgstr "Assemblers craft their selected recipe by themselves. Your hands may rest."
+msgstr "Stickier gluons. Assemblers craft much faster."
 
 # Labels of what a research changes. Keep them short.
 msgid "EFFECT_SPAWN_RATE"
@@ -352,9 +342,6 @@ msgstr "Crafting"
 
 msgid "EFFECT_LOCKED"
 msgstr "Locked"
-
-msgid "EFFECT_BY_HAND"
-msgstr "By hand"
 
 msgid "EFFECT_EVERY"
 msgstr "Every {seconds} s"

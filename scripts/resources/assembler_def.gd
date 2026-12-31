@@ -8,6 +8,8 @@ extends MachineDef
 @export var input_storage: Array[ItemAmount] = []
 ## Limit for all items in the tray together.
 @export var tray_capacity: int = 0
+## Seconds between crafts, before research.
+@export var craft_interval: float = 0.0
 
 
 func consumed_items() -> Array[ItemDef]:

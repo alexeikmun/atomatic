@@ -22,15 +22,17 @@ static func effect_value(effect: ResearchEffectDef, bonus: int) -> String:
 			return str(bonus + (generator.storage[0].count if generator != null \
 					else assembler.tray_capacity))
 		ResearchEffectDef.Kind.AUTO_CRAFT:
-			if bonus == 0:
-				return _tr(&"EFFECT_BY_HAND")
-			return _tr(&"EFFECT_EVERY").format({"seconds": bonus})
+			return craft_pace(float(bonus) if bonus > 0 else assembler.craft_interval)
 		ResearchEffectDef.Kind.HOSE_LENGTH:
 			return _tr(&"METERS").format({"value": roundi(effect.space.hose_length + bonus)})
 		ResearchEffectDef.Kind.DRILL_SPEED:
 			return _tr(&"RATE_PER_SECOND").format({"value": String.num(
 					(1.0 + bonus / 100.0) / effect.space.drill_interval, 2)})
 	return ""
+
+
+static func craft_pace(seconds: float) -> String:
+	return _tr(&"EFFECT_EVERY").format({"seconds": String.num(seconds, 1).trim_suffix(".0")})
 
 
 static func level(current: int, highest: int) -> String:

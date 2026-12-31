@@ -178,14 +178,14 @@ func test_a_cluster_only_adds_what_fits() -> void:
 	check_equal(generator_of(simulation).storage.count(&"quark_down"), 10, "down")
 
 
-func test_gluon_binding_crafts_every_two_seconds() -> void:
+func test_gluon_binding_crafts_faster() -> void:
 	var simulation: Simulation = new_simulation()
 	var assembler: AssemblerSim = assembler_of(simulation)
 	assembler.inputs.add(&"quark_up", 20)
 	assembler.inputs.add(&"quark_down", 20)
-	run_seconds(simulation, 10.0)
-	check_equal(assembler.tray.total(), 0, "nothing by itself without it")
+	check_equal(assembler.seconds_per_craft(), 5.0, "normal pace")
 	learn(simulation, GLUON, 1)
+	check_equal(assembler.seconds_per_craft(), 2.0, "new pace")
 	run_seconds(simulation, 1.95)
 	check_equal(assembler.tray.total(), 0, "not yet")
 	run_steps(simulation, 1)
@@ -194,7 +194,6 @@ func test_gluon_binding_crafts_every_two_seconds() -> void:
 	run_seconds(simulation, 6.0)
 	# The proton went to the inventory with the change.
 	check_equal(assembler.tray.count(&"neutron"), 3, "three more in 6 s, of the selected recipe")
-	check_equal(assembler.craft(), AssemblerSim.CraftResult.OK, "by hand still works")
 
 
 func test_auto_crafting_says_why_it_stopped() -> void:
@@ -234,7 +233,7 @@ func test_effects_reach_machines_built_later() -> void:
 	check_equal([generator.extra_pace, generator.slider_range, generator.double_chance],
 			[20, 10, 10], "generator")
 	check_equal(generator.storage.capacity(&"quark_up"), 20, "generator storage")
-	check(assembler.is_automatic, "assembler works by itself")
+	check_equal(assembler.seconds_per_craft(), 2.0, "assembler pace")
 	check_equal(assembler.selected_recipe.id, &"proton", "on protons")
 	check_equal(assembler.tray.capacity(), 15, "assembler output")
 
