@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://dcho6pwksdql0"]
+
+[ext_resource type="Script" path="res://scenes/ui/inventory/recipe_option.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/arrow.svg" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/locked.svg" id="4"]
+
+[node name="RecipeOption" type="Button"]
+custom_minimum_size = Vector2(0, 56)
+focus_mode = 0
+theme_type_variation = &"RecipeOption"
+toggle_mode = true
+script = ExtResource("1")
+icon_scene = ExtResource("2")
+
+[node name="Known" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_right = -11.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Name" type="Label" parent="Known"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"StrongLabel"
+text_overrun_behavior = 3
+
+[node name="Inputs" type="HBoxContainer" parent="Known"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Arrow" type="TextureRect" parent="Known"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Output" parent="Known" instance=ExtResource("2")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+
+[node name="Locked" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_right = -11.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Locked"]
+modulate = Color(1, 1, 1, 0.6)
+custom_minimum_size = Vector2(26, 26)
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Locked"]
+theme_type_variation = &"SectionLabel"
+text = "RECIPE_LOCKED"

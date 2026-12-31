@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://4l60rfp8qccu"]
+
+[ext_resource type="Script" path="res://scenes/ui/inventory/craft_indicator.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/alert.svg" id="alert"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="icon"]
+[ext_resource type="Script" path="res://scenes/ui/kit/progress_ring.gd" id="ring"]
+
+[node name="CraftIndicator" type="Button"]
+custom_minimum_size = Vector2(62, 62)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -78.0
+offset_top = -76.0
+offset_right = -16.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+auto_translate_mode = 2
+focus_mode = 0
+theme = ExtResource("2")
+theme_type_variation = &"HudButton"
+script = ExtResource("1")
+is_squashy = true
+
+[node name="Icon" parent="." instance=ExtResource("icon")]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 11.0
+offset_top = 11.0
+offset_right = -11.0
+offset_bottom = -11.0
+
+[node name="Ring" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+mouse_filter = 2
+script = ExtResource("ring")
+back_color = Color(0.3, 0.27, 0.5, 1)
+fill_color = Color(0.36, 0.91, 1, 1)
+
+[node name="Count" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -2.0
+offset_bottom = 3.0
+grow_horizontal = 0
+grow_vertical = 0
+auto_translate_mode = 2
+theme_type_variation = &"AmountLabel"
+
+[node name="Alert" type="TextureRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -22.0
+offset_top = -3.0
+offset_right = 2.0
+offset_bottom = 21.0
+mouse_filter = 2
+texture = ExtResource("alert")
+expand_mode = 1
+stretch_mode = 5

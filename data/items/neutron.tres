@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3 uid="uid://ckpi6op5atdhs"]
 
 [ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="1_fggam"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="up"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="down"]
 
 [resource]
 script = ExtResource("1_fggam")
 id = &"neutron"
 name_key = &"ITEM_NEUTRON"
+description_key = &"ITEM_NEUTRON_INFO"
 symbol_key = &"SYMBOL_NEUTRON"
 color = Color(0.45, 0.4, 1, 1)
+parts = Array[Resource]([ExtResource("down"), ExtResource("down"), ExtResource("up")])
 sell_value = 10.0
 max_stack = 99

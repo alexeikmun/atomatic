@@ -18,5 +18,14 @@ static func stop_text(
 	return ""
 
 
+## "2 Up quark, 1 Down quark"
+static func item_amounts(amounts: Dictionary[StringName, int], config: GameConfig) -> String:
+	var parts: PackedStringArray = []
+	for item_id: StringName in amounts:
+		parts.append(_tr(&"ITEM_AMOUNT").format({
+			"count": amounts[item_id], "item": _tr(config.find_item(item_id).name_key)}))
+	return ", ".join(parts)
+
+
 static func _tr(key: StringName) -> String:
 	return TranslationServer.translate(key)

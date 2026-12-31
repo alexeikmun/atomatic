@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://cjpbyg76yja3g"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/framed_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/inventory/inventory_panel.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/bag_slot.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/backpack.svg" id="4"]
+
+[node name="InventoryPanel" instance=ExtResource("1")]
+script = ExtResource("2")
+view_lift = 3.9
+slot_scene = ExtResource("3")
+
+[node name="Body" parent="." index="1"]
+theme_override_constants/margin_top = 60
+
+[node name="Grid" type="GridContainer" parent="Body" index="0"]
+unique_name_in_owner = true
+columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Icon" parent="Chrome/Header/Row" index="0"]
+texture = ExtResource("4")
+
+[node name="Title" parent="Chrome/Header/Row" index="1"]
+unique_name_in_owner = true
+text = "INVENTORY_TITLE"

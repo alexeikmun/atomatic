@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://d281ji8t0b6of"]
+
+[ext_resource type="Script" path="res://scenes/ui/item_slot.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="2"]
+
+[node name="BagSlot" type="PanelContainer"]
+custom_minimum_size = Vector2(72, 72)
+mouse_filter = 1
+theme_type_variation = &"BagSlot"
+script = ExtResource("1")
+selected_style = &"BagSlotSelected"
+
+[node name="Content" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Icon" parent="Content" instance=ExtResource("2")]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_top = 4.0
+offset_right = -7.0
+offset_bottom = -10.0
+
+[node name="Amount" type="Label" parent="Content"]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+auto_translate_mode = 2
+theme_type_variation = &"AmountLabel"
+horizontal_alignment = 2
+
+[node name="Name" type="Label" parent="Content"]
+unique_name_in_owner = true
+visible = false
+auto_translate_mode = 2

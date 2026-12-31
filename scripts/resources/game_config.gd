@@ -13,6 +13,10 @@ extends Resource
 @export var tube: TubeDef
 @export var max_small_goals: int = 0
 @export var items: Array[ItemDef] = []
+## Everything that can be crafted, by hand or in a machine.
+@export var recipes: Array[RecipeDef] = []
+## Most units crafted by hand in a row, with the current one.
+@export var hand_queue_limit: int = 0
 @export var layout: ShipLayoutDef
 @export var build_categories: Array[BuildCategoryDef] = []
 ## Machines the build menu only hints at. They cannot be bought.
@@ -27,6 +31,24 @@ func find_item(id: StringName) -> ItemDef:
 		if item.id == id:
 			return item
 	return null
+
+
+## Null if the ID is unknown.
+func find_recipe(id: StringName) -> RecipeDef:
+	for recipe: RecipeDef in recipes:
+		if recipe.id == id:
+			return recipe
+	return null
+
+
+## Known recipes come first.
+func recipes_using(item_id: StringName) -> Array[RecipeDef]:
+	var result: Array[RecipeDef] = []
+	for is_known: bool in [true, false]:
+		for recipe: RecipeDef in recipes:
+			if recipe.is_known == is_known and recipe.uses(item_id):
+				result.append(recipe)
+	return result
 
 
 ## Null if the machine is not for sale.

@@ -47,6 +47,17 @@ static func get_ints(data: Dictionary, key: String) -> Array[int]:
 	return result
 
 
+## Texts in an array; anything else is skipped.
+static func get_texts(data: Dictionary, key: String) -> Array[String]:
+	var result: Array[String] = []
+	var value: Variant = data.get(key)
+	if value is Array:
+		for entry: Variant in value:
+			if entry is String or entry is StringName:
+				result.append(String(entry))
+	return result
+
+
 ## Entries of an array that are dictionaries; anything else is skipped.
 static func get_dictionaries(data: Dictionary, key: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

@@ -6,6 +6,7 @@
 script = ExtResource("1_g0mf4")
 id = &"quark_up"
 name_key = &"ITEM_QUARK_UP"
+description_key = &"ITEM_QUARK_UP_INFO"
 symbol_key = &"SYMBOL_QUARK_UP"
 color = Color(1, 0.25, 0.3, 1)
 max_stack = 99

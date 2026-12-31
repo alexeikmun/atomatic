@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_toolbar.tscn" id="52"]
 [ext_resource type="PackedScene" path="res://scenes/ui/research/research_window.tscn" id="60"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/toast.tscn" id="61"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory/craft_indicator.tscn" id="62"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -121,6 +122,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="PanelLayer" parent="UI" instance=ExtResource("20")]
+unique_name_in_owner = true
+
+[node name="CraftIndicator" parent="UI" instance=ExtResource("62")]
 unique_name_in_owner = true
 
 [node name="Toast" parent="UI" instance=ExtResource("61")]

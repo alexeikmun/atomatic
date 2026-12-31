@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3 uid="uid://chjlu24vm11m2"]
 
 [ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="1_ua20r"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="up"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="down"]
 
 [resource]
 script = ExtResource("1_ua20r")
 id = &"proton"
 name_key = &"ITEM_PROTON"
+description_key = &"ITEM_PROTON_INFO"
 symbol_key = &"SYMBOL_PROTON"
 color = Color(1, 0.2, 0.62, 1)
+parts = Array[Resource]([ExtResource("up"), ExtResource("up"), ExtResource("down")])
 sell_value = 10.0
 max_stack = 99

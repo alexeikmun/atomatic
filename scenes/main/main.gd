@@ -15,6 +15,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _build: BuildMode = %BuildMode
 @onready var _toolbar: BuildToolbar = %BuildToolbar
 @onready var _research: ResearchWindow = %ResearchWindow
+@onready var _indicator: CraftIndicator = %CraftIndicator
 @onready var _toast: Toast = %Toast
 
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_ship.coins_paid.connect(_coin_shower.burst)
 	_panels.bind(simulation, _player)
 	_panels.open_changed.connect(_on_panels_open_changed)
+	_panels.inventory_toggled.connect(_on_inventory_toggled)
 	_panels.lift_changed.connect(_on_lift_changed)
 	_panels.move_requested.connect(_build.start_moving)
 	_build.bind(simulation)
@@ -41,6 +43,10 @@ func _ready() -> void:
 	_research.bind(simulation)
 	_research.toggled.connect(_on_research_toggled)
 	simulation.research.completed.connect(_on_research_completed)
+	_indicator.bind(simulation)
+	_indicator.pressed.connect(_panels.toggle_inventory)
+	simulation.hand.blocked.connect(_on_hand_blocked)
+	simulation.hand.ran_out.connect(_on_hand_ran_out)
 	_ship.machine_used.connect(_on_machine_used)
 	_ship.show_simulation(simulation)
 	_place_player(simulation)
@@ -99,6 +105,21 @@ func _on_research_toggled(is_open: bool) -> void:
 func _on_research_completed(node: ResearchNodeDef, level: int) -> void:
 	if not _research.visible:
 		_toast.show_done(node.icon, ResearchText.completed(node, level))
+
+
+func _on_inventory_toggled(is_open: bool) -> void:
+	_indicator.is_covered = is_open
+
+
+## With the inventory open, the crafting bar says it.
+func _on_hand_blocked() -> void:
+	if not _panels.is_inventory_open():
+		_toast.show_problem(null, "%s. %s" % [
+				tr(&"HAND_FULL"), HandText.full_advice(Game.simulation)])
+
+
+func _on_hand_ran_out(_recipe: RecipeDef, missing: Dictionary[StringName, int]) -> void:
+	_toast.show_problem(null, HandText.ran_out(missing, Game.simulation.config))
 
 
 ## Choosing something else puts back what was being placed.

@@ -133,9 +133,4 @@ func _status_text(
 			return tr(&"CRAFT_BUSY")
 		AssemblerSim.CraftResult.TRAY_FULL:
 			return tr(&"CRAFT_OUTPUT_FULL")
-	var parts: PackedStringArray = []
-	for item_id: StringName in missing:
-		parts.append(tr(&"ITEM_AMOUNT").format({
-			"count": missing[item_id], "item": tr(_config.find_item(item_id).name_key),
-		}))
-	return tr(&"CRAFT_MISSING").format({"items": ", ".join(parts)})
+	return tr(&"CRAFT_MISSING").format({"items": CraftText.item_amounts(missing, _config)})

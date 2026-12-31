@@ -3,6 +3,8 @@ extends PanelContainer
 ## A box with an item's icon, amount and name. Can be dragged and dropped on.
 
 signal stack_dropped(drag: StackDrag)
+## Clicked without dragging.
+signal clicked
 
 const _FULL_COLOR: Color = Color(1.0, 0.76, 0.36)
 const _DRAGGED_ALPHA: float = 0.35
@@ -10,6 +12,13 @@ const _PREVIEW_SIZE: Vector2 = Vector2(52.0, 52.0)
 
 ## Colors the border like the item inside.
 @export var is_tinted: bool = false
+## The look while selected. The normal one comes from the scene.
+@export var selected_style: StringName
+
+var is_selected: bool = false:
+	set(value):
+		is_selected = value
+		theme_type_variation = selected_style if is_selected else _normal_style
 
 ## What dragging from here carries. Null if it cannot be dragged.
 var drag: StackDrag = null:
@@ -21,7 +30,9 @@ var accepts: Callable
 
 var _item: ItemDef
 var _is_dragged: bool = false
+var _is_held: bool = false
 
+@onready var _normal_style: StringName = theme_type_variation
 @onready var _content: Control = %Content
 @onready var _icon: ItemIcon = %Icon
 @onready var _amount: Label = %Amount
@@ -38,6 +49,17 @@ func show_item(item: ItemDef, amount: String, is_ghost: bool = false, is_full: b
 	tooltip_text = _name.text
 	if is_tinted:
 		_tint_border()
+
+
+func _gui_input(event: InputEvent) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if mouse == null or mouse.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if mouse.pressed:
+		_is_held = true
+	elif _is_held:
+		_is_held = false
+		clicked.emit()
 
 
 func hide_name() -> void:
@@ -59,11 +81,13 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	var preview: Control = Control.new()
 	var icon: ItemIcon = _icon.duplicate() as ItemIcon
 	preview.add_child(icon)
+	icon.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	icon.size = _PREVIEW_SIZE
 	icon.position = -_PREVIEW_SIZE * 0.5
 	icon.show_item(_item)
 	set_drag_preview(preview)
 	_is_dragged = true
+	_is_held = false
 	_content.modulate.a = _DRAGGED_ALPHA
 	return drag
 

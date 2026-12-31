@@ -25,3 +25,5 @@ id = &"neutron"
 name_key = &"RECIPE_NEUTRON"
 inputs = Array[ExtResource("1_3e1xw")]([SubResource("Resource_l85ls"), SubResource("Resource_4bfey")])
 output = SubResource("Resource_m3clq")
+hand_craftable = true
+hand_craft_time = 5.0

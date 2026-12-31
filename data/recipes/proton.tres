@@ -25,3 +25,5 @@ id = &"proton"
 name_key = &"RECIPE_PROTON"
 inputs = Array[ExtResource("1_ebay0")]([SubResource("Resource_jpv0q"), SubResource("Resource_ui2oe")])
 output = SubResource("Resource_g3ffc")
+hand_craftable = true
+hand_craft_time = 5.0

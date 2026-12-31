@@ -1,76 +1,12 @@
 [gd_scene format=3 uid="uid://doj52s0tcb8g"]
 
-[ext_resource type="Script" path="res://scenes/ui/kit/machine_panel.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/ui/kit/panel_frame.gd" id="2"]
-[ext_resource type="Script" path="res://scenes/ui/kit/header_tab.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/framed_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/kit/machine_panel.gd" id="2"]
 [ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="4"]
-[ext_resource type="Texture2D" path="res://scenes/ui/icons/close.svg" id="5"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/move.svg" id="6"]
 
-[node name="MachinePanel" type="PanelContainer"]
-size_flags_vertical = 8
-theme_type_variation = &"BarePanel"
-script = ExtResource("1")
-
-[node name="Frame" type="Control" parent="."]
-mouse_filter = 2
+[node name="MachinePanel" instance=ExtResource("1")]
 script = ExtResource("2")
-
-[node name="Body" type="MarginContainer" parent="."]
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 20
-
-[node name="Chrome" type="Control" parent="."]
-mouse_filter = 2
-
-[node name="Header" type="MarginContainer" parent="Chrome"]
-offset_left = 2.0
-offset_top = 2.0
-mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 5
-script = ExtResource("3")
-
-[node name="Row" type="HBoxContainer" parent="Chrome/Header"]
-mouse_filter = 2
-theme_override_constants/separation = 9
-
-[node name="Icon" type="TextureRect" parent="Chrome/Header/Row"]
-mouse_filter = 2
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Chrome/Header/Row"]
-theme_type_variation = &"PanelTitle"
-
-[node name="Rim" type="Panel" parent="Chrome"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = -4.0
-mouse_filter = 2
-theme_type_variation = &"PanelRim"
-
-[node name="CloseButton" type="Button" parent="Chrome"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 32)
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -46.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = 44.0
-focus_mode = 0
-theme_type_variation = &"IconButton"
-tooltip_text = "BUTTON_CLOSE"
-icon = ExtResource("5")
-icon_alignment = 1
-script = ExtResource("4")
-is_squashy = true
 
 [node name="MoveButton" type="Button" parent="Chrome"]
 unique_name_in_owner = true

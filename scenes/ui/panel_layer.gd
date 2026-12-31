@@ -4,10 +4,16 @@ extends Control
 
 ## True while any panel is open.
 signal open_changed(is_open: bool)
+signal inventory_toggled(is_open: bool)
 ## The open panels need the view this many meters higher.
 signal lift_changed(meters: float)
 ## The player wants to put this machine somewhere else.
 signal move_requested(machine: SimMachine)
+
+## Heights kept for the inventory and what is below or beside it, so that it
+## stays where it is when the crafting bar or the details appear.
+const _BAG_HEIGHT: float = 500.0
+const _BAG_HEIGHT_BESIDE_MACHINE: float = 306.0
 
 var _simulation: Simulation
 ## Whoever carries the inventory. Taken items fly there while it is closed.
@@ -22,6 +28,9 @@ var _lift: float = 0.0
 @onready var _craft_panel: CraftPanel = %CraftPanel
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
+@onready var _bag: Control = %Bag
+@onready var _crafting_bar: CraftingBar = %CraftingBar
+@onready var _details: ItemDetails = %ItemDetails
 @onready var _panels: Array[GamePanel] = [_craft_panel, _generator_panel, _inventory_panel]
 
 
@@ -32,19 +41,28 @@ func _ready() -> void:
 		panel.items_taken.connect(_on_items_taken)
 	for panel: MachinePanel in [_craft_panel, _generator_panel]:
 		panel.move_requested.connect(_on_move_requested)
+	_inventory_panel.selection_changed.connect(_show_details)
 	_backdrop.hide()
+
+
+func _process(_delta: float) -> void:
+	if _details.visible:
+		_place_details()
 
 
 func bind(simulation: Simulation, carrier: Node3D) -> void:
 	_simulation = simulation
 	_carrier = carrier
 	_inventory_panel.bind(simulation)
+	_crafting_bar.bind(simulation)
+	_details.bind(simulation)
+	_simulation.hand.delivered.connect(_on_hand_delivered)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_inventory"):
 		get_viewport().set_input_as_handled()
-		_toggle_inventory()
+		toggle_inventory()
 	elif _was_open and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close_all()
@@ -52,6 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func is_open() -> bool:
 	return _was_open
+
+
+func is_inventory_open() -> bool:
+	return _inventory_panel.visible
 
 
 ## Does nothing for machines without a panel.
@@ -73,6 +95,22 @@ func show_collected(item: ItemDef, amount: int, from: Vector3) -> void:
 func close_all() -> void:
 	for panel: GamePanel in _panels:
 		panel.close()
+
+
+func _show_details() -> void:
+	_details.show_item(_inventory_panel.selected_item, _inventory_panel.selected_slot)
+	if _details.visible:
+		_place_details()
+
+
+func _place_details() -> void:
+	_details.place_beside(
+			_inventory_panel.get_global_rect(), _inventory_panel.selected_row_y())
+
+
+func _on_hand_delivered(item_id: StringName, _count: int) -> void:
+	if _inventory_panel.visible:
+		_inventory_panel.bump(item_id)
 
 
 func _on_move_requested() -> void:
@@ -97,15 +135,23 @@ func _inventory_position(item: ItemDef) -> Vector2:
 			_carrier.global_position + Vector3.UP)
 
 
-func _toggle_inventory() -> void:
+func toggle_inventory() -> void:
 	if _inventory_panel.visible:
 		_inventory_panel.close()
 	else:
 		_inventory_panel.show()
+		UiMotion.pop_in(_inventory_panel)
 		_update_open()
 
 
 func _update_open() -> void:
+	var is_machine_open: bool = _craft_panel.visible or _generator_panel.visible
+	if _bag.visible != _inventory_panel.visible:
+		_bag.visible = _inventory_panel.visible
+		inventory_toggled.emit(_bag.visible)
+	_bag.custom_minimum_size.y = \
+			_BAG_HEIGHT_BESIDE_MACHINE if is_machine_open else _BAG_HEIGHT
+	_inventory_panel.can_select = not is_machine_open
 	var is_any_open: bool = _panels.any(func(panel: GamePanel) -> bool: return panel.visible)
 	if is_any_open != _was_open:
 		_was_open = is_any_open
@@ -116,9 +162,10 @@ func _update_open() -> void:
 
 func _update_lift() -> void:
 	var lift: float = 0.0
-	for panel: GamePanel in _panels:
+	# Beside a machine panel, the inventory is lower and needs no more than it.
+	for panel: GamePanel in [_inventory_panel, _craft_panel, _generator_panel]:
 		if panel.visible:
-			lift = maxf(lift, panel.view_lift)
+			lift = panel.view_lift
 	if lift != _lift:
 		_lift = lift
 		lift_changed.emit(lift)

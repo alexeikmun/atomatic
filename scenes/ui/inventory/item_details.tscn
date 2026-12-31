@@ -1,0 +1,202 @@
+[gd_scene format=3 uid="uid://fm8s0ypcgmmy"]
+
+[ext_resource type="Script" path="res://scenes/ui/inventory/item_details.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="coin"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/discard.svg" id="discard"]
+[ext_resource type="Script" path="res://scenes/ui/kit/panel_frame.gd" id="frame"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="icon"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/minus.svg" id="minus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory/recipe_option.tscn" id="option"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/plus.svg" id="plus"]
+[ext_resource type="Script" path="res://scenes/ui/inventory/side_pointer.gd" id="pointer"]
+[ext_resource type="Script" path="res://scenes/ui/kit/header_tab.gd" id="tab"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/time_dark.svg" id="time"]
+
+[node name="ItemDetails" type="PanelContainer"]
+custom_minimum_size = Vector2(312, 0)
+theme_type_variation = &"BarePanel"
+script = ExtResource("1")
+option_scene = ExtResource("option")
+
+[node name="Frame" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("frame")
+
+[node name="Body" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 58
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 20
+
+[node name="Column" type="VBoxContainer" parent="Body"]
+theme_override_constants/separation = 8
+
+[node name="Top" type="HBoxContainer" parent="Body/Column"]
+theme_override_constants/separation = 12
+
+[node name="Icon" parent="Body/Column/Top" instance=ExtResource("icon")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+
+[node name="Text" type="VBoxContainer" parent="Body/Column/Top"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -2
+
+[node name="Name" type="Label" parent="Body/Column/Top/Text"]
+unique_name_in_owner = true
+theme_type_variation = &"PanelTitle"
+theme_override_font_sizes/font_size = 20
+text_overrun_behavior = 3
+
+[node name="Owned" type="Label" parent="Body/Column/Top/Text"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 14
+
+[node name="Info" type="Label" parent="Body/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(276, 0)
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Stack" type="HBoxContainer" parent="Body/Column"]
+custom_minimum_size = Vector2(0, 28)
+theme_override_constants/separation = 6
+
+[node name="Coin" parent="Body/Column/Stack" instance=ExtResource("coin")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+
+[node name="Price" type="Label" parent="Body/Column/Stack"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+theme_override_font_sizes/font_size = 14
+text_overrun_behavior = 3
+
+[node name="DiscardButton" type="Button" parent="Body/Column/Stack"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+focus_mode = 0
+theme_type_variation = &"QuietButton"
+icon = ExtResource("discard")
+script = ExtResource("button")
+is_icon_beside_text = true
+is_squashy = true
+
+[node name="ConfirmTimer" type="Timer" parent="Body/Column/Stack"]
+unique_name_in_owner = true
+wait_time = 3.0
+one_shot = true
+
+[node name="UsedIn" type="Label" parent="Body/Column"]
+theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 15
+text = "DETAILS_USED_IN"
+
+[node name="Recipes" type="VBoxContainer" parent="Body/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="NoRecipes" type="Label" parent="Body/Column/Recipes"]
+unique_name_in_owner = true
+theme_type_variation = &"SmallLabel"
+text = "DETAILS_NO_RECIPES"
+
+[node name="Crafting" type="VBoxContainer" parent="Body/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="Amount" type="HBoxContainer" parent="Body/Column/Crafting"]
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="MinusButton" type="Button" parent="Body/Column/Crafting/Amount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 34)
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("minus")
+icon_alignment = 1
+script = ExtResource("button")
+is_squashy = true
+
+[node name="Box" type="PanelContainer" parent="Body/Column/Crafting/Amount"]
+custom_minimum_size = Vector2(66, 34)
+theme_type_variation = &"Inset"
+
+[node name="Count" type="Label" parent="Body/Column/Crafting/Amount/Box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+horizontal_alignment = 1
+
+[node name="PlusButton" type="Button" parent="Body/Column/Crafting/Amount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 34)
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("plus")
+icon_alignment = 1
+script = ExtResource("button")
+is_squashy = true
+
+[node name="MaxButton" type="Button" parent="Body/Column/Crafting/Amount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "HAND_MAX"
+script = ExtResource("button")
+is_squashy = true
+
+[node name="CraftButton" type="Button" parent="Body/Column/Crafting"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+auto_translate_mode = 2
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+icon = ExtResource("time")
+script = ExtResource("button")
+is_icon_beside_text = true
+is_squashy = true
+
+[node name="Chrome" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Header" type="MarginContainer" parent="Chrome"]
+offset_left = 2.0
+offset_top = 2.0
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 8
+script = ExtResource("tab")
+
+[node name="Title" type="Label" parent="Chrome/Header"]
+theme_type_variation = &"PanelTitle"
+text = "DETAILS_TITLE"
+
+[node name="Rim" type="Panel" parent="Chrome"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_type_variation = &"PanelRim"
+
+[node name="Pointer" type="Control" parent="Chrome"]
+unique_name_in_owner = true
+offset_left = -11.0
+offset_right = 5.0
+offset_bottom = 28.0
+mouse_filter = 2
+script = ExtResource("pointer")
+fill = Color(0.173, 0.149, 0.337, 1)
+line = Color(0.796, 0.722, 1, 1)

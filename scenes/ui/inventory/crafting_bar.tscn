@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://s2wke47eylcv"]
+
+[ext_resource type="Script" path="res://scenes/ui/inventory/crafting_bar.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/alert.svg" id="alert"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="button"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/close.svg" id="close"]
+[ext_resource type="Script" path="res://scenes/ui/kit/panel_frame.gd" id="frame"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="icon"]
+[ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="meter"]
+
+[node name="CraftingBar" type="PanelContainer"]
+theme_type_variation = &"BarePanel"
+script = ExtResource("1")
+
+[node name="Frame" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("frame")
+
+[node name="Body" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="Row" type="HBoxContainer" parent="Body"]
+theme_override_constants/separation = 12
+
+[node name="Icon" parent="Body/Row" instance=ExtResource("icon")]
+unique_name_in_owner = true
+
+[node name="Middle" type="VBoxContainer" parent="Body/Row"]
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Head" type="HBoxContainer" parent="Body/Row/Middle"]
+theme_override_constants/separation = 6
+
+[node name="Alert" type="TextureRect" parent="Body/Row/Middle/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+mouse_filter = 2
+texture = ExtResource("alert")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Body/Row/Middle/Head"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+text_overrun_behavior = 3
+
+[node name="Progress" type="HBoxContainer" parent="Body/Row/Middle"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Meter" type="Control" parent="Body/Row/Middle/Progress"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+script = ExtResource("meter")
+
+[node name="Percent" type="Label" parent="Body/Row/Middle/Progress"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="Advice" type="Label" parent="Body/Row/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_constants/line_spacing = -2
+autowrap_mode = 3
+
+[node name="Queue" type="VBoxContainer" parent="Body/Row"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="Body/Row/Queue"]
+theme_type_variation = &"SmallLabel"
+text = "HAND_IN_QUEUE"
+horizontal_alignment = 1
+
+[node name="Pill" type="PanelContainer" parent="Body/Row/Queue"]
+size_flags_horizontal = 4
+theme_type_variation = &"CardPill"
+
+[node name="Waiting" type="Label" parent="Body/Row/Queue/Pill"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+
+[node name="CancelButton" type="Button" parent="Body/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 32)
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+tooltip_text = "HAND_CANCEL"
+icon = ExtResource("close")
+icon_alignment = 1
+script = ExtResource("button")
+is_squashy = true

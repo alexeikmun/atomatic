@@ -25,6 +25,7 @@ var goals: GoalTracker
 var research: ResearchSim
 ## What the alien carries.
 var inventory: Inventory
+var hand: HandCrafter
 ## Whether machines can be linked. Research will turn this on.
 var tubes_unlocked: bool
 var tick_count: int = 0
@@ -46,6 +47,8 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	shop = Shop.new(wallet)
 	goals = GoalTracker.new(config.goals, config.max_small_goals)
 	inventory = Inventory.new(config)
+	hand = HandCrafter.new(config, inventory)
+	hand.crafted.connect(goals.on_crafted)
 	research = ResearchSim.new(config.research, wallet, shop, config.ticks_per_second)
 	research.levels_changed.connect(_apply_research)
 	tubes_unlocked = config.tubes_unlocked
@@ -65,6 +68,7 @@ func advance(frame_seconds: float) -> void:
 func step() -> void:
 	tick_count += 1
 	research.tick()
+	hand.tick()
 	for machine: SimMachine in _machines:
 		machine.tick()
 	for link: LinkSim in _links.duplicate():
@@ -153,6 +157,16 @@ func remove_link(link: LinkSim) -> void:
 	link.close()
 	link_closed.emit(link)
 	_remove_if_done(link)
+
+
+## Throws away one stack of the inventory. Returns how many are gone.
+func discard(slot_index: int) -> int:
+	var stack: InventorySlot = inventory.slot(slot_index)
+	if stack == null or stack.is_empty():
+		return 0
+	var amount: int = stack.amount
+	stack.remove(stack.item_id, amount)
+	return amount
 
 
 ## Sells up to the given amount of one item from the inventory. Returns the
@@ -267,6 +281,7 @@ func save_state() -> Dictionary:
 		"rng_state": str(_rng.state),
 		"wallet": wallet.save_state(),
 		"inventory": inventory.save_state(),
+		"hand": hand.save_state(),
 		"tubes_unlocked": tubes_unlocked,
 		"goals": goals.save_state(),
 		"research": research.save_state(),
@@ -285,6 +300,7 @@ func load_state(data: Dictionary) -> void:
 		_rng.state = rng_state.to_int()
 	wallet.load_state(SaveReader.get_dictionary(data, "wallet"))
 	inventory.load_state(SaveReader.get_dictionaries(data, "inventory"))
+	hand.load_state(SaveReader.get_dictionary(data, "hand"))
 	tubes_unlocked = SaveReader.get_bool(data, "tubes_unlocked", tubes_unlocked)
 	goals.load_state(SaveReader.get_dictionary(data, "goals"))
 	# Before the machines, because their contents may only fit with it.

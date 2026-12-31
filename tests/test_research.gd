@@ -48,14 +48,14 @@ func test_numbers_from_the_design() -> void:
 					"%s %d" % [node_id, level + 1])
 
 
-func test_needs_both_machines_first() -> void:
+func test_needs_a_generator_first() -> void:
 	var simulation: Simulation = empty_simulation()
 	check_equal(simulation.research.start(STORAGE), Result.LOCKED, "with 500 coins, no machines")
-	_check_coins(simulation.wallet.coins, 500, "so the first machines stay affordable")
-	simulation.build(GENERATOR, Vector2i(1, 1), 0, ALIEN)
-	check_equal(simulation.research.missing_machines().size(), 1, "one is missing")
-	check_equal(simulation.research.check(STORAGE), Result.LOCKED, "one is not enough")
+	_check_coins(simulation.wallet.coins, 500, "so the first generator stays affordable")
 	simulation.build(ASSEMBLER, Vector2i(6, 1), 0, ALIEN)
+	check_equal(simulation.research.check(STORAGE), Result.LOCKED, "an assembler is not enough")
+	simulation.build(GENERATOR, Vector2i(1, 1), 0, ALIEN)
+	check(simulation.research.missing_machines().is_empty(), "nothing is missing")
 	check_equal(simulation.research.check(STORAGE), Result.NOT_ENOUGH_COINS, "now only coins")
 
 

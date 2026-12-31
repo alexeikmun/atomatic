@@ -8,7 +8,6 @@
 [ext_resource type="Resource" path="res://data/research/nodes/flavor_control.tres" id="flavor_control"]
 [ext_resource type="Resource" path="res://data/research/nodes/gluon_binding.tres" id="gluon_binding"]
 [ext_resource type="Resource" path="res://data/research/tabs/logistics.tres" id="logistics"]
-[ext_resource type="Resource" path="res://data/machines/nucleon_assembler.tres" id="nucleon_assembler"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_clusters.tres" id="quark_clusters"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_flow.tres" id="quark_flow"]
 [ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="quark_generator"]
@@ -20,4 +19,4 @@
 script = ExtResource("1")
 tabs = Array[ExtResource("2")]([ExtResource("subatomic"), ExtResource("logistics")])
 nodes = Array[ExtResource("3")]([ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("quark_tubes")])
-required_machines = Array[ExtResource("4")]([ExtResource("quark_generator"), ExtResource("nucleon_assembler")])
+required_machines = Array[ExtResource("4")]([ExtResource("quark_generator")])

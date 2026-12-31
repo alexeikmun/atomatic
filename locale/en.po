@@ -44,7 +44,7 @@ msgid "SYMBOL_QUARK_DOWN"
 msgstr "d"
 
 msgid "SYMBOL_PROTON"
-msgstr "p+"
+msgstr "p"
 
 msgid "SYMBOL_NEUTRON"
 msgstr "n"
@@ -413,3 +413,96 @@ msgstr "The last save was damaged, so an older one was loaded."
 
 msgid "SAVE_UNREADABLE"
 msgstr "The saved game could not be read. It was kept aside and a new one started."
+
+# Item details.
+msgid "ITEM_QUARK_UP_INFO"
+msgstr "Lighter than down. Never stops mentioning it."
+
+msgid "ITEM_QUARK_DOWN_INFO"
+msgstr "Heavier than up. Complains more."
+
+msgid "ITEM_PROTON_INFO"
+msgstr "Two ups and a down. Always positive, which gets tiring."
+
+msgid "ITEM_NEUTRON_INFO"
+msgstr "Two downs and an up. Has no opinion on anything."
+
+msgid "ITEM_ELECTRON_INFO"
+msgstr "Never says where it is. Suspicious."
+
+msgid "DETAILS_TITLE"
+msgstr "Item details"
+
+msgid "DETAILS_OWNED"
+msgstr "Owned: {count}"
+
+msgid "DETAILS_SELLS_FOR"
+msgstr "Sells for {value}"
+
+msgid "DETAILS_NOT_FOR_SALE"
+msgstr "Not for sale"
+
+msgid "DETAILS_USED_IN"
+msgstr "Can be used in"
+
+msgid "DETAILS_NO_RECIPES"
+msgstr "No recipes yet."
+
+msgid "DISCARD"
+msgstr "Discard {count}"
+
+msgid "DISCARD_CONFIRM"
+msgstr "Really discard {count}?"
+
+msgid "RECIPE_LOCKED"
+msgstr "???"
+
+msgid "HAND_OWNED_NEEDED"
+msgstr "{owned}/{needed}"
+
+msgid "HAND_MAX"
+msgstr "Max"
+
+# {time} is a duration.
+msgid "HAND_CRAFT"
+msgstr "Craft ({time})"
+
+msgid "MINUTES_SECONDS"
+msgstr "{minutes} min {seconds} s"
+
+msgid "HAND_NEEDS_MACHINE"
+msgstr "This cannot be made by hand."
+
+msgid "HAND_RESERVED"
+msgstr "The units in the queue need these."
+
+msgid "HAND_QUEUE_FULL"
+msgstr "The queue is full."
+
+# Crafting bar.
+msgid "HAND_CRAFTING"
+msgstr "Crafting: {item}"
+
+msgid "HAND_IN_QUEUE"
+msgstr "In queue"
+
+msgid "HAND_WAITING"
+msgstr "+ x{count}"
+
+msgid "HAND_CANCEL"
+msgstr "Cancel the units in the queue"
+
+msgid "HAND_RAN_OUT"
+msgstr "Crafting stopped. Missing: {items}"
+
+msgid "HAND_FULL"
+msgstr "Inventory full"
+
+msgid "HAND_FULL_SELL"
+msgstr "Sell something at the Exchange Tube to make room."
+
+msgid "HAND_FULL_DEPOSIT"
+msgstr "Put quarks in a Nucleon Assembler, or select a stack and discard it."
+
+msgid "HAND_FULL_DISCARD"
+msgstr "Select a stack of quarks and discard it to make room."

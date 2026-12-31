@@ -5,9 +5,11 @@
 [ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/craft_panel.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/generator_panel.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory/inventory_panel.tscn" id="6"]
 [ext_resource type="Script" path="res://scenes/ui/kit/item_flights.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory/crafting_bar.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory/item_details.tscn" id="10"]
 
 [node name="PanelLayer" type="Control"]
 anchors_preset = 15
@@ -42,7 +44,20 @@ unique_name_in_owner = true
 [node name="GeneratorPanel" parent="Row" instance=ExtResource("5")]
 unique_name_in_owner = true
 
-[node name="InventoryPanel" parent="Row" instance=ExtResource("6")]
+[node name="Bag" type="VBoxContainer" parent="Row"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="InventoryPanel" parent="Row/Bag" instance=ExtResource("6")]
+unique_name_in_owner = true
+
+[node name="CraftingBar" parent="Row/Bag" instance=ExtResource("9")]
+unique_name_in_owner = true
+
+[node name="ItemDetails" parent="." instance=ExtResource("10")]
 unique_name_in_owner = true
 
 [node name="ItemFlights" type="Control" parent="."]
