@@ -303,8 +303,11 @@ msgstr "Research"
 msgid "RESEARCH_TAB_SUBATOMIC"
 msgstr "Subatomic"
 
-msgid "RESEARCH_TAB_LOGISTICS"
+msgid "RESEARCH_LOGISTICS"
 msgstr "Logistics"
+
+msgid "RESEARCH_LOGISTICS_INFO"
+msgstr "Things that move without your hands. The ship's notes end here. The rest looks chewed."
 
 msgid "RESEARCH_QUARK_GENERATOR_INFO"
 msgstr "Unlocks the Quark Generator in Facilities. No more digging for every quark."
@@ -396,8 +399,12 @@ msgstr "{value} s"
 msgid "RESEARCH_UNKNOWN"
 msgstr "???"
 
-msgid "RESEARCH_UNKNOWN_INFO"
-msgstr "The ship's notes end here. The rest looks chewed."
+msgid "RESEARCH_TYPE_FACILITY"
+msgstr "Facility"
+
+# {level} is the text of RESEARCH_LEVEL.
+msgid "RESEARCH_TYPE_UPGRADE"
+msgstr "Upgrade · {level}"
 
 msgid "RESEARCH_LEVEL"
 msgstr "LVL {level}/{max}"
@@ -405,6 +412,9 @@ msgstr "LVL {level}/{max}"
 # On a tube between two nodes
 msgid "RESEARCH_NEEDS_LEVEL"
 msgstr "LVL {level}"
+
+msgid "RESEARCH_NEEDS_UNLOCK"
+msgstr "Needs {name}"
 
 msgid "RESEARCH_NEEDS_NODE"
 msgstr "Needs {name} LVL {level}"

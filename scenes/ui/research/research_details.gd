@@ -17,7 +17,7 @@ var node: ResearchNodeDef
 var _research: ResearchSim
 
 @onready var _name: Label = %Name
-@onready var _level: Label = %Level
+@onready var _type: Label = %Type
 @onready var _icon: TextureRect = %Icon
 @onready var _info: Label = %Info
 @onready var _effects: GridContainer = %Effects
@@ -58,12 +58,11 @@ func refresh() -> void:
 		return
 	var is_active: bool = _research.active == node
 	var is_complete: bool = _research.is_complete(node)
-	_name.text = node.name_key if node.is_known else &"RESEARCH_UNKNOWN"
-	_level.text = ResearchText.level(_research.level_of(node.id), node.max_level)
-	_level.visible = node.is_known
+	_name.text = node.name_key
+	_type.text = ResearchText.type(node, _research.level_of(node.id))
 	_icon.texture = node.icon
 	_icon.self_modulate = Color.WHITE if node.is_known else _OUTLINE_COLOR
-	_info.text = node.description_key if node.is_known else &"RESEARCH_UNKNOWN_INFO"
+	_info.text = node.description_key
 	_show_effects(is_complete)
 	_show_needs(is_complete or is_active)
 	_cost_box.visible = node.is_known and not is_complete and not is_active
@@ -99,7 +98,9 @@ func _show_needs(is_hidden: bool) -> void:
 		return
 	for requirement: ResearchRequirement in node.requirements:
 		var needed: ResearchNodeDef = _research.tree.find_node(requirement.node_id)
-		_add_need(tr(&"RESEARCH_NEEDS_NODE").format({
+		var key: StringName = &"RESEARCH_NEEDS_NODE" if needed.shows_levels() \
+				else &"RESEARCH_NEEDS_UNLOCK"
+		_add_need(tr(key).format({
 			"name": tr(needed.name_key), "level": requirement.level,
 		}), _research.is_met(requirement))
 

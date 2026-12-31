@@ -38,6 +38,7 @@ inventory_slots = 10
 tubes_unlocked = false
 tube = ExtResource("14_tube")
 max_small_goals = 3
+debug_coins = 10000.0
 items = Array[ExtResource("6_qkoce")]([ExtResource("7_rlq72"), ExtResource("8_g77pd"), ExtResource("9_n4e23"), ExtResource("10_0b6me"), ExtResource("11_e2uw2")])
 recipes = Array[ExtResource("20")]([ExtResource("21"), ExtResource("22")])
 hand_queue_limit = 99

@@ -31,7 +31,7 @@ var _research: ResearchSim
 
 @onready var _icon: TextureRect = %Icon
 @onready var _name: Label = %Name
-@onready var _level: Label = %Level
+@onready var _type: Label = %Type
 @onready var _mark: TextureRect = %Mark
 @onready var _price_box: Control = %PriceBox
 @onready var _price: Label = %Price
@@ -58,7 +58,7 @@ func show_node(new_node: ResearchNodeDef, research: ResearchSim) -> void:
 	node = new_node
 	_research = research
 	_icon.texture = node.icon
-	_name.text = node.name_key if node.is_known else &"RESEARCH_UNKNOWN"
+	_name.text = node.name_key
 	refresh()
 
 
@@ -71,10 +71,9 @@ func refresh() -> void:
 	theme_type_variation = _STYLES[state]
 	var is_dim: bool = state == State.TOO_EXPENSIVE or state == State.LOCKED
 	_icon.self_modulate = _OUTLINE_COLOR if state == State.UNKNOWN else Color.WHITE
-	for part: CanvasItem in [_icon, _name, _level, _coin]:
+	for part: CanvasItem in [_icon, _name, _type, _coin]:
 		part.modulate.a = _DIMMED if is_dim else 1.0
-	_level.text = ResearchText.level(_research.level_of(node.id), node.max_level)
-	_level.visible = node.is_known
+	_type.text = ResearchText.type(node, _research.level_of(node.id))
 	_price.text = NumberFormatter.format(_research.next_cost(node))
 	_price.add_theme_color_override(&"font_color",
 			_EXPENSIVE_COLOR if state == State.TOO_EXPENSIVE else _PRICE_COLOR)

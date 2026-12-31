@@ -21,3 +21,9 @@ extends Resource
 @export var seconds: float = 0.0
 @export var requirements: Array[ResearchRequirement] = []
 @export var effects: Array[ResearchEffectDef] = []
+
+
+## Whether to tell the player about levels. Unlocking a machine has none: a
+## better one is another node, its next tier.
+func shows_levels() -> bool:
+	return is_known and not effects.is_empty()

@@ -28,6 +28,7 @@ func _ready() -> void:
 	if get_tree().get_script() == null:
 		get_tree().auto_accept_quit = false
 		start_saving(_chosen_path())
+		_give_debug_coins()
 
 
 ## Saves first, so nothing that happens afterwards can lose the game.
@@ -87,6 +88,7 @@ func start_new_game() -> bool:
 			save_problem_found.emit(&"NEW_GAME_FAILED")
 			return false
 	simulation = Simulation.new(CONFIG, randi())
+	_give_debug_coins()
 	load_problem = &""
 	save()
 	return true
@@ -103,6 +105,15 @@ func save() -> void:
 	if error != OK and not _is_failing:
 		save_problem_found.emit(&"SAVE_FAILED")
 	_is_failing = error != OK
+
+
+## Not for tests and other scripts, which count on a real new game.
+func _give_debug_coins() -> void:
+	if not OS.is_debug_build() or not is_inside_tree() or get_tree().get_script() != null:
+		return
+	var wanted: BigNumber = BigNumber.from_float(CONFIG.debug_coins)
+	if not simulation.wallet.can_afford(wanted):
+		simulation.wallet.earn(wanted.minus(simulation.wallet.coins))
 
 
 func _chosen_path() -> String:

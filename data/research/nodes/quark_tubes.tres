@@ -8,8 +8,9 @@
 [resource]
 script = ExtResource("1")
 id = &"quark_tubes"
-name_key = &"RESEARCH_QUARK_TUBES"
-description_key = &"RESEARCH_QUARK_TUBES_INFO"
+name_key = &"RESEARCH_LOGISTICS"
+description_key = &"RESEARCH_LOGISTICS_INFO"
 icon = ExtResource("icon")
-tab_id = &"logistics"
+tab_id = &"subatomic"
+position = Vector2(0, 3)
 is_known = false

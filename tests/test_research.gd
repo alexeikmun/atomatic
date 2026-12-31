@@ -32,6 +32,12 @@ func _does_something(node: ResearchNodeDef) -> bool:
 			func(offer: ShopOfferDef) -> bool: return offer.machine.needed_research == node.id)
 
 
+func test_only_upgrades_show_levels() -> void:
+	for node: ResearchNodeDef in CONFIG.research.nodes:
+		var is_machine: bool = CONFIG.find_offer(node.id) != null
+		check_equal(node.shows_levels(), node.is_known and not is_machine, "%s" % node.id)
+
+
 func test_numbers_from_the_design() -> void:
 	# Cost of each level, then the seconds.
 	var expected: Dictionary[StringName, Array] = {

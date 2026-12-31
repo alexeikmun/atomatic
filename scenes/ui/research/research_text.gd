@@ -44,5 +44,14 @@ static func level(current: int, highest: int) -> String:
 	return _tr(&"RESEARCH_LEVEL").format({"level": current, "max": highest})
 
 
+## What kind of research it is, and the level if it has any.
+static func type(node: ResearchNodeDef, current_level: int) -> String:
+	if not node.is_known:
+		return _tr(&"RESEARCH_UNKNOWN")
+	if not node.shows_levels():
+		return _tr(&"RESEARCH_TYPE_FACILITY")
+	return _tr(&"RESEARCH_TYPE_UPGRADE").format({"level": level(current_level, node.max_level)})
+
+
 static func _tr(key: StringName) -> String:
 	return TranslationServer.translate(key)

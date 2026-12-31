@@ -65,6 +65,7 @@ offset_right = -8.0
 offset_bottom = 104.0
 mouse_filter = 2
 theme_override_constants/separation = -3
+alignment = 1
 
 [node name="Name" type="Label" parent="Text"]
 unique_name_in_owner = true
@@ -72,7 +73,7 @@ theme_type_variation = &"StrongLabel"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Level" type="Label" parent="Text"]
+[node name="Type" type="Label" parent="Text"]
 unique_name_in_owner = true
 auto_translate_mode = 2
 theme_type_variation = &"SmallLabel"

@@ -1,6 +1,6 @@
 class_name FlaskIcon
 extends TextureRect
-## The research flask, with bubbles that rise faster while it is busy.
+## The research flask, with rising bubbles.
 
 ## The size the picture was drawn for.
 const _DRAWN_SIZE: float = 34.0
@@ -16,7 +16,11 @@ const _BURST_FROM: Vector2 = Vector2(17.0, 4.0)
 const _BURST_RISE: float = 34.0
 const _BURST_COLOR: Color = Color(0.55, 0.95, 1.0)
 
-var is_busy: bool = false
+## Off while it shows another picture.
+var is_bubbling: bool = true:
+	set(value):
+		is_bubbling = value
+		queue_redraw()
 
 var _time: float = 0.0
 var _burst_age: float = INF
@@ -29,14 +33,14 @@ func burst() -> void:
 
 func _process(delta: float) -> void:
 	if is_visible_in_tree():
-		_time += delta * (0.9 if is_busy else 0.3)
+		_time += delta * 0.3
 		_burst_age += delta
 		queue_redraw()
 
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * size.y / _DRAWN_SIZE)
-	for i: int in _BUBBLES:
+	for i: int in _BUBBLES if is_bubbling else 0:
 		var age: float = fposmod(_time + float(i) / _BUBBLES, 1.0)
 		# They sway, but less in the narrow neck.
 		var sway: float = sin(age * 9.0 + i * 2.0) * lerpf(5.0, 1.6, minf(age * 2.0, 1.0))

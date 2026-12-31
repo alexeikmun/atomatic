@@ -6,6 +6,9 @@ extends Resource
 ## Longest frame the simulation catches up on, so a freeze cannot snowball.
 @export var max_catch_up_seconds: float = 0.0
 @export var starting_coins: float = 0.0
+## Debug builds always start with at least this many coins, also when they
+## continue a saved game. 0 turns it off.
+@export var debug_coins: float = 0.0
 ## Inventory slots at the start of a game.
 @export var inventory_slots: int = 0
 ## Whether new games can link machines with tubes.
