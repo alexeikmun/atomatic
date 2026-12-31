@@ -1726,6 +1726,36 @@ corner_detail = 12
 shadow_color = Color(0.030, 0.020, 0.080, 0.500)
 shadow_size = 6
 
+[sub_resource type="StyleBoxFlat" id="goal_box"]
+bg_color = Color(0.070, 0.060, 0.140, 0.550)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.804, 0.737, 0.969, 1.000)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 8
+shadow_color = Color(0.070, 0.060, 0.140, 0.900)
+shadow_size = 2
+
+[sub_resource type="StyleBoxFlat" id="goal_box_done"]
+bg_color = Color(0.110, 0.240, 0.220, 0.900)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.490, 0.941, 0.659, 1.000)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 8
+shadow_color = Color(0.070, 0.060, 0.140, 0.900)
+shadow_size = 2
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -2092,3 +2122,10 @@ LockButton/styles/disabled = SubResource("lock")
 LockButton/styles/focus = SubResource("empty")
 PickerBox/base_type = &"PanelContainer"
 PickerBox/styles/panel = SubResource("picker")
+GoalBox/base_type = &"Panel"
+GoalBox/styles/panel = SubResource("goal_box")
+GoalBoxDone/base_type = &"Panel"
+GoalBoxDone/styles/panel = SubResource("goal_box_done")
+TopSection/base_type = &"SectionLabel"
+TopSection/colors/font_outline_color = Color(0.07, 0.06, 0.14, 1)
+TopSection/constants/outline_size = 6

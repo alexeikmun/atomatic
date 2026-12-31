@@ -40,6 +40,17 @@ func current() -> GoalDef:
 	return null
 
 
+## The goals to show together: groups of this many in the order of the data, the
+## first group that is not finished. The last one is filled up with goals that
+## came before. Empty when all are done.
+func page(size: int) -> Array[GoalDef]:
+	var next: int = _goals.find(current())
+	if next < 0 or size <= 0:
+		return []
+	var start: int = mini(next - next % size, maxi(0, _goals.size() - size))
+	return _goals.slice(start, start + size)
+
+
 ## Unfinished small goals to show, up to the limit.
 func small_goals() -> Array[GoalDef]:
 	var result: Array[GoalDef] = []

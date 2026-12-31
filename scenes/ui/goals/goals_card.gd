@@ -1,21 +1,18 @@
 class_name GoalsCard
-extends PanelContainer
-## Shows the current goal and its progress. A finished goal stays for a moment
-## with a check mark before the next one comes.
+extends VBoxContainer
+## Shows a few goals at once, with a check on the ones that are done. When all of
+## them are done, they stay for a moment before the next ones come.
 
 const _DONE_SECONDS: float = 1.6
 
-var _goals: GoalTracker
-## The goal on the card, or null.
-var _shown: GoalDef = null
-var _is_celebrating: bool = false
+@export var row_scene: PackedScene
+## How many goals are shown at once.
+@export var row_count: int = 3
 
-@onready var _text: Label = %Text
-@onready var _progress: Control = %Progress
-@onready var _meter: MeterBar = %Meter
-@onready var _count: Label = %Count
-@onready var _title: Label = %Title
-@onready var _mark: TextureRect = %Mark
+var _goals: GoalTracker
+var _shown: Array[GoalDef] = []
+
+@onready var _rows: VBoxContainer = %Rows
 
 
 func _ready() -> void:
@@ -23,7 +20,7 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _shown != null:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh()
 
 
@@ -31,45 +28,47 @@ func bind(simulation: Simulation) -> void:
 	_goals = simulation.goals
 	_goals.progressed.connect(_on_progressed)
 	_goals.completed.connect(_on_completed)
-	_show_current()
+	_show_page()
 
 
-func _show_current() -> void:
-	_is_celebrating = false
-	_shown = _goals.current()
-	visible = _shown != null
-	if visible:
-		_refresh()
+func _show_page() -> void:
+	_shown = _goals.page(row_count)
+	visible = not _shown.is_empty()
+	for row: Node in _rows.get_children():
+		_rows.remove_child(row)
+		row.queue_free()
+	for goal: GoalDef in _shown:
+		_rows.add_child(row_scene.instantiate())
+	_refresh()
 
 
 func _refresh() -> void:
-	var done: int = _goals.progress(_shown)
-	_title.text = tr(&"GOAL_DONE") if _is_celebrating else tr(&"GOAL_TITLE")
-	_mark.visible = _is_celebrating
-	_text.text = tr(_shown.text_key)
-	_progress.visible = _shown.amount > 1
-	_meter.progress = float(done) / _shown.amount
-	_count.text = tr(&"COUNT_OF_CAPACITY").format({"count": done, "capacity": _shown.amount})
-	reset_size()
+	for i: int in _shown.size():
+		_row(i).show_goal(_shown[i], _goals.progress(_shown[i]))
+	# Only once the texts know their width, and so how many lines they need.
+	reset_size.call_deferred()
+
+
+func _row(index: int) -> GoalRow:
+	return _rows.get_child(index) as GoalRow
 
 
 func _on_progressed(goal: GoalDef) -> void:
-	if goal == _shown:
+	if _shown.has(goal):
 		_refresh()
 
 
 func _on_completed(goal: GoalDef) -> void:
-	if goal != _shown:
+	if not _shown.has(goal):
 		return
-	_is_celebrating = true
-	_refresh()
-	UiMotion.bump(self)
-	var tween: Tween = create_tween()
-	tween.tween_interval(_DONE_SECONDS)
-	tween.tween_callback(_show_next)
+	_row(_shown.find(goal)).celebrate()
+	if _shown.all(_goals.is_complete):
+		var tween: Tween = create_tween()
+		tween.tween_interval(_DONE_SECONDS)
+		tween.tween_callback(_show_next)
 
 
 func _show_next() -> void:
-	_show_current()
+	_show_page()
 	if visible:
-		UiMotion.bump(self)
+		UiMotion.pop_in(self)

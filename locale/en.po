@@ -78,10 +78,7 @@ msgid "GOAL_SELL_PARTICLES"
 msgstr "Sell 5 particles to the trader. He will complain about each one."
 
 msgid "GOAL_TITLE"
-msgstr "Goal"
-
-msgid "GOAL_DONE"
-msgstr "Goal done!"
+msgstr "Goals"
 
 # {value} is a number such as 12.5
 msgid "NUMBER_THOUSANDS"

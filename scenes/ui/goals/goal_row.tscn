@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/goals/goal_row.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/done.svg" id="2"]
+
+[node name="GoalRow" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+script = ExtResource("1")
+
+[node name="Box" type="Panel" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"GoalBox"
+
+[node name="Mark" type="TextureRect" parent="Box"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_type_variation = &"TopStrong"
+theme_override_constants/line_spacing = -1
+autowrap_mode = 3
+
+[node name="Count" type="Label" parent="."]
+unique_name_in_owner = true
+size_flags_vertical = 0
+auto_translate_mode = 2
+theme_type_variation = &"TopStrong"

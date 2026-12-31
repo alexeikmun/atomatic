@@ -52,6 +52,25 @@ func test_one_goal_at_a_time() -> void:
 	check(simulation.goals.current() == null, "none when all are done")
 
 
+func test_goals_come_in_groups() -> void:
+	var goals: GoalTracker = empty_simulation().goals
+	var all: Array[GoalDef] = CONFIG.goals
+	var done: Dictionary = {}
+	check_equal(goals.page(3), all.slice(0, 3), "the first three")
+	for i: int in all.size():
+		# A group stays until all of it is done, and the last one is full too.
+		var start: int = mini(i - i % 3, all.size() - 3)
+		check_equal(goals.page(3), all.slice(start, start + 3), "%d done" % i)
+		check(goals.page(3).has(goals.current()), "%d done: with the current one" % i)
+		done[String(all[i].id)] = all[i].amount
+		goals.load_state(done)
+	check(goals.page(3).is_empty(), "none when all are done")
+	goals.load_state({String(all[1].id): all[1].amount, String(all[4].id): all[4].amount})
+	check_equal(goals.page(3), all.slice(0, 3), "one done early stays in its place")
+	check(goals.is_complete(goals.page(3)[1]), "and can be checked")
+	check_equal(goals.page(99).size(), all.size(), "never more than there are")
+
+
 func test_small_goal_limit() -> void:
 	var config: GameConfig = editable_config()
 	config.max_small_goals = 2
