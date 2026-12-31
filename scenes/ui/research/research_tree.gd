@@ -54,14 +54,16 @@ func refresh(is_animated: bool) -> void:
 		link.show_met(_research.is_met(link.requirement), is_animated)
 
 
-## Light runs from a finished node through its tubes.
-func celebrate(node: ResearchNodeDef) -> void:
+## Light runs from a finished node through its tubes. False if it is not in this
+## tab.
+func celebrate(node: ResearchNodeDef) -> bool:
 	if not _cards.has(node.id):
-		return
-	UiMotion.bump(_cards[node.id])
+		return false
+	_cards[node.id].celebrate()
 	for link: ResearchLink in _links:
 		if link.requirement.node_id == node.id:
 			link.pulse()
+	return true
 
 
 func _add_card(node: ResearchNodeDef) -> void:

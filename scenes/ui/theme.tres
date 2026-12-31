@@ -1806,6 +1806,73 @@ corner_radius_bottom_left = 16
 shadow_color = Color(0.4, 0.95, 1, 0.55)
 shadow_size = 12
 
+[sub_resource type="StyleBoxFlat" id="notice_card"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.145, 0.137, 0.251, 0.970)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.360, 0.910, 1.000, 0.850)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 10
+shadow_color = Color(0.030, 0.020, 0.080, 0.450)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="notice_bar"]
+bg_color = Color(0.070, 0.065, 0.140, 1.000)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 10
+
+[sub_resource type="StyleBoxFlat" id="notice_bar_fill"]
+bg_color = Color(0.360, 0.910, 1.000, 1.000)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 10
+
+[sub_resource type="StyleBoxFlat" id="count_badge"]
+content_margin_left = 7.0
+content_margin_top = 1.0
+content_margin_right = 7.0
+content_margin_bottom = 1.0
+bg_color = Color(0.360, 0.910, 1.000, 1.000)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.110, 0.094, 0.220, 1.000)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 10
+
+[sub_resource type="StyleBoxFlat" id="glow_pulse"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.700, 0.970, 1.000, 1.000)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 10
+shadow_color = Color(0.360, 0.910, 1.000, 0.550)
+shadow_size = 16
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -2188,3 +2255,13 @@ GoalBoxDone/styles/panel = SubResource("goal_box_done")
 TopSection/base_type = &"SectionLabel"
 TopSection/colors/font_outline_color = Color(0.07, 0.06, 0.14, 1)
 TopSection/constants/outline_size = 6
+NoticeCard/base_type = &"PanelContainer"
+NoticeCard/styles/panel = SubResource("notice_card")
+NoticeHeading/base_type = &"SmallLabel"
+NoticeHeading/colors/font_color = Color(0.36, 0.91, 1, 1)
+NoticeBar/styles/background = SubResource("notice_bar")
+NoticeBar/styles/fill = SubResource("notice_bar_fill")
+CountBadge/base_type = &"PanelContainer"
+CountBadge/styles/panel = SubResource("count_badge")
+GlowPulse/base_type = &"Panel"
+GlowPulse/styles/panel = SubResource("glow_pulse")

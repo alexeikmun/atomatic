@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://scenes/ui/kit/header_tab.gd" id="tab"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/time_dark.svg" id="time"]
 
-[node name="ItemDetails" type="PanelContainer"]
+[node name="ItemDetails" type="PanelContainer" groups=["keep_clear"]]
 custom_minimum_size = Vector2(312, 0)
 theme_type_variation = &"BarePanel"
 script = ExtResource("1")

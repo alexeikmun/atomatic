@@ -68,12 +68,13 @@ func toggle() -> void:
 		open()
 
 
-func open() -> void:
+## Without a node, it shows what is running, or else what was looked at last.
+func open(node: ResearchNodeDef = null) -> void:
 	if visible:
 		return
 	show()
-	# What is running comes first, then what was looked at last.
-	var node: ResearchNodeDef = _research.active
+	if node == null:
+		node = _research.active
 	if node == null:
 		node = _details.node
 	_show_tab(_tab_of(node) if node != null else _research.tree.tabs[0], node)
@@ -115,7 +116,9 @@ func _on_research_requested(node: ResearchNodeDef) -> void:
 func _on_completed(node: ResearchNodeDef, _level: int) -> void:
 	if visible:
 		_refresh()
-		_tree.celebrate(node)
+		if not _tree.celebrate(node):
+			# It is in another tab.
+			UiMotion.bump(_tabs[_research.tree.tabs.find(_tab_of(node))])
 
 
 ## Selling many things at once still updates it only once.

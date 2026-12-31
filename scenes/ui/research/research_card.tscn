@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/alert.svg" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="5"]
 [ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glow_pulse.tscn" id="glow"]
 
 [node name="ResearchCard" type="Button"]
 custom_minimum_size = Vector2(212, 128)
@@ -129,3 +130,6 @@ size_flags_vertical = 4
 unique_name_in_owner = true
 auto_translate_mode = 2
 theme_type_variation = &"ValueLabel"
+
+[node name="Glow" parent="." instance=ExtResource("glow")]
+unique_name_in_owner = true

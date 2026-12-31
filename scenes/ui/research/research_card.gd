@@ -39,6 +39,7 @@ var _research: ResearchSim
 @onready var _meter: MeterBar = %Meter
 @onready var _percent: Label = %Percent
 @onready var _selection: Control = %Selection
+@onready var _glow: GlowPulse = %Glow
 
 
 func _ready() -> void:
@@ -83,6 +84,12 @@ func refresh() -> void:
 			else &"ResearchPrice"
 	_meter.visible = state == State.ACTIVE
 	_mark.texture = _mark_icon()
+
+
+## It was just finished.
+func celebrate() -> void:
+	UiMotion.bounce(self)
+	_glow.pulse()
 
 
 static func state_of(shown: ResearchNodeDef, research: ResearchSim) -> State:

@@ -103,6 +103,15 @@ func show_research_open(is_open: bool) -> void:
 	_research_button.set_active(is_open)
 
 
+func celebrate_research() -> void:
+	_research_button.celebrate()
+
+
+## How many finished researches the player has not looked at.
+func show_unseen_research(count: int) -> void:
+	_research_button.show_unseen(count)
+
+
 ## Nothing can be built outside.
 func show_outside(is_outside: bool) -> void:
 	_space_button.show_outside(is_outside)

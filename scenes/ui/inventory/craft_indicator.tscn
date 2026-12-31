@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="icon"]
 [ext_resource type="Script" path="res://scenes/ui/kit/progress_ring.gd" id="ring"]
 
-[node name="CraftIndicator" type="Button"]
+[node name="CraftIndicator" type="Button" groups=["keep_clear"]]
 custom_minimum_size = Vector2(62, 62)
 anchors_preset = 3
 anchor_left = 1.0

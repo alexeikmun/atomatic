@@ -8,6 +8,9 @@ const _SQUASH_SCALE: Vector2 = Vector2(1.04, 0.88)
 const _RELEASE_SECONDS: float = 0.18
 const _BUMP_SCALE: float = 1.12
 const _BUMP_SECONDS: float = 0.16
+## Scale and seconds.
+const _BOUNCE: Array[Array] = [[Vector2(1.14, 0.78), 0.08], [Vector2(0.92, 1.16), 0.12],
+		[Vector2(1.04, 0.95), 0.1], [Vector2.ONE, 0.12]]
 
 
 ## Grows and fades in from the bottom center.
@@ -32,6 +35,16 @@ static func release(control: Control) -> void:
 	control.create_tween().tween_property(
 			control, ^"offset_transform_scale", Vector2.ONE, _RELEASE_SECONDS) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## One happy hop: flat, then tall, then normal again.
+static func bounce(control: Control) -> void:
+	control.offset_transform_enabled = true
+	control.offset_transform_pivot_ratio = Vector2(0.5, 1.0)
+	var tween: Tween = control.create_tween()
+	for step: Array in _BOUNCE:
+		tween.tween_property(control, ^"offset_transform_scale", step[0], step[1]) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## A quick beat, for something that just received something.

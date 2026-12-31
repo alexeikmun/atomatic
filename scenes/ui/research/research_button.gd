@@ -1,17 +1,48 @@
 class_name ResearchButton
 extends ToolbarButton
-## Opens the research window. A ring shows the progress of what is running.
+## Opens the research window. A ring shows the progress of what is running, and a
+## badge how many were finished since the player last looked.
 
 const _RING_COLOR: Color = Color(0.36, 0.91, 1.0)
 const _RING_BACK: Color = Color(0.11, 0.1, 0.22, 0.85)
 
 var _research: ResearchSim
 
+## It finished while the toolbar was hidden.
+var _is_celebration_due: bool = false
+
 @onready var _ring: ProgressRing = %Ring
+@onready var _glow: GlowPulse = %Glow
+@onready var _badge: Control = %Badge
+@onready var _unseen: Label = %Unseen
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _is_celebration_due and is_visible_in_tree():
+		celebrate()
 
 
 func bind(research: ResearchSim) -> void:
 	_research = research
+
+
+func celebrate() -> void:
+	_is_celebration_due = not is_visible_in_tree()
+	if _is_celebration_due:
+		return
+	UiMotion.bounce(self)
+	_glow.pulse()
+	(_icon as FlaskIcon).burst()
+
+
+## 0 when all were seen.
+func show_unseen(count: int) -> void:
+	_badge.visible = count > 0
+	_unseen.text = str(count)
+	if count > 0:
+		UiMotion.bump(_badge)
+	else:
+		_is_celebration_due = false
 
 
 ## The bright ring would vanish on the bright fill.

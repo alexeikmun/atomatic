@@ -44,10 +44,5 @@ static func level(current: int, highest: int) -> String:
 	return _tr(&"RESEARCH_LEVEL").format({"level": current, "max": highest})
 
 
-static func completed(node: ResearchNodeDef, new_level: int) -> String:
-	var key: StringName = &"RESEARCH_TOAST_LEVEL" if node.max_level > 1 else &"RESEARCH_TOAST"
-	return _tr(key).format({"name": _tr(node.name_key), "level": new_level})
-
-
 static func _tr(key: StringName) -> String:
 	return TranslationServer.translate(key)

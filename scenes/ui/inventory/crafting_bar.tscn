@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="icon"]
 [ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="meter"]
 
-[node name="CraftingBar" type="PanelContainer"]
+[node name="CraftingBar" type="PanelContainer" groups=["keep_clear"]]
 theme_type_variation = &"BarePanel"
 script = ExtResource("1")
 

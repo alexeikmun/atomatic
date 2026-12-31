@@ -3,6 +3,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/visit_counter.tscn" id="visit"]
 [ext_resource type="AudioStream" path="res://scenes/main/music/ship_theme.ogg" id="music"]
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/main/music.gd" id="music_script"]
+[ext_resource type="Script" path="res://scenes/ui/research/research_moment.gd" id="moment"]
+[ext_resource type="AudioStream" path="res://scenes/ui/research/research_done.wav" id="chime"]
+[ext_resource type="PackedScene" path="res://scenes/ui/notices/notice_stack.tscn" id="notices"]
 [ext_resource type="Script" path="res://scenes/main/follow_camera.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ship/ship_room.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
@@ -116,9 +120,22 @@ forbidden = ExtResource("44")
 unique_name_in_owner = true
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
 stream = ExtResource("music")
 volume_db = -12.0
 autoplay = true
+script = ExtResource("music_script")
+
+[node name="ResearchMoment" type="AudioStreamPlayer" parent="." node_paths=PackedStringArray("music", "toolbar", "window", "stack")]
+unique_name_in_owner = true
+stream = ExtResource("chime")
+volume_db = -5.0
+max_polyphony = 2
+script = ExtResource("moment")
+music = NodePath("../Music")
+toolbar = NodePath("../UI/BuildToolbar")
+window = NodePath("../UI/ResearchWindow")
+stack = NodePath("../UI/NoticeStack")
 
 [node name="UI" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
@@ -148,6 +165,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="SaleReceipt" parent="UI" instance=ExtResource("67")]
+unique_name_in_owner = true
+
+[node name="NoticeStack" parent="UI" instance=ExtResource("notices")]
 unique_name_in_owner = true
 
 [node name="Airlock" parent="UI" instance=ExtResource("66")]

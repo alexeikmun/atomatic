@@ -25,6 +25,7 @@ extends Resource
 @export var research: ResearchTreeDef
 @export var space: SpaceDef
 @export var trader: TraderDef
+@export var notices: NoticeDef
 
 
 ## Null if the ID is unknown.

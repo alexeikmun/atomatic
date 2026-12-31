@@ -10,7 +10,7 @@
 color = Color(0.365, 0.314, 0.627, 1)
 thickness = 2
 
-[node name="SaleReceipt" type="PanelContainer"]
+[node name="SaleReceipt" type="PanelContainer" groups=["keep_clear"]]
 custom_minimum_size = Vector2(270, 0)
 anchors_preset = 1
 anchor_left = 1.0

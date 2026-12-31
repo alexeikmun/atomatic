@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/ui/build/build_details.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="2"]
 
-[node name="BuildDetails" type="PanelContainer"]
+[node name="BuildDetails" type="PanelContainer" groups=["keep_clear"]]
 custom_minimum_size = Vector2(250, 0)
 mouse_filter = 2
 theme_type_variation = &"BuildNote"

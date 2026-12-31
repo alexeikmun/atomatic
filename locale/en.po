@@ -422,11 +422,9 @@ msgstr "Complete"
 msgid "RESEARCH_BUSY"
 msgstr "Busy with {name}"
 
-msgid "RESEARCH_TOAST"
-msgstr "Research done: {name}"
-
-msgid "RESEARCH_TOAST_LEVEL"
-msgstr "Research done: {name} LVL {level}"
+# Above the name of what was finished, on its card.
+msgid "RESEARCH_DONE"
+msgstr "Research complete"
 
 msgid "STATUS_AUTOMATIC"
 msgstr "Automatic"

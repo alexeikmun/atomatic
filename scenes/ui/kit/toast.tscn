@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/done.svg" id="3"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/alert.svg" id="4"]
 
-[node name="Toast" type="PanelContainer"]
+[node name="Toast" type="PanelContainer" groups=["keep_clear"]]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5

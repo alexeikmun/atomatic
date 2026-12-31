@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://data/goals/mine_quarks.tres" id="31"]
 [ext_resource type="Resource" path="res://data/goals/sell_proton.tres" id="32"]
 [ext_resource type="Resource" path="res://data/space.tres" id="33"]
+[ext_resource type="Resource" path="res://data/notices.tres" id="notices"]
 
 [resource]
 script = ExtResource("13_lrn8w")
@@ -46,3 +47,4 @@ goals = Array[ExtResource("1_3pxlu")]([ExtResource("30"), ExtResource("31"), Ext
 research = ExtResource("19")
 space = ExtResource("33")
 trader = ExtResource("trader")
+notices = ExtResource("notices")

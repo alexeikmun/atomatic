@@ -16,6 +16,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _build: BuildMode = %BuildMode
 @onready var _toolbar: BuildToolbar = %BuildToolbar
 @onready var _research: ResearchWindow = %ResearchWindow
+@onready var _research_moment: ResearchMoment = %ResearchMoment
 @onready var _indicator: CraftIndicator = %CraftIndicator
 @onready var _toast: Toast = %Toast
 @onready var _receipt: SaleReceipt = %SaleReceipt
@@ -54,7 +55,7 @@ func _ready() -> void:
 	_toolbar.research_pressed.connect(_research.toggle)
 	_research.bind(simulation)
 	_research.toggled.connect(_on_research_toggled)
-	simulation.research.completed.connect(_on_research_completed)
+	_research_moment.bind(simulation)
 	_indicator.bind(simulation)
 	_indicator.pressed.connect(_panels.toggle_inventory)
 	_space.bind(simulation)
@@ -152,11 +153,6 @@ func _on_research_toggled(is_open: bool) -> void:
 		_build.cancel()
 		_panels.close_all()
 	_update_controls()
-
-
-func _on_research_completed(node: ResearchNodeDef, level: int) -> void:
-	if not _research.visible:
-		_toast.show_done(node.icon, ResearchText.completed(node, level))
 
 
 func _on_inventory_toggled(is_open: bool) -> void:

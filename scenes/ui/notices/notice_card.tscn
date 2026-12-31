@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/notices/notice_card.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/close.svg" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="4"]
+
+[node name="NoticeCard" type="PanelContainer"]
+custom_minimum_size = Vector2(350, 0)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"NoticeCard"
+script = ExtResource("1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Row" type="HBoxContainer" parent="Column"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Left" type="VBoxContainer" parent="Column/Row"]
+custom_minimum_size = Vector2(68, 0)
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Picture" type="PanelContainer" parent="Column/Row/Left"]
+custom_minimum_size = Vector2(68, 68)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ResearchPicture"
+
+[node name="Icon" type="TextureRect" parent="Column/Row/Left/Picture"]
+unique_name_in_owner = true
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Detail" type="Label" parent="Column/Row/Left"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+
+[node name="Texts" type="VBoxContainer" parent="Column/Row"]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Column/Row/Texts"]
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Column/Row/Texts/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_type_variation = &"NoticeHeading"
+text_overrun_behavior = 3
+
+[node name="CloseButton" type="Button" parent="Column/Row/Texts/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+focus_mode = 0
+theme_type_variation = &"LockButton"
+tooltip_text = "BUTTON_CLOSE"
+icon = ExtResource("3")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("2")
+
+[node name="Title" type="Label" parent="Column/Row/Texts"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 2
+
+[node name="Text" type="Label" parent="Column/Row/Texts"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
+
+[node name="Changes" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="Bar" type="Control" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+mouse_filter = 2
+script = ExtResource("4")
+type = &"NoticeBar"
+padding = 0.0
