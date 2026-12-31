@@ -1,6 +1,6 @@
 class_name PanelLayer
 extends Control
-## Shows one machine panel and the inventory side by side, and closes them.
+## Shows a machine panel, or the trader's, beside the inventory, and closes them.
 
 ## True while any panel is open.
 signal open_changed(is_open: bool)
@@ -34,6 +34,7 @@ var _lift: float = 0.0
 @onready var _bag: Control = %Bag
 @onready var _crafting_bar: CraftingBar = %CraftingBar
 @onready var _details: ItemDetails = %ItemDetails
+@onready var _trade: TradeWindow = %TradeWindow
 @onready var _panels: Array[GamePanel] = [
 	_craft_panel, _generator_panel, _trader_panel, _inventory_panel]
 
@@ -46,6 +47,7 @@ func _ready() -> void:
 	for panel: MachinePanel in [_craft_panel, _generator_panel]:
 		panel.move_requested.connect(_on_move_requested)
 	_inventory_panel.selection_changed.connect(_show_details)
+	_inventory_panel.move_requested.connect(_on_stack_move_requested)
 	_backdrop.hide()
 
 
@@ -60,6 +62,7 @@ func bind(simulation: Simulation, new_carrier: Node3D) -> void:
 	_inventory_panel.bind(simulation)
 	_crafting_bar.bind(simulation)
 	_details.bind(simulation)
+	_trade.bind(simulation)
 	_simulation.hand.delivered.connect(_on_hand_delivered)
 
 
@@ -96,14 +99,14 @@ func show_collected(item: ItemDef, amount: int, from: Vector3) -> void:
 			_inventory_position(item), _on_item_arrived.bind(item))
 
 
-## Opens or closes the trader's panel. It takes the place of a machine's.
+## Opens or closes the trade window. It takes the place of a machine's panel.
 func toggle_trader() -> void:
-	if _trader_panel.visible:
-		_trader_panel.close()
-	elif _simulation.trader.is_docked():
+	if _trade.is_open():
+		_trade.close()
+	elif _simulation.trader.phase != TraderSim.Phase.NOT_STARTED:
 		_craft_panel.close()
 		_generator_panel.close()
-		_trader_panel.open(_simulation)
+		_trade.open()
 		_update_open()
 
 
@@ -133,6 +136,20 @@ func _on_move_requested() -> void:
 	move_requested.emit(_machine)
 
 
+## From the inventory into the open machine. The trade window moves its own.
+func _on_stack_move_requested(stack: StackDrag, choice: MoveAmount.Choice) -> void:
+	if _trade.is_open() or _machine == null:
+		return
+	var item: ItemDef = _simulation.config.find_item(stack.item_id)
+	var amount: int = MoveAmount.of(
+			choice, _simulation.inventory.slot(stack.slot_index).count(item.id))
+	var from: Vector2 = _inventory_panel.slot_rect(stack.slot_index).get_center()
+	var moved: int = _simulation.deposit(_machine, item.id, stack.slot_index, amount)
+	if moved > 0:
+		_taken_pop.pop(moved)
+		_flights.fly(item, moved, from, _craft_panel.position_of(item.id))
+
+
 func _on_items_taken(item: ItemDef, amount: int, from: Vector2) -> void:
 	_taken_pop.pop(amount)
 	_flights.fly(item, amount, from, _inventory_position(item))
@@ -152,7 +169,9 @@ func _inventory_position(item: ItemDef) -> Vector2:
 
 
 func toggle_inventory() -> void:
-	if _inventory_panel.visible:
+	if _trade.is_open():
+		_trade.close()
+	elif _inventory_panel.visible:
 		_inventory_panel.close()
 	else:
 		_inventory_panel.show()
@@ -161,14 +180,19 @@ func toggle_inventory() -> void:
 
 
 func _update_open() -> void:
-	var is_machine_open: bool = _craft_panel.visible or _generator_panel.visible \
-			or _trader_panel.visible
+	var is_machine_open: bool = _craft_panel.visible or _generator_panel.visible
+	var mode: InventoryPanel.Mode = InventoryPanel.Mode.ALONE
+	if _trade.is_open():
+		mode = InventoryPanel.Mode.TRADING
+	elif is_machine_open:
+		mode = InventoryPanel.Mode.BESIDE_MACHINE
+	_crafting_bar.is_covered = _trade.is_open()
 	if _bag.visible != _inventory_panel.visible:
 		_bag.visible = _inventory_panel.visible
 		inventory_toggled.emit(_bag.visible)
-	_bag.custom_minimum_size.y = \
-			_BAG_HEIGHT_BESIDE_MACHINE if is_machine_open else _BAG_HEIGHT
-	_inventory_panel.can_select = not is_machine_open
+	_bag.custom_minimum_size.y = _BAG_HEIGHT if mode == InventoryPanel.Mode.ALONE \
+			else _BAG_HEIGHT_BESIDE_MACHINE
+	_inventory_panel.mode = mode
 	var is_any_open: bool = _panels.any(func(panel: GamePanel) -> bool: return panel.visible)
 	if is_any_open != _was_open:
 		_was_open = is_any_open

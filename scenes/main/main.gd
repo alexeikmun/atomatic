@@ -18,6 +18,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _research: ResearchWindow = %ResearchWindow
 @onready var _indicator: CraftIndicator = %CraftIndicator
 @onready var _toast: Toast = %Toast
+@onready var _receipt: SaleReceipt = %SaleReceipt
 @onready var _goals: GoalsCard = %GoalsCard
 @onready var _menu: GameMenu = %GameMenu
 @onready var _marker: DestinationMarker = %DestinationMarker
@@ -120,6 +121,7 @@ func _on_trader_arrived() -> void:
 
 ## The coins come from whoever sold the load.
 func _on_trader_left(sale: TraderSale) -> void:
+	_receipt.show_sale(sale, Game.simulation.config)
 	if not sale.earned.is_zero():
 		_coin_shower.burst(sale.earned, _panels.carrier.global_position + Vector3.UP)
 

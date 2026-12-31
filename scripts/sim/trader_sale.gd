@@ -6,6 +6,8 @@ var counts: Dictionary[StringName, int] = {}
 var earned: BigNumber = BigNumber.zero()
 ## What he paid double for, or null.
 var offer: ItemDef = null
+## The part of the coins that is only there because of the offer.
+var bonus: BigNumber = BigNumber.zero()
 
 
 func total() -> int:

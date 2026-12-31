@@ -1,12 +1,25 @@
 class_name StorageRow
 extends HBoxContainer
-## One stored item with the buttons that move it.
+## One stored item with the button that moves it.
+
+## The button was used. A plain click moves everything.
+signal move_requested(choice: MoveAmount.Choice)
+
+var _choice: MoveAmount.Choice = MoveAmount.Choice.ALL
 
 @onready var slot: ItemSlot = %Slot
 @onready var button: Button = %Button
-## Moves it the other way. Hidden if there is only one way.
-@onready var back_button: Button = %BackButton
 
 
 func _ready() -> void:
 	slot.hide_name()
+	button.gui_input.connect(_on_button_input)
+	button.pressed.connect(func() -> void: move_requested.emit(_choice))
+
+
+## Runs before the button reacts, and remembers what this click means.
+func _on_button_input(event: InputEvent) -> void:
+	if MoveClick.is_click(event) and event.is_pressed():
+		_choice = MoveClick.choice(event)
+		if _choice == MoveAmount.Choice.NONE:
+			_choice = MoveAmount.Choice.ALL

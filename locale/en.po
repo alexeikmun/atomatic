@@ -585,47 +585,17 @@ msgid "GOAL_LOAD_PROTON"
 msgstr "When the trader docks, click his face beside the coins and sell him the proton."
 
 # Tooltips of the buttons in machine panels.
-msgid "STORAGE_TAKE_TOOLTIP"
-msgstr "Click: take all of them\nShift+click: take 10\nCtrl+click: take 1"
-
-msgid "STORAGE_DEPOSIT_TOOLTIP"
-msgstr "Click: deposit all of them\nShift+click: deposit 10\nCtrl+click: deposit 1"
-
 # The trader's panel.
-msgid "BAY_LOAD"
-msgstr "Load {count}/{capacity}"
-
-msgid "BAY_FREE"
-msgstr "Space for {count} more"
-
-msgid "BAY_FULL"
-msgstr "His ship is full"
-
-msgid "BAY_DID_NOT_FIT"
-msgstr "Full: {count} did not fit"
-
 msgid "BAY_NO_CRUMBS"
 msgstr "He doesn't buy crumbs."
-
-msgid "BAY_VALUE"
-msgstr "Value of the load"
 
 # His visits. {seconds} always has two digits.
 msgid "COUNTDOWN"
 msgstr "{minutes}:{seconds}"
 
-msgid "VISIT_NEXT"
-msgstr "Next visit in"
-
-msgid "VISIT_WAITS"
-msgstr "He waits. Time left after closing"
-
-# {offer} is one of the first two texts.
+# {offer} is an item name or the first text.
 msgid "OFFER_NONE"
 msgstr "normal prices"
-
-msgid "OFFER_ITEM"
-msgstr "{item} pays x{factor}"
 
 msgid "OFFER_THIS_VISIT"
 msgstr "This visit: {offer}"
@@ -663,3 +633,86 @@ msgstr "Sell to the trader"
 
 msgid "TRADER_ARRIVED"
 msgstr "The trader is here. He is already bored."
+
+msgid "TRADER_BUTTON_AWAY"
+msgstr "See what he pays"
+
+# Shortcuts for moving part of a stack. Ctrl can also be Cmd on a Mac.
+msgid "STORAGE_TAKE_TOOLTIP"
+msgstr "Click: take all of them\nRight-click: take half\nCtrl+click: take 1"
+
+msgid "STORAGE_DEPOSIT_TOOLTIP"
+msgstr "Click: deposit all of them\nRight-click: deposit half\nCtrl+click: deposit 1"
+
+msgid "SLOT_KEYS"
+msgstr "Shift+click: move all\nRight-click: move half\nCtrl+click: move 1"
+
+msgid "TRADE_KEYS"
+msgstr "Shift+click: all   Right-click: half   Ctrl+click: 1"
+
+# Small buttons above a stack. Keep them very short.
+msgid "MOVE_ONE"
+msgstr "1"
+
+msgid "MOVE_HALF"
+msgstr "Half"
+
+msgid "MOVE_ALL"
+msgstr "All"
+
+# The trade window. {time} is a COUNTDOWN.
+msgid "TRADER_DOCKED"
+msgstr "Docked {time}"
+
+msgid "TRADER_ARRIVES"
+msgstr "Arrives in {time}"
+
+msgid "TRADER_LINE_HERE"
+msgstr "He waits while you rummage. Loudly."
+
+msgid "TRADER_LINE_AWAY"
+msgstr "Not here yet. Enjoy the quiet."
+
+msgid "TRADER_NOT_HERE"
+msgstr "He is not here yet."
+
+msgid "BAY_VALUE"
+msgstr "He will pay"
+
+# {count} is how many did not fit
+msgid "BAY_DID_NOT_FIT"
+msgstr "His ship is full: {count} stayed behind"
+
+msgid "INVENTORY_DID_NOT_FIT"
+msgstr "Inventory full: {count} stayed behind"
+
+msgid "SELL_ALL"
+msgstr "Sell all"
+
+msgid "SELL_ALL_NOTE"
+msgstr "Paid when he leaves."
+
+msgid "SELL_ALL_NOTHING"
+msgstr "Nothing unlocked that he buys."
+
+msgid "TAKE_ALL_BACK"
+msgstr "Take all back"
+
+msgid "TAKE_ALL_BACK_NOTE"
+msgstr "He pretends not to care."
+
+msgid "LOCK_ON"
+msgstr "Locked: \"Sell all\" skips it. Click to unlock."
+
+msgid "LOCK_OFF"
+msgstr "Click to lock, so \"Sell all\" skips it."
+
+# What the trader took and paid, after he leaves.
+msgid "RECEIPT_TITLE"
+msgstr "Sold to the trader"
+
+msgid "RECEIPT_BONUS"
+msgstr "Offer bonus"
+
+msgid "RECEIPT_TOTAL"
+msgstr "Total"

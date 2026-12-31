@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_toolbar.tscn" id="52"]
 [ext_resource type="PackedScene" path="res://scenes/ui/research/research_window.tscn" id="60"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/toast.tscn" id="61"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trade/sale_receipt.tscn" id="67"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory/craft_indicator.tscn" id="62"]
 [ext_resource type="PackedScene" path="res://scenes/ui/goals/goals_card.tscn" id="63"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/game_menu.tscn" id="64"]
@@ -144,6 +145,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="CraftIndicator" parent="UI" instance=ExtResource("62")]
+unique_name_in_owner = true
+
+[node name="SaleReceipt" parent="UI" instance=ExtResource("67")]
 unique_name_in_owner = true
 
 [node name="Airlock" parent="UI" instance=ExtResource("66")]

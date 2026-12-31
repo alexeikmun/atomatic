@@ -5,29 +5,65 @@ extends GamePanel
 
 ## Another item or stack is selected, or none.
 signal selection_changed
+## While trading, a stack was clicked. Null if the slot is empty.
+signal stack_picked(stack: StackDrag)
+## Part of a stack should go to the other open panel.
+signal move_requested(stack: StackDrag, choice: MoveAmount.Choice)
+## A stack dropped here did not fit completely.
+signal left_behind(count: int)
+signal sell_all_pressed
+
+enum Mode {
+	ALONE,  ## A stack can be selected to see its details.
+	BESIDE_MACHINE,
+	TRADING,  ## Shows prices and what the trader does not buy.
+}
 
 @export var slot_scene: PackedScene
+@export var locked_icon: Texture2D
 
 ## Null if nothing is selected. It stays selected after running out.
 var selected_item: ItemDef = null
 ## Where the selected item is, or was last.
 var selected_slot: int = -1
-var can_select: bool = true:
+var mode: Mode = Mode.ALONE:
 	set(value):
-		can_select = value
-		if not can_select:
+		if value == mode:
+			return
+		mode = value
+		if mode != Mode.ALONE:
 			clear_selection()
+		picked_slot = -1
+		_footer.visible = mode == Mode.TRADING
+		_refresh()
+## The slot whose stack is being traded, or -1.
+var picked_slot: int = -1:
+	set(value):
+		picked_slot = value
+		_show_selection()
 
 var _simulation: Simulation
 var _slots: Array[ItemSlot] = []
 var _refresh_queued: bool = false
 
 @onready var _grid: GridContainer = %Grid
+@onready var _footer: Control = %TradeFooter
+@onready var _sell_all: Button = %SellAllButton
+@onready var _body: Control = $Body
+
+
+func _ready() -> void:
+	super()
+	_footer.hide()
+	_sell_all.pressed.connect(sell_all_pressed.emit)
 
 
 func bind(simulation: Simulation) -> void:
 	_simulation = simulation
 	_simulation.inventory.changed.connect(_queue_refresh)
+	_simulation.trader.locks_changed.connect(_queue_refresh)
+	_simulation.trader.arrived.connect(_queue_refresh)
+	_simulation.trader.left.connect(func(_sale: TraderSale) -> void: _queue_refresh())
 	_refresh()
 
 
@@ -38,6 +74,16 @@ func close() -> void:
 
 func clear_selection() -> void:
 	_select(null, -1)
+
+
+## What the content needs, whatever height the panel was given.
+func content_height() -> float:
+	return _body.get_combined_minimum_size().y
+
+
+## Where a slot is on screen.
+func slot_rect(index: int) -> Rect2:
+	return _slots[index].get_global_rect()
 
 
 ## The middle of the selected slot's row on screen.
@@ -81,10 +127,15 @@ func _receive(drag: StackDrag, slot_index: int) -> void:
 		_simulation.inventory.move_stack(drag.slot_index, slot_index)
 		_follow(drag.slot_index, slot_index)
 		_follow(slot_index, drag.slot_index)
-	elif drag.is_input:
+		return
+	var storage: ItemBuffer = drag.machine.input_storage() if drag.is_input \
+			else drag.machine.output_storage()
+	if drag.is_input:
 		_simulation.take_back(drag.machine, drag.item_id, slot_index)
 	else:
 		_simulation.take(drag.machine, drag.item_id, slot_index)
+	if storage.count(drag.item_id) > 0:
+		left_behind.emit(storage.count(drag.item_id))
 
 
 ## The selection goes where its stack went.
@@ -95,9 +146,19 @@ func _follow(from_index: int, to_index: int) -> void:
 
 
 func _on_slot_clicked(index: int) -> void:
-	if can_select:
+	if mode == Mode.TRADING:
+		stack_picked.emit(_slots[index].drag)
+	elif mode == Mode.ALONE:
 		var item: ItemDef = _simulation.config.find_item(_simulation.inventory.slot(index).item_id)
 		_select(item, -1 if item == null else index)
+
+
+## Without another panel there is nowhere to move it, so it is a normal click.
+func _on_slot_move_requested(choice: MoveAmount.Choice, index: int) -> void:
+	if mode == Mode.ALONE:
+		_on_slot_clicked(index)
+	elif _slots[index].drag != null:
+		move_requested.emit(_slots[index].drag, choice)
 
 
 func _select(item: ItemDef, slot_index: int) -> void:
@@ -116,7 +177,8 @@ func _holds_selected(index: int) -> bool:
 
 func _show_selection() -> void:
 	for i: int in _slots.size():
-		_slots[i].is_selected = i == selected_slot and _holds_selected(i)
+		_slots[i].is_selected = i == picked_slot \
+				or (i == selected_slot and _holds_selected(i))
 
 
 func _queue_refresh() -> void:
@@ -135,10 +197,14 @@ func _refresh() -> void:
 		if stack.is_empty():
 			_slots[i].show_item(null, "")
 			_slots[i].drag = null
+			_show_trade(_slots[i], null)
 			continue
 		var item: ItemDef = _simulation.config.find_item(stack.item_id)
 		_slots[i].show_item(item, str(stack.amount), false, stack.amount >= item.max_stack)
 		_slots[i].drag = StackDrag.from_slot(stack.item_id, i)
+		if mode == Mode.BESIDE_MACHINE:
+			_slots[i].tooltip_text = "%s\n%s" % [tr(item.name_key), tr(&"SLOT_KEYS")]
+		_show_trade(_slots[i], item)
 	if selected_item != null and not _holds_selected(selected_slot):
 		# This stack is gone, but there may be another one.
 		for i: int in range(_slots.size() - 1, -1, -1):
@@ -146,6 +212,30 @@ func _refresh() -> void:
 				_select(selected_item, i)
 				break
 	_show_selection()
+	_refresh_sell_all()
+
+
+## Null for an empty slot.
+func _show_trade(slot: ItemSlot, item: ItemDef) -> void:
+	if mode != Mode.TRADING:
+		slot.hide_trade()
+		return
+	TradeText.mark_slot(slot, item, _simulation.trader)
+	slot.show_lock(item != null and _simulation.trader.is_locked(item.id), false, locked_icon)
+
+
+func _refresh_sell_all() -> void:
+	if mode != Mode.TRADING:
+		return
+	var trader: TraderSim = _simulation.trader
+	var has_any: bool = trader.items_to_sell().any(func(item: ItemDef) -> bool:
+			return _simulation.inventory.count(item.id) > 0)
+	_sell_all.disabled = not trader.is_docked() or not has_any
+	_sell_all.tooltip_text = ""
+	if not trader.is_docked():
+		_sell_all.tooltip_text = tr(&"TRADER_NOT_HERE")
+	elif not has_any:
+		_sell_all.tooltip_text = tr(&"SELL_ALL_NOTHING")
 
 
 func _add_slot() -> void:
@@ -154,4 +244,5 @@ func _add_slot() -> void:
 	slot.accepts = _can_receive
 	slot.stack_dropped.connect(_receive.bind(_slots.size()))
 	slot.clicked.connect(_on_slot_clicked.bind(_slots.size()))
+	slot.move_requested.connect(_on_slot_move_requested.bind(_slots.size()))
 	_slots.append(slot)

@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/ui/item_slot.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/unlocked.svg" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="5"]
 
 [node name="BagSlot" type="PanelContainer"]
 custom_minimum_size = Vector2(72, 72)
@@ -10,11 +13,16 @@ theme_type_variation = &"BagSlot"
 script = ExtResource("1")
 selected_style = &"BagSlotSelected"
 
-[node name="Content" type="Control" parent="."]
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Content" type="Control" parent="Column"]
 unique_name_in_owner = true
+size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Icon" parent="Content" instance=ExtResource("2")]
+[node name="Icon" parent="Column/Content" instance=ExtResource("2")]
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,7 +32,7 @@ offset_top = 4.0
 offset_right = -7.0
 offset_bottom = -10.0
 
-[node name="Amount" type="Label" parent="Content"]
+[node name="Amount" type="Label" parent="Column/Content"]
 unique_name_in_owner = true
 anchors_preset = 3
 anchor_left = 1.0
@@ -38,7 +46,57 @@ auto_translate_mode = 2
 theme_type_variation = &"AmountLabel"
 horizontal_alignment = 2
 
-[node name="Name" type="Label" parent="Content"]
+[node name="Name" type="Label" parent="Column/Content"]
 unique_name_in_owner = true
 visible = false
 auto_translate_mode = 2
+
+[node name="Badge" type="PanelContainer" parent="Column/Content"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = -5.0
+offset_right = 5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"OfferBadge"
+
+[node name="BadgeText" type="Label" parent="Column/Content/Badge"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"PillLabel"
+
+[node name="Lock" type="Button" parent="Column/Content"]
+unique_name_in_owner = true
+visible = false
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 21.0
+offset_bottom = 21.0
+focus_mode = 0
+theme_type_variation = &"LockButton"
+icon = ExtResource("4")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("5")
+
+[node name="PriceRow" type="HBoxContainer" parent="Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 20)
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Coin" parent="Column/PriceRow" instance=ExtResource("3")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+
+[node name="Price" type="Label" parent="Column/PriceRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"

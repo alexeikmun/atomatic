@@ -17,6 +17,7 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	super()
 	_output.items_taken.connect(items_taken.emit)
+	_inputs.items_taken.connect(items_taken.emit)
 	_switch.item_chosen.connect(_on_product_chosen)
 	_inputs.resized.connect(_match_heights)
 	_match_heights()
@@ -33,6 +34,11 @@ func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) ->
 	_refresh()
 	show()
 	UiMotion.pop_in(self)
+
+
+## Where one of its inputs is on screen.
+func position_of(item_id: StringName) -> Vector2:
+	return _inputs.position_of(item_id)
 
 
 ## Anywhere on the panel works for quarks from the inventory.

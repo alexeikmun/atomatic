@@ -149,13 +149,16 @@ func deposit(
 	return moved
 
 
-## What the machine does not take stays in the inventory.
+## What the machine does not take stays in the inventory, and so does what is
+## locked for the trader.
 func deposit_all(machine: SimMachine) -> int:
 	if not _is_open(machine):
 		return 0
 	var moved: int = 0
 	var left_over: int = 0
-	for item: ItemDef in machine.input_items():
+	var items: Array[ItemDef] = trader.items_to_sell() if machine == trader.bay \
+			else machine.input_items()
+	for item: ItemDef in items:
 		moved += _deposit(machine, item.id, inventory, ItemContainer.EVERYTHING)
 		left_over += inventory.count(item.id)
 	if left_over > 0:

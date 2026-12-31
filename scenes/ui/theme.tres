@@ -1666,6 +1666,66 @@ content_margin_top = 10.0
 content_margin_right = 6.0
 content_margin_bottom = 10.0
 
+[sub_resource type="StyleBoxFlat" id="offer_badge"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+bg_color = Color(1.000, 0.760, 0.360, 1.000)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.110, 0.094, 0.220, 1.000)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 8
+
+[sub_resource type="StyleBoxFlat" id="lock"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.110, 0.094, 0.220, 0.800)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+corner_detail = 8
+
+[sub_resource type="StyleBoxFlat" id="lock_hover"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.365, 0.314, 0.627, 1.000)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+corner_detail = 8
+
+[sub_resource type="StyleBoxFlat" id="picker"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.110, 0.094, 0.220, 0.980)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.796, 0.722, 1.000, 1.000)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+shadow_color = Color(0.030, 0.020, 0.080, 0.500)
+shadow_size = 6
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -2021,3 +2081,14 @@ TopValue/constants/outline_size = 6
 TopStrong/base_type = &"StrongLabel"
 TopStrong/colors/font_outline_color = Color(0.07, 0.06, 0.14, 1)
 TopStrong/constants/outline_size = 6
+OfferBadge/base_type = &"PanelContainer"
+OfferBadge/styles/panel = SubResource("offer_badge")
+LockButton/base_type = &"Button"
+LockButton/styles/normal = SubResource("lock")
+LockButton/styles/hover = SubResource("lock_hover")
+LockButton/styles/pressed = SubResource("lock_hover")
+LockButton/styles/hover_pressed = SubResource("lock_hover")
+LockButton/styles/disabled = SubResource("lock")
+LockButton/styles/focus = SubResource("empty")
+PickerBox/base_type = &"PanelContainer"
+PickerBox/styles/panel = SubResource("picker")

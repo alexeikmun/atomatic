@@ -10,8 +10,11 @@ extends PanelContainer
 @onready var _label: Label = %Label
 
 
-func show_status(text: String, is_warning: bool) -> void:
+## Another icon may take the place of the usual one.
+func show_status(text: String, is_warning: bool, icon: Texture2D = null) -> void:
 	_label.text = text
-	_icon.texture = warning_icon if is_warning else working_icon
+	_icon.texture = icon
+	if icon == null:
+		_icon.texture = warning_icon if is_warning else working_icon
 	theme_type_variation = &"WarningPill" if is_warning else &"WorkingPill"
 	reset_size()

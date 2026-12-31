@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/trade/amount_picker.gd" id="2"]
+
+[node name="AmountPicker" type="PanelContainer"]
+theme_type_variation = &"PickerBox"
+script = ExtResource("2")
+
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 5
+
+[node name="One" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 32)
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "MOVE_ONE"
+script = ExtResource("1")
+is_squashy = true
+
+[node name="Half" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 32)
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "MOVE_HALF"
+script = ExtResource("1")
+is_squashy = true
+
+[node name="All" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 32)
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "MOVE_ALL"
+script = ExtResource("1")
+is_squashy = true

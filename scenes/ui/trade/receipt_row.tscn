@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="1"]
+
+[node name="ReceiptRow" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Icon" parent="." instance=ExtResource("1")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"
+
+[node name="Value" type="Label" parent="."]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"StrongLabel"

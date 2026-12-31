@@ -2,6 +2,12 @@ class_name CraftingBar
 extends PanelContainer
 ## What the alien is making by hand, how far it is and how many units wait.
 
+## While something else needs its place.
+var is_covered: bool = false:
+	set(value):
+		is_covered = value
+		_queue_refresh()
+
 var _simulation: Simulation
 var _hand: HandCrafter
 var _refresh_queued: bool = false
@@ -41,7 +47,7 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
-	visible = _hand.active != null
+	visible = _hand.active != null and not is_covered
 	if not visible:
 		return
 	var item: ItemDef = _hand.active.output.item

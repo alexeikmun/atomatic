@@ -1,7 +1,7 @@
 class_name VisitCounter
 extends MarginContainer
 ## Counts down to the trader's next visit, beside the coins. While he is docked,
-## it shows his face and the time he stays, and a click opens his panel.
+## it shows his face and the time he stays. A click opens the trade window.
 
 signal pressed
 
@@ -57,8 +57,7 @@ func _on_arrived() -> void:
 
 func _refresh() -> void:
 	visible = not is_covered and _trader.phase != TraderSim.Phase.NOT_STARTED
-	_button.disabled = not _trader.is_docked()
-	_button.tooltip_text = "TRADER_BUTTON" if _trader.is_docked() else "VISIT_NEXT"
+	_button.tooltip_text = "TRADER_BUTTON" if _trader.is_docked() else "TRADER_BUTTON_AWAY"
 	_icon.texture = trader_icon if _trader.is_docked() else time_icon
 	var offer: ItemDef = _trader.nearest_offer()
 	_offer.visible = offer != null

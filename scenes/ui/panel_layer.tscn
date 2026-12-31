@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://c6dmqk1ykeocp"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/trader_panel.tscn" id="trader"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trade/trader_panel.tscn" id="trader"]
+[ext_resource type="Script" path="res://scenes/ui/trade/trade_window.gd" id="trade"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trade/amount_picker.tscn" id="picker"]
 [ext_resource type="PackedScene" path="res://scenes/particles/quark_pop.tscn" id="pop"]
 [ext_resource type="Script" path="res://scenes/ui/panel_layer.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/panel_backdrop.gd" id="2"]
@@ -65,6 +67,9 @@ unique_name_in_owner = true
 [node name="ItemDetails" parent="." instance=ExtResource("10")]
 unique_name_in_owner = true
 
+[node name="AmountPicker" parent="." instance=ExtResource("picker")]
+unique_name_in_owner = true
+
 [node name="ItemFlights" type="Control" parent="."]
 unique_name_in_owner = true
 anchors_preset = 15
@@ -77,3 +82,12 @@ icon_scene = ExtResource("8")
 [node name="TakenPop" parent="." instance=ExtResource("pop")]
 unique_name_in_owner = true
 volume_db = -9.0
+
+[node name="TradeWindow" type="Node" parent="." node_paths=PackedStringArray("trader_panel", "inventory_panel", "picker", "flights", "pop")]
+unique_name_in_owner = true
+script = ExtResource("trade")
+trader_panel = NodePath("../Row/TraderPanel")
+inventory_panel = NodePath("../Row/Bag/InventoryPanel")
+picker = NodePath("../AmountPicker")
+flights = NodePath("../ItemFlights")
+pop = NodePath("../TakenPop")

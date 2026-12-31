@@ -44,7 +44,6 @@ func test_partial_deposit_keeps_the_rest() -> void:
 	check_equal(simulation.take_back(assembler, &"quark_up"), 20, "inputs can be taken back")
 
 
-## Shift moves ten and Ctrl moves one, everywhere.
 func test_moving_only_some() -> void:
 	var simulation: Simulation = new_simulation()
 	var generator: GeneratorSim = generator_of(simulation)

@@ -8,6 +8,8 @@ signal scheduled
 signal arrived
 ## He took what was in the bay, and the coins are already in the wallet.
 signal left(sale: TraderSale)
+## The player locked or unlocked a type of item.
+signal locks_changed
 
 enum Phase {
 	NOT_STARTED,  ## The player never had anything he buys.
@@ -31,6 +33,8 @@ var _config: GameConfig
 var _inventory: Inventory
 var _wallet: Wallet
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Types that "Sell all" leaves alone. They can still be moved by hand.
+var _locked: Array[StringName] = []
 ## Until he arrives, or leaves if he is here.
 var _ticks_left: int = 0
 ## Seconds less between visits, from research.
@@ -89,6 +93,33 @@ func load_value() -> BigNumber:
 	return _price_of_load(current_offer)
 
 
+func is_locked(item_id: StringName) -> bool:
+	return _locked.has(item_id)
+
+
+func set_locked(item_id: StringName, is_now_locked: bool) -> void:
+	if is_now_locked == is_locked(item_id) or not _buys(item_id):
+		return
+	if is_now_locked:
+		_locked.append(item_id)
+	else:
+		_locked.erase(item_id)
+	locks_changed.emit()
+
+
+## What "Sell all" loads: everything that is not locked, the best paid first,
+## in case not all of it fits.
+func items_to_sell() -> Array[ItemDef]:
+	var items: Array[ItemDef] = bay.input_items().filter(
+			func(item: ItemDef) -> bool: return not is_locked(item.id))
+	# Equal prices keep their order, so the result is always the same.
+	var order: Array[ItemDef] = bay.input_items()
+	items.sort_custom(func(a: ItemDef, b: ItemDef) -> bool:
+			var difference: float = _unit_price(a, current_offer) - _unit_price(b, current_offer)
+			return difference > 0.0 or (difference == 0.0 and order.find(a) < order.find(b)))
+	return items
+
+
 ## Seconds from one arrival to the next. A change counts from the next
 ## countdown.
 func visit_interval() -> float:
@@ -108,6 +139,7 @@ func save_state() -> Dictionary:
 		"offer": "" if current_offer == null else String(current_offer.id),
 		"next_offer": "" if next_offer == null else String(next_offer.id),
 		"visits": visit_count,
+		"locked": _locked.map(func(item_id: StringName) -> String: return String(item_id)),
 		# Text, because JSON numbers cannot hold every 64-bit value.
 		"rng_seed": str(_rng.seed),
 		"rng_state": str(_rng.state),
@@ -119,6 +151,10 @@ func save_state() -> Dictionary:
 func load_state(data: Dictionary) -> void:
 	if data.is_empty():
 		return
+	_locked.clear()
+	for item_id: String in SaveReader.get_texts(data, "locked"):
+		if _buys(StringName(item_id)) and not is_locked(StringName(item_id)):
+			_locked.append(StringName(item_id))
 	var saved: int = SaveReader.get_int(data, "phase")
 	if saved == Phase.AWAY or saved == Phase.DOCKED:
 		phase = saved as Phase
@@ -160,6 +196,7 @@ func _leave() -> void:
 	var sale: TraderSale = TraderSale.new()
 	sale.offer = current_offer
 	sale.earned = _price_of_load(current_offer)
+	sale.bonus = sale.earned.minus(_price_of_load(null))
 	for item_id: StringName in bay.storage.item_ids():
 		sale.counts[item_id] = bay.storage.count(item_id)
 	# He is gone before the first signal, so no listener can see a visit that
@@ -178,11 +215,16 @@ func _price_of_load(offer: ItemDef) -> BigNumber:
 	var sum: BigNumber = BigNumber.zero()
 	for item_id: StringName in bay.storage.item_ids():
 		var item: ItemDef = _config.find_item(item_id)
-		var price: float = item.sell_value * bay.storage.count(item_id)
-		if item == offer:
-			price *= definition.offer_multiplier
-		sum = sum.plus(BigNumber.from_float(price))
+		sum = sum.plus(BigNumber.from_float(_unit_price(item, offer) * bay.storage.count(item_id)))
 	return sum
+
+
+func _unit_price(item: ItemDef, offer: ItemDef) -> float:
+	return item.sell_value * (definition.offer_multiplier if item == offer else 1.0)
+
+
+func _buys(item_id: StringName) -> bool:
+	return bay.input_items().any(func(item: ItemDef) -> bool: return item.id == item_id)
 
 
 func _roll_offer() -> ItemDef:
