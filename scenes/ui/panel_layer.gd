@@ -66,13 +66,18 @@ func bind(simulation: Simulation, new_carrier: Node3D) -> void:
 	_simulation.hand.delivered.connect(_on_hand_delivered)
 
 
+## Before the UI, because an open tooltip would use up Esc only to hide itself.
+## While dragging, Esc still only stops the drag.
+func _input(event: InputEvent) -> void:
+	if _was_open and event.is_action_pressed(&"ui_cancel") and not get_viewport().gui_is_dragging():
+		get_viewport().set_input_as_handled()
+		close_all()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_inventory"):
 		get_viewport().set_input_as_handled()
 		toggle_inventory()
-	elif _was_open and event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		close_all()
 
 
 func is_open() -> bool:
