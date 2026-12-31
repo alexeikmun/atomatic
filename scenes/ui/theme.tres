@@ -1660,6 +1660,12 @@ corner_detail = 12
 shadow_color = Color(0.659, 0.545, 1.000, 0.400)
 shadow_size = 10
 
+[sub_resource type="StyleBoxEmpty" id="top_coins"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 6.0
+content_margin_bottom = 10.0
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -2000,3 +2006,18 @@ AmountLabel/base_type = &"StrongLabel"
 AmountLabel/font_sizes/font_size = 16
 AmountLabel/constants/outline_size = 6
 AmountLabel/colors/font_outline_color = Color(0.1, 0.09, 0.2, 1)
+TopCoins/base_type = &"PanelContainer"
+TopCoins/styles/panel = SubResource("top_coins")
+TopButton/base_type = &"Button"
+TopButton/styles/normal = SubResource("empty")
+TopButton/styles/hover = SubResource("empty")
+TopButton/styles/pressed = SubResource("empty")
+TopButton/styles/hover_pressed = SubResource("empty")
+TopButton/styles/disabled = SubResource("empty")
+TopButton/styles/focus = SubResource("empty")
+TopValue/base_type = &"ValueLabel"
+TopValue/colors/font_outline_color = Color(0.07, 0.06, 0.14, 1)
+TopValue/constants/outline_size = 6
+TopStrong/base_type = &"StrongLabel"
+TopStrong/colors/font_outline_color = Color(0.07, 0.06, 0.14, 1)
+TopStrong/constants/outline_size = 6

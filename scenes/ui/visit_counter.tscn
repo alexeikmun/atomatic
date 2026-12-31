@@ -26,7 +26,7 @@ trader_icon = ExtResource("5")
 [node name="Button" type="Button" parent="."]
 unique_name_in_owner = true
 focus_mode = 0
-theme_type_variation = &"HudButton"
+theme_type_variation = &"TopButton"
 script = ExtResource("6")
 
 [node name="Content" type="MarginContainer" parent="."]
@@ -49,7 +49,7 @@ stretch_mode = 5
 [node name="Label" type="Label" parent="Content/Row"]
 unique_name_in_owner = true
 auto_translate_mode = 2
-theme_type_variation = &"ValueLabel"
+theme_type_variation = &"TopValue"
 
 [node name="Offer" type="HBoxContainer" parent="Content/Row"]
 unique_name_in_owner = true
@@ -63,4 +63,4 @@ custom_minimum_size = Vector2(28, 28)
 [node name="OfferFactor" type="Label" parent="Content/Row/Offer"]
 unique_name_in_owner = true
 auto_translate_mode = 2
-theme_type_variation = &"StrongLabel"
+theme_type_variation = &"TopStrong"
