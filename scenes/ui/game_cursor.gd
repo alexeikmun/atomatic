@@ -18,7 +18,7 @@ const _PALM: Vector2 = Vector2(32.0, 32.0)
 ## Shown while dragging anywhere else.
 @export var forbidden: Texture2D
 ## Size in UI units, so it looks the same at any resolution.
-@export var size: float = 36.0
+@export var size: float = 48.0
 
 var _pixels: int = 0
 

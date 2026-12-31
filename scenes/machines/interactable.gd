@@ -7,6 +7,7 @@ extends Area3D
 signal interacted
 signal hint_changed
 ## The mouse button was held on this long enough.
+@warning_ignore("unused_signal")
 signal held
 
 const _HIGHLIGHT: Material = preload("res://scenes/materials/highlight.tres")

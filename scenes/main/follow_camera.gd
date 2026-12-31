@@ -27,7 +27,7 @@ extends Camera3D
 @export var max_tilt_degrees: float = 75.0
 @export var keyboard_degrees_per_second: float = 130.0
 ## Degrees for each UI unit, so it feels the same at any resolution.
-@export var drag_degrees: float = 0.3
+@export var drag_degrees: float = 0.225
 ## How fast the view catches up with the controls.
 @export var control_speed: float = 14.0
 

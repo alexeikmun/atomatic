@@ -18,7 +18,7 @@
 [node name="TraderPanel" instance=ExtResource("1")]
 custom_minimum_size = Vector2(424, 0)
 script = ExtResource("2")
-view_lift = 3.2
+view_lift = 2.4
 slot_scene = ExtResource("4")
 locked_icon = ExtResource("13")
 unlocked_icon = ExtResource("14")

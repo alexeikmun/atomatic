@@ -10,7 +10,7 @@
 
 [node name="InventoryPanel" instance=ExtResource("1")]
 script = ExtResource("2")
-view_lift = 3.9
+view_lift = 2.9
 slot_scene = ExtResource("3")
 locked_icon = ExtResource("7")
 

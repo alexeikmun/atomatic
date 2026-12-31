@@ -13,7 +13,7 @@ signal refused
 
 const _FLOOR: Plane = Plane(Vector3.UP, 0.0)
 ## A right click that moves further than this, in UI units, turns the camera.
-const _CLICK_DISTANCE: float = 8.0
+const _CLICK_DISTANCE: float = 11.0
 ## The alien must move this far, in meters, before the place is checked again.
 const _ALIEN_STEP: float = 0.05
 
