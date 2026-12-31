@@ -11,6 +11,7 @@ const int CRACK = 4;
 uniform vec3 base_color : source_color = vec3(0.245, 0.235, 0.30);
 uniform vec3 patch_color : source_color = vec3(0.33, 0.28, 0.33);
 uniform vec3 light_color : source_color = vec3(0.35, 0.90, 1.00);
+uniform vec3 hull_color : source_color = vec3(0.17, 0.15, 0.27);
 uniform float gap_darkness : hint_range(0.0, 1.0) = 0.45;
 // How much the tiles differ from each other.
 uniform float variation : hint_range(0.0, 0.3) = 0.09;
@@ -238,7 +239,8 @@ void fragment() {
 	vec2 to = clamp(tile * 2.0 - shift + 2.0, vec2(0.0), room);
 	vec2 half_size = (to - from) * 0.5;
 	vec2 p = cells - (from + to) * 0.5;
-	bool is_floor = side.y > 0.5 && min(half_size.x, half_size.y) > 0.1;
+	bool is_floor = side.y > 0.5 && min(half_size.x, half_size.y) > 0.1
+			&& abs(at.x) <= room.x * 0.5 && abs(at.y) <= room.y * 0.5;
 
 	Surface s;
 	s.color = base_color * gap_darkness;
@@ -308,7 +310,7 @@ void fragment() {
 		s.glow += light_color * 0.055 * (near.x + near.y) * mix(0.5, 1.0, covered);
 	}
 
-	ALBEDO = s.color;
+	ALBEDO = side.y > 0.5 ? s.color : hull_color;
 	ROUGHNESS = s.roughness;
 	SPECULAR = 0.45;
 	METALLIC = 0.0;

@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ship/walls/wall_plate.gd" id="9"]
+[ext_resource type="Material" path="res://scenes/materials/wall_patch.tres" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/wall_tape.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="tape"]
+size = Vector3(0.52, 0.15, 0.014)
+
+[node name="WallPatch" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99619, -0.087156, 0, 0.087156, 0.99619, 0, 0, 0, 1, 0, 0, -0.1)
+cast_shadow = 0
+material_override = ExtResource("1")
+script = ExtResource("9")
+size = Vector3(1.2, 0.86, 0.3)
+radius = 0.14
+
+[node name="Tape1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 0, 0, 1, -0.5, 0.26, 0.056)
+cast_shadow = 0
+mesh = SubResource("tape")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Tape2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.76604, 0.64279, 0, -0.64279, 0.76604, 0, 0, 0, 1, 0.44, 0.35, 0.059)
+cast_shadow = 0
+mesh = SubResource("tape")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Tape3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.66913, 0.74314, 0, -0.74314, 0.66913, 0, 0, 0, 1, -0.44, -0.35, 0.062)
+cast_shadow = 0
+mesh = SubResource("tape")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Tape4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.74314, -0.66913, 0, 0.66913, 0.74314, 0, 0, 0, 1, 0.5, -0.26, 0.065)
+cast_shadow = 0
+mesh = SubResource("tape")
+surface_material_override/0 = ExtResource("2")

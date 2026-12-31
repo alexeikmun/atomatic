@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://scenes/materials/star.tres" id="1"]
+[ext_resource type="Script" path="res://scenes/ship/outside/outside_view.gd" id="2"]
+[ext_resource type="Material" path="res://scenes/materials/meteorite.tres" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/meteorite_dark.tres" id="4"]
+[ext_resource type="Script" path="res://scenes/space/star_field.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ship/outside/trader_ship.tscn" id="6"]
+
+[sub_resource type="SphereMesh" id="star"]
+material = ExtResource("1")
+radius = 1.0
+height = 2.0
+radial_segments = 6
+rings = 3
+
+[sub_resource type="MultiMesh" id="stars"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("star")
+
+[sub_resource type="SphereMesh" id="bump"]
+radius = 1.0
+height = 2.0
+radial_segments = 20
+rings = 10
+
+[node name="OutsideView" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("2")
+meteorite_mesh = SubResource("bump")
+meteorite_materials = Array[Material]([ExtResource("3"), ExtResource("4")])
+
+[node name="Stars" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("stars")
+script = ExtResource("5")
+count = 3200
+smallest = 0.08
+largest = 0.19
+nearest = 60.0
+farthest = 110.0
+colors = Array[Color]([Color(1, 1, 1, 1), Color(0.6, 0.9, 1, 1), Color(0.85, 0.75, 1, 1), Color(1, 0.8, 0.7, 1)])
+
+[node name="TraderShip" parent="." instance=ExtResource("6")]
+unique_name_in_owner = true

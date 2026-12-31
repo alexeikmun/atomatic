@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ship/walls/room_wall.gd" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/wall_panel.tres" id="2"]
+[ext_resource type="Shader" path="res://scenes/ship/walls/porthole_glass.gdshader" id="3"]
+[ext_resource type="Shader" path="res://scenes/ship/walls/wall_light.gdshader" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ship/walls/wall_cables.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ship/walls/wall_gauge.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ship/walls/wall_vent.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ship/walls/wall_patch.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ship/walls/wall_photo.tscn" id="9"]
+[ext_resource type="Material" path="res://scenes/materials/wall_rib.tres" id="10"]
+[ext_resource type="Material" path="res://scenes/materials/wall_frame.tres" id="11"]
+[ext_resource type="Material" path="res://scenes/materials/wall_sleeve.tres" id="12"]
+[ext_resource type="Material" path="res://scenes/materials/wall_screw.tres" id="13"]
+[ext_resource type="Material" path="res://scenes/materials/wall_ink.tres" id="14"]
+[ext_resource type="Material" path="res://scenes/materials/wall_trim.tres" id="15"]
+[ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="16"]
+
+[sub_resource type="ShaderMaterial" id="glass_material"]
+render_priority = 1
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="light_material"]
+shader = ExtResource("4")
+
+[sub_resource type="MultiMesh" id="panels"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+
+[sub_resource type="MultiMesh" id="narrowpanels"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+
+[sub_resource type="CapsuleMesh" id="ribs_mesh"]
+material = ExtResource("10")
+radius = 0.125
+height = 3.5
+radial_segments = 24
+rings = 4
+
+[sub_resource type="MultiMesh" id="ribs"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("ribs_mesh")
+
+[sub_resource type="TorusMesh" id="frames_mesh"]
+material = ExtResource("11")
+inner_radius = 0.65
+outer_radius = 0.88
+rings = 48
+ring_segments = 16
+
+[sub_resource type="MultiMesh" id="frames"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("frames_mesh")
+
+[sub_resource type="CylinderMesh" id="sleeves_mesh"]
+material = ExtResource("12")
+top_radius = 0.72
+bottom_radius = 0.72
+height = 0.36
+radial_segments = 48
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="MultiMesh" id="sleeves"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("sleeves_mesh")
+
+[sub_resource type="QuadMesh" id="glass_mesh"]
+material = SubResource("glass_material")
+size = Vector2(1.42, 1.42)
+
+[sub_resource type="MultiMesh" id="glass"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("glass_mesh")
+
+[sub_resource type="SphereMesh" id="screws_mesh"]
+material = ExtResource("13")
+radius = 0.085
+height = 0.09
+radial_segments = 20
+rings = 8
+
+[sub_resource type="MultiMesh" id="screws"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("screws_mesh")
+
+[sub_resource type="BoxMesh" id="slots_mesh"]
+material = ExtResource("14")
+size = Vector3(0.105, 0.026, 0.024)
+
+[sub_resource type="MultiMesh" id="slots"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("slots_mesh")
+
+[sub_resource type="CapsuleMesh" id="lights_mesh"]
+material = SubResource("light_material")
+radius = 0.042
+height = 0.95
+radial_segments = 16
+rings = 4
+
+[sub_resource type="MultiMesh" id="lights"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("lights_mesh")
+
+[sub_resource type="CapsuleMesh" id="trim"]
+resource_local_to_scene = true
+radius = 0.3
+height = 14.9
+
+[sub_resource type="CapsuleMesh" id="strip"]
+resource_local_to_scene = true
+radius = 0.022
+height = 13.7
+
+[node name="RoomWall" type="Node3D"]
+script = ExtResource("1")
+panel_material = ExtResource("2")
+details = Dictionary[int, PackedScene]({
+2: ExtResource("5"),
+3: ExtResource("6"),
+4: ExtResource("7"),
+5: ExtResource("8"),
+6: ExtResource("9")
+})
+
+[node name="Body" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Panels" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("panels")
+
+[node name="NarrowPanels" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("narrowpanels")
+
+[node name="Ribs" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("ribs")
+
+[node name="Frames" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("frames")
+
+[node name="Sleeves" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("sleeves")
+
+[node name="Glass" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("glass")
+
+[node name="Screws" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("screws")
+
+[node name="Slots" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("slots")
+
+[node name="Lights" type="MultiMeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+cast_shadow = 0
+multimesh = SubResource("lights")
+
+[node name="Details" type="Node3D" parent="Body"]
+unique_name_in_owner = true
+
+[node name="Trim" type="MeshInstance3D" parent="Body"]
+unique_name_in_owner = true
+transform = Transform3D(6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 0, 0, 1, 0, 3.4, 0)
+cast_shadow = 0
+mesh = SubResource("trim")
+surface_material_override/0 = ExtResource("15")
+
+[node name="Strip" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 0, 0, 1, 0, 0.045, 0.235)
+cast_shadow = 0
+mesh = SubResource("strip")
+surface_material_override/0 = ExtResource("16")

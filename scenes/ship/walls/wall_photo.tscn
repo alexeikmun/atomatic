@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/ship/walls/home_photo.gdshader" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/wall_tape.tres" id="2"]
+[ext_resource type="Material" path="res://scenes/materials/wall_ink.tres" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/wall_screw.tres" id="4"]
+
+[sub_resource type="CapsuleMesh" id="side"]
+radius = 0.055
+height = 0.91
+
+[sub_resource type="CapsuleMesh" id="edge"]
+radius = 0.055
+height = 1.11
+
+[sub_resource type="ShaderMaterial" id="photo_material"]
+shader = ExtResource("1")
+
+[sub_resource type="QuadMesh" id="photo"]
+material = SubResource("photo_material")
+size = Vector2(1, 0.8)
+
+[sub_resource type="SphereMesh" id="nail"]
+radius = 0.045
+height = 0.09
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="cord"]
+radius = 0.01
+height = 0.36
+radial_segments = 6
+rings = 2
+
+[node name="WallPhoto" type="Node3D"]
+
+[node name="Frame" type="Node3D" parent="."]
+transform = Transform3D(0.99756, 0.069756, 0, -0.069756, 0.99756, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Photo" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+cast_shadow = 0
+mesh = SubResource("photo")
+
+[node name="Left" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.035)
+cast_shadow = 0
+mesh = SubResource("side")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Right" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.035)
+cast_shadow = 0
+mesh = SubResource("side")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Top" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 0, 0, 1, 0, 0.4, 0.035)
+cast_shadow = 0
+mesh = SubResource("edge")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Bottom" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 0, 0, 1, 0, -0.4, 0.035)
+cast_shadow = 0
+mesh = SubResource("edge")
+surface_material_override/0 = ExtResource("2")
+
+[node name="CordLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.61566, 0.78801, 0, -0.78801, 0.61566, 0, 0, 0, 1, -0.12, 0.54, 0.03)
+cast_shadow = 0
+mesh = SubResource("cord")
+surface_material_override/0 = ExtResource("3")
+
+[node name="CordRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.61566, -0.78801, 0, 0.78801, 0.61566, 0, 0, 0, 1, 0.15, 0.53, 0.03)
+cast_shadow = 0
+mesh = SubResource("cord")
+surface_material_override/0 = ExtResource("3")
+
+[node name="Nail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015, 0.64, 0.04)
+cast_shadow = 0
+mesh = SubResource("nail")
+surface_material_override/0 = ExtResource("4")

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ship/walls/wall_cables.gd" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/wall_trim.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.55
+
+[sub_resource type="CapsuleMesh" id="piece"]
+material = SubResource("material")
+radius = 0.036
+height = 1.25
+radial_segments = 10
+rings = 3
+
+[sub_resource type="MultiMesh" id="pieces"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("piece")
+
+[sub_resource type="SphereMesh" id="clip"]
+radius = 0.07
+height = 0.14
+radial_segments = 16
+rings = 8
+
+[node name="WallCables" type="Node3D"]
+
+[node name="Pieces" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("pieces")
+script = ExtResource("1")
+colors = Array[Color]([Color(0.27, 0.44, 0.47, 1), Color(0.46, 0.33, 0.4, 1), Color(0.24, 0.21, 0.38, 1)])
+
+[node name="ClipLeft1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.85, 0.05)
+cast_shadow = 0
+mesh = SubResource("clip")
+surface_material_override/0 = ExtResource("2")
+
+[node name="ClipRight1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.85, 0.05)
+cast_shadow = 0
+mesh = SubResource("clip")
+surface_material_override/0 = ExtResource("2")
+
+[node name="ClipLeft2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.72, 0.08)
+cast_shadow = 0
+mesh = SubResource("clip")
+surface_material_override/0 = ExtResource("2")
+
+[node name="ClipRight2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.72, 0.08)
+cast_shadow = 0
+mesh = SubResource("clip")
+surface_material_override/0 = ExtResource("2")
+
+[node name="ClipLeft3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.58, 0.11)
+cast_shadow = 0
+mesh = SubResource("clip")
+surface_material_override/0 = ExtResource("2")
+
+[node name="ClipRight3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.58, 0.11)
+cast_shadow = 0
+mesh = SubResource("clip")
+surface_material_override/0 = ExtResource("2")
