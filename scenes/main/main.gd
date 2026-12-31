@@ -19,12 +19,17 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _toast: Toast = %Toast
 @onready var _goals: GoalsCard = %GoalsCard
 @onready var _menu: GameMenu = %GameMenu
+@onready var _marker: DestinationMarker = %DestinationMarker
+@onready var _space: SpaceArea = %SpaceArea
+@onready var _airlock: Airlock = %Airlock
 
 
 func _ready() -> void:
 	var simulation: Simulation = Game.simulation
 	_camera.fit_room(simulation.grid.size_in_meters())
 	_pointer.hovered_changed.connect(_hover_label.show_target)
+	_pointer.target_clicked.connect(_player.use)
+	_pointer.floor_clicked.connect(_on_floor_clicked)
 	_coin_counter.bind(simulation.wallet)
 	_coin_shower.target = _coin_counter.coin_position
 	_coin_shower.coin_arrived.connect(_coin_counter.bump)
@@ -47,6 +52,11 @@ func _ready() -> void:
 	simulation.research.completed.connect(_on_research_completed)
 	_indicator.bind(simulation)
 	_indicator.pressed.connect(_panels.toggle_inventory)
+	_space.bind(simulation)
+	_space.hovered_changed.connect(_hover_label.show_target)
+	_space.quarks_mined.connect(_panels.show_collected)
+	simulation.space.drilling_stopped.connect(_on_drilling_stopped)
+	_toolbar.space_pressed.connect(_on_space_pressed)
 	_goals.bind(simulation)
 	_menu.toggled.connect(_on_menu_toggled)
 	_menu.new_game_requested.connect(_on_new_game_requested)
@@ -78,6 +88,10 @@ func _place_player(simulation: Simulation) -> void:
 	_player.position = Vector3(spot.x, _player.position.y, spot.y)
 
 
+func _on_floor_clicked(point: Vector3) -> void:
+	_marker.show_at(_player.walk_to(point))
+
+
 func _show_save_problem(text_key: StringName) -> void:
 	_toast.show_problem(null, tr(text_key))
 
@@ -90,8 +104,9 @@ func _on_machine_used(machine: SimMachine) -> void:
 
 
 func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: int) -> void:
-	_panels.show_collected(Game.simulation.config.find_item(item_id), count,
-			_ship.view_of(machine).outlet_position(item_id))
+	if not Game.simulation.space.is_outside:
+		_panels.show_collected(Game.simulation.config.find_item(item_id), count,
+				_ship.view_of(machine).outlet_position(item_id))
 
 
 func _on_panels_open_changed(is_open: bool) -> void:
@@ -147,6 +162,44 @@ func _on_build_changed() -> void:
 	_update_pointer()
 
 
+func _on_space_pressed() -> void:
+	if _airlock.is_playing:
+		return
+	_toolbar.close_menu()
+	_build.cancel()
+	_research.close()
+	_airlock.play(_change_place, _update_controls)
+	_update_controls()
+
+
+## Runs while the airlock covers everything.
+func _change_place() -> void:
+	var space: SpaceSim = Game.simulation.space
+	if space.is_outside:
+		space.go_inside()
+		_space.leave()
+		_camera.make_current()
+	else:
+		space.go_outside()
+		_space.enter()
+	_ship.visible = not space.is_outside
+	_player.visible = not space.is_outside
+	_marker.hide()
+	_panels.carrier = _space.alien if space.is_outside else (_player as Node3D)
+	_toolbar.show_outside(space.is_outside)
+
+
+func _on_drilling_stopped(reason: SpaceSim.StopReason) -> void:
+	match reason:
+		SpaceSim.StopReason.EMPTY:
+			_toast.show_done(null, tr(&"DRILL_EMPTY"))
+		SpaceSim.StopReason.MOVED:
+			_toast.show_done(null, tr(&"DRILL_MOVED"))
+		SpaceSim.StopReason.INVENTORY_FULL:
+			_toast.show_problem(null, tr(&"DRILL_FULL").format(
+					{"advice": HandText.full_advice(Game.simulation)}))
+
+
 func _on_menu_toggled(_is_open: bool) -> void:
 	_update_controls()
 
@@ -160,20 +213,26 @@ func _on_new_game_requested() -> void:
 ## The world ignores the player while a panel or the research window is open.
 func _update_controls() -> void:
 	var is_free: bool = not _is_covered()
-	_player.controls_enabled = is_free
-	_camera.controls_enabled = is_free
+	var is_outside: bool = Game.simulation.space.is_outside
+	_player.controls_enabled = is_free and not is_outside
+	_camera.controls_enabled = is_free and not is_outside
+	_space.controls_enabled = is_free and is_outside
 	_update_pointer()
 
 
 ## While placing, clicks only place. With a menu open, they only close it.
 func _update_pointer() -> void:
-	_pointer.enabled = not _is_covered() and not _build.is_active() \
+	var is_free: bool = not _is_covered() and not _build.is_active() \
 			and not _toolbar.is_menu_open()
+	_pointer.enabled = is_free and not Game.simulation.space.is_outside
+	_space.pointer_enabled = is_free and Game.simulation.space.is_outside
 
 
 func _is_covered() -> bool:
-	return _panels.is_open() or _research.visible or _menu.visible
+	return _panels.is_open() or _research.visible or _menu.visible \
+			or _airlock.is_playing
 
 
 func _on_lift_changed(meters: float) -> void:
 	_camera.lift = meters
+	_space.lift_view(meters)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://bvrucstfyt830"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="4_5wu7t"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_longer_hose.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/space.tres" id="space"]
+
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 6
+space = ExtResource("space")
+amount_per_level = 4
+label_key = &"EFFECT_HOSE_LENGTH"
+
+[resource]
+script = ExtResource("1")
+id = &"longer_hose"
+name_key = &"RESEARCH_LONGER_HOSE"
+description_key = &"RESEARCH_LONGER_HOSE_INFO"
+icon = ExtResource("icon")
+tab_id = &"space"
+max_level = 5
+base_cost = 100.0
+cost_growth = 1.8
+seconds = 15.0
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

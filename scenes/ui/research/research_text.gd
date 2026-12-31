@@ -25,6 +25,11 @@ static func effect_value(effect: ResearchEffectDef, bonus: int) -> String:
 			if bonus == 0:
 				return _tr(&"EFFECT_BY_HAND")
 			return _tr(&"EFFECT_EVERY").format({"seconds": bonus})
+		ResearchEffectDef.Kind.HOSE_LENGTH:
+			return _tr(&"METERS").format({"value": roundi(effect.space.hose_length + bonus)})
+		ResearchEffectDef.Kind.DRILL_SPEED:
+			return _tr(&"RATE_PER_SECOND").format({"value": String.num(
+					(1.0 + bonus / 100.0) / effect.space.drill_interval, 2)})
 	return ""
 
 

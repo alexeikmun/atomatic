@@ -33,9 +33,13 @@ func editable_config() -> GameConfig:
 	return CONFIG.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameConfig
 
 
-## A new game, with only the Exchange Tube.
+## Only the Exchange Tube, with the coins for one of each machine. A real new
+## game has none.
 func empty_simulation(config: GameConfig = CONFIG) -> Simulation:
-	return Simulation.new(config, SEED)
+	var simulation: Simulation = Simulation.new(config, SEED)
+	if config.starting_coins == 0.0:
+		simulation.wallet.earn(BigNumber.from_float(500.0))
+	return simulation
 
 
 ## A ship with one generator and one assembler, and no coins left.

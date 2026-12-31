@@ -15,16 +15,14 @@ var tree: ResearchTreeDef
 ## What is being researched, or null.
 var active: ResearchNodeDef = null
 var _wallet: Wallet
-var _shop: Shop
 var _ticks_per_second: int
 var _levels: Dictionary[StringName, int] = {}
 var _ticks_left: int = 0
 
 
-func _init(new_tree: ResearchTreeDef, wallet: Wallet, shop: Shop, ticks_per_second: int) -> void:
+func _init(new_tree: ResearchTreeDef, wallet: Wallet, ticks_per_second: int) -> void:
 	tree = new_tree
 	_wallet = wallet
-	_shop = shop
 	_ticks_per_second = ticks_per_second
 
 
@@ -65,16 +63,9 @@ func missing_requirements(node: ResearchNodeDef) -> Array[ResearchRequirement]:
 		return not is_met(requirement))
 
 
-## Machines the player must own before any research.
-func missing_machines() -> Array[MachineDef]:
-	return tree.required_machines.filter(func(machine: MachineDef) -> bool:
-		return _shop.owned_count(machine.id) == 0)
-
-
 ## Whether something else than coins or time is missing.
 func is_locked(node: ResearchNodeDef) -> bool:
-	return not node.is_known or not missing_requirements(node).is_empty() \
-			or not missing_machines().is_empty()
+	return not node.is_known or not missing_requirements(node).is_empty()
 
 
 ## What start() would return right now.
@@ -117,12 +108,13 @@ func seconds_left() -> float:
 	return float(_ticks_left) / _ticks_per_second
 
 
-## The sum of an effect's researched levels for one type of machine.
+## The sum of an effect's researched levels for one type of machine, or with an
+## empty ID for what is not a machine.
 func bonus(machine_id: StringName, kind: ResearchEffectDef.Kind) -> int:
 	var sum: int = 0
 	for node: ResearchNodeDef in tree.nodes:
 		for effect: ResearchEffectDef in node.effects:
-			if effect.kind == kind and effect.machine.id == machine_id:
+			if effect.kind == kind and effect.machine_id() == machine_id:
 				sum += effect.amount_per_level * level_of(node.id)
 	return sum
 

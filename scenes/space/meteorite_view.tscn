@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://cv1al31l8wwtj"]
+
+[ext_resource type="Script" path="res://scenes/space/meteorite_view.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/space/meteorite_target.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/machines/interactable.gd" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/meteorite.tres" id="4"]
+[ext_resource type="Material" path="res://scenes/materials/meteorite_light.tres" id="5"]
+[ext_resource type="Material" path="res://scenes/materials/meteorite_dark.tres" id="6"]
+[ext_resource type="Material" path="res://scenes/materials/neon_red.tres" id="7"]
+[ext_resource type="Material" path="res://scenes/materials/neon_blue.tres" id="8"]
+[ext_resource type="Material" path="res://scenes/materials/glow_crack.tres" id="9"]
+
+[sub_resource type="SphereMesh" id="bump"]
+radius = 1.0
+height = 2.0
+radial_segments = 28
+rings = 14
+
+[sub_resource type="CapsuleMesh" id="crack"]
+radius = 0.032
+height = 0.36
+radial_segments = 6
+rings = 2
+
+[sub_resource type="SphereMesh" id="core"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="CapsuleMesh" id="ray"]
+radius = 0.055
+height = 0.62
+
+[sub_resource type="SphereShape3D" id="glow_shape"]
+radius = 0.55
+
+[sub_resource type="SphereMesh" id="chunk"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="Curve" id="fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="MeteoriteView" type="Node3D"]
+script = ExtResource("1")
+bump_mesh = SubResource("bump")
+crack_mesh = SubResource("crack")
+rock = ExtResource("4")
+light_rock = ExtResource("5")
+dark_rock = ExtResource("6")
+quark_materials = Array[Material]([ExtResource("7"), ExtResource("8")])
+
+[node name="Rock" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Target" type="Area3D" parent="." node_paths=PackedStringArray("highlight_root")]
+unique_name_in_owner = true
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("2")
+highlight_root = NodePath("../Rock")
+
+[node name="TargetShape" type="CollisionShape3D" parent="Target"]
+unique_name_in_owner = true
+
+[node name="Glow" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="GlowLook" type="Node3D" parent="Glow"]
+unique_name_in_owner = true
+
+[node name="Core" type="MeshInstance3D" parent="Glow/GlowLook"]
+mesh = SubResource("core")
+cast_shadow = 0
+surface_material_override/0 = ExtResource("9")
+
+[node name="Ray1" type="MeshInstance3D" parent="Glow/GlowLook"]
+transform = Transform3D(0.93969, -0.34202, 0, 0.34202, 0.93969, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("ray")
+cast_shadow = 0
+surface_material_override/0 = ExtResource("9")
+
+[node name="Ray2" type="MeshInstance3D" parent="Glow/GlowLook"]
+transform = Transform3D(0.17365, -0.98481, 0, 0.98481, 0.17365, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("ray")
+cast_shadow = 0
+surface_material_override/0 = ExtResource("9")
+
+[node name="Ray3" type="MeshInstance3D" parent="Glow/GlowLook"]
+transform = Transform3D(-0.76604, -0.64279, 0, 0.64279, -0.76604, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("ray")
+cast_shadow = 0
+surface_material_override/0 = ExtResource("9")
+
+[node name="GlowTarget" type="Area3D" parent="Glow"]
+unique_name_in_owner = true
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+name_key = &"CRACK_NAME"
+label_height = 0.7
+
+[node name="GlowShape" type="CollisionShape3D" parent="Glow/GlowTarget"]
+unique_name_in_owner = true
+shape = SubResource("glow_shape")
+
+[node name="Chunks" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+emitting = false
+amount = 22
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("chunk")
+material_override = ExtResource("5")
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+scale_amount_curve = SubResource("fade")

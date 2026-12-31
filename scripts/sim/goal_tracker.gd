@@ -55,8 +55,17 @@ func on_crafted(item_id: StringName, count: int) -> void:
 	_advance(GoalDef.Kind.CRAFT_ITEM, item_id, count)
 
 
-func on_sold(count: int) -> void:
+func on_sold(item_id: StringName, count: int) -> void:
 	_advance(GoalDef.Kind.SELL_ANY, &"", count)
+	_advance(GoalDef.Kind.SELL_ITEM, item_id, count)
+
+
+func on_went_outside() -> void:
+	_advance(GoalDef.Kind.GO_OUTSIDE, &"", 1)
+
+
+func on_mined(_item_id: StringName, count: int) -> void:
+	_advance(GoalDef.Kind.MINE_ANY, &"", count)
 
 
 func on_bought(machine_id: StringName) -> void:
@@ -82,7 +91,7 @@ func _advance(kind: GoalDef.Kind, target_id: StringName, count: int) -> void:
 	for goal: GoalDef in _goals:
 		if goal.kind != kind or is_complete(goal):
 			continue
-		if kind != GoalDef.Kind.SELL_ANY and goal.target_id != target_id:
+		if not target_id.is_empty() and goal.target_id != target_id:
 			continue
 		_progress[goal.id] = mini(progress(goal) + count, goal.amount)
 		progressed.emit(goal)

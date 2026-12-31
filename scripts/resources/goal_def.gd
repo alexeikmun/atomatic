@@ -6,6 +6,9 @@ enum Kind {
 	CRAFT_ITEM,  ## Craft target_id, an item ID.
 	SELL_ANY,  ## Sell any matter; target_id is unused.
 	BUY_MACHINE,  ## Buy and place target_id, a machine ID.
+	SELL_ITEM,  ## Sell target_id, an item ID.
+	GO_OUTSIDE,  ## Leave the ship; target_id is unused.
+	MINE_ANY,  ## Mine any quarks; target_id is unused.
 }
 
 ## Stable ID used by save files. Never change it once released.

@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://drvfkwkwsuf7n"]
+
+[ext_resource type="Script" path="res://scenes/ui/airlock/airlock.gd" id="1"]
+[ext_resource type="Shader" path="res://scenes/ui/airlock/airlock.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+shader_parameter/opening = 1.0
+shader_parameter/door = null
+shader_parameter/edge = null
+shader_parameter/size = null
+
+[node name="Airlock" type="ColorRect"]
+material = SubResource("material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")

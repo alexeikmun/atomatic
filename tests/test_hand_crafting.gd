@@ -236,7 +236,16 @@ func test_no_purchase_order_gets_stuck() -> void:
 	var seen: Dictionary[String, bool] = {}
 	var endings: int = _spend_in_every_order(empty_simulation(), "", seen)
 	check(endings >= 5, "%d endings" % endings)
-	check(seen.has("GF") and seen.has("GSS") and seen.has("AG"), "covers research: %s" % [seen.keys()])
+	check(seen.has("GF") and seen.has("GSS") and seen.has("AG") and seen.has("AF")
+			and seen.has("HHF"), "covers research: %s" % [seen.keys()])
+
+
+## No coins, no machines and nothing in the inventory.
+func test_a_new_game_can_always_earn() -> void:
+	for random_seed: int in 30:
+		var simulation: Simulation = Simulation.new(CONFIG, random_seed)
+		check(simulation.wallet.coins.is_zero(), "no coins")
+		_check_can_earn(simulation, "seed %d" % random_seed)
 
 
 ## No coins, no assembler, and quarks in every slot.
@@ -294,33 +303,26 @@ func _spend_in_every_order(
 		if next.research.start(node.id) == ResearchSim.Result.OK:
 			is_end = false
 			run_seconds(next, node.seconds)
-			var letter: String = {&"quark_flow": "F", &"quark_storage": "S"}.get(node.id, "x")
+			var letter: String = {&"quark_flow": "F", &"quark_storage": "S",
+					&"longer_hose": "H", &"better_drill": "D"}.get(node.id, "x")
 			endings += _spend_in_every_order(next, path + letter, seen)
 	return endings + (1 if is_end else 0)
 
 
-## Buys a generator if there is none, then makes and sells one nucleon by hand.
-## Follows the message when the inventory is full: discards a stack.
+## Goes outside, mines, and makes and sells one proton by hand. Needs no coins
+## and no machines. When the inventory is full, it discards a stack.
 func _check_can_earn(simulation: Simulation, message: String) -> void:
-	var generator: GeneratorSim = null
-	for attempt: int in 2:
-		for machine: SimMachine in simulation.machines():
-			if machine is GeneratorSim:
-				generator = machine as GeneratorSim
-		if generator == null:
-			var place: Footprint = BuildRules.find_place(
-					definition_of(CONFIG, GENERATOR), simulation.footprints(), simulation.grid)
-			simulation.build(GENERATOR, place.cell, place.turns, BuildRules.NO_ALIEN)
-	if generator == null:
-		check(false, "%s: no generator and no way to buy one" % message)
-		return
 	var earned: BigNumber = simulation.wallet.total_earned
-	for second: int in 120:
-		# The scarcer type first, as a player who needs it would do.
-		var scarce: StringName = &"quark_up"
-		if _count(simulation, &"quark_up") >= 2 * _count(simulation, &"quark_down"):
-			scarce = &"quark_down"
-		simulation.take(generator, scarce)
+	var space: SpaceSim = simulation.space
+	space.go_outside()
+	for second: int in 180:
+		if space.target == null:
+			if simulation.inventory.free_space(&"quark_up") == 0 \
+					or simulation.inventory.free_space(&"quark_down") == 0:
+				simulation.discard(9)
+			for meteorite: Meteorite in space.field.meteorites:
+				if space.mine(meteorite):
+					break
 		if simulation.hand.is_blocked():
 			simulation.discard(9)
 		if simulation.hand.is_idle():
@@ -330,7 +332,7 @@ func _check_can_earn(simulation: Simulation, message: String) -> void:
 		if not simulation.wallet.total_earned.is_equal(earned):
 			check(true, message)
 			return
-	check(false, "%s: no coins after two minutes" % message)
+	check(false, "%s: no coins after three minutes" % message)
 
 
 func _with_quarks(up: int, down: int) -> Simulation:

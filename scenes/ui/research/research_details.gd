@@ -81,7 +81,7 @@ func _show_effects(is_complete: bool) -> void:
 	_clear(_effects)
 	_effects.visible = node.is_known
 	for effect: ResearchEffectDef in node.effects:
-		var bonus: int = _research.bonus(effect.machine.id, effect.kind)
+		var bonus: int = _research.bonus(effect.machine_id(), effect.kind)
 		_add_label(_effects, tr(effect.label_key), &"SmallLabel") \
 				.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var value: String = ResearchText.effect_value(effect, bonus)
@@ -97,8 +97,6 @@ func _show_needs(is_hidden: bool) -> void:
 	_needs.visible = false
 	if is_hidden:
 		return
-	for machine: MachineDef in _research.missing_machines():
-		_add_need(tr(&"RESEARCH_NEEDS_MACHINE").format({"machine": tr(machine.name_key)}), false)
 	for requirement: ResearchRequirement in node.requirements:
 		var needed: ResearchNodeDef = _research.tree.find_node(requirement.node_id)
 		_add_need(tr(&"RESEARCH_NEEDS_NODE").format({

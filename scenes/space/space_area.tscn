@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://cj6eohdkmwa7v"]
+
+[ext_resource type="Script" path="res://scenes/space/space_area.gd" id="1"]
+[ext_resource type="Material" path="res://scenes/materials/star.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/space/meteorite_view.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/space/star_field.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/space/ship_outside.tscn" id="5"]
+[ext_resource type="Script" path="res://scenes/space/hose_view.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/space/space_alien.tscn" id="7"]
+[ext_resource type="Script" path="res://scenes/main/destination_marker.gd" id="8"]
+[ext_resource type="Script" path="res://scenes/main/follow_camera.gd" id="9"]
+[ext_resource type="Script" path="res://scenes/main/world_pointer.gd" id="10"]
+
+[sub_resource type="SphereMesh" id="star"]
+material = ExtResource("2")
+radius = 1.0
+height = 2.0
+radial_segments = 6
+rings = 3
+
+[sub_resource type="MultiMesh" id="stars"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("star")
+
+[sub_resource type="SphereMesh" id="planet"]
+radius = 9.0
+height = 18.0
+
+[sub_resource type="StandardMaterial3D" id="planet_material"]
+albedo_color = Color(0.1, 0.09, 0.2, 1)
+
+[sub_resource type="TorusMesh" id="planet_ring"]
+inner_radius = 12.0
+outer_radius = 14.5
+rings = 96
+
+[sub_resource type="StandardMaterial3D" id="ring_material"]
+albedo_color = Color(0.17, 0.12, 0.22, 1)
+
+[sub_resource type="CapsuleMesh" id="hose_piece"]
+radius = 1.0
+height = 2.4
+radial_segments = 12
+rings = 3
+
+[sub_resource type="MultiMesh" id="hose"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("hose_piece")
+
+[sub_resource type="StandardMaterial3D" id="hose_material"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.68, 0.5, 1)
+roughness = 0.5
+
+[sub_resource type="TorusMesh" id="marker_ring"]
+inner_radius = 0.3
+outer_radius = 0.4
+
+[sub_resource type="StandardMaterial3D" id="marker_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 1, 0.5, 1)
+
+[node name="SpaceArea" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+meteorite_scene = ExtResource("3")
+
+[node name="Stars" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("stars")
+script = ExtResource("4")
+colors = Array[Color]([Color(1, 1, 1, 1), Color(0.6, 0.9, 1, 1), Color(0.85, 0.75, 1, 1), Color(1, 0.8, 0.7, 1)])
+
+[node name="Planet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -58, -34)
+cast_shadow = 0
+mesh = SubResource("planet")
+surface_material_override/0 = SubResource("planet_material")
+
+[node name="Ring" type="MeshInstance3D" parent="Planet"]
+transform = Transform3D(0.96126, -0.033076, 0, 0.25181, 0.10538, -0.40674, 0.11211, 0.046918, 0.91355, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("planet_ring")
+surface_material_override/0 = SubResource("ring_material")
+
+[node name="Ship" parent="." instance=ExtResource("5")]
+
+[node name="HoseStart" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+
+[node name="Meteorites" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Hose" type="MultiMeshInstance3D" parent="."]
+unique_name_in_owner = true
+multimesh = SubResource("hose")
+material_override = SubResource("hose_material")
+script = ExtResource("6")
+
+[node name="Alien" parent="." instance=ExtResource("7")]
+unique_name_in_owner = true
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+mesh = SubResource("marker_ring")
+script = ExtResource("8")
+surface_material_override/0 = SubResource("marker_material")
+
+[node name="SpaceCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+unique_name_in_owner = true
+fov = 45.0
+script = ExtResource("9")
+target = NodePath("../Alien")
+offset = Vector3(0, 11, 9.5)
+look_height = 0.0
+max_distance = 26.0
+
+[node name="SpacePointer" type="Node3D" parent="." node_paths=PackedStringArray("camera")]
+unique_name_in_owner = true
+script = ExtResource("10")
+camera = NodePath("../SpaceCamera")

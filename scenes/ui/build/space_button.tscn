@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://q731py50u0g0"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/build/toolbar_button.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/build/space_button.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/space.svg" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/ship_home.svg" id="4"]
+
+[node name="SpaceButton" instance=ExtResource("1")]
+script = ExtResource("2")
+space_icon = ExtResource("3")
+ship_icon = ExtResource("4")
+
+[node name="Icon" parent="Content"]
+texture = ExtResource("3")
+
+[node name="Name" parent="Content"]
+text = "SPACE_BUTTON"
+
+[node name="Key" parent="KeyCap"]
+text = "G"

@@ -23,11 +23,11 @@ func test_goals_complete_through_play() -> void:
 	assembler.craft()
 	simulation.take_all(assembler)
 	simulation.sell_all()
-	check_equal(simulation.goals.small_goals().size(), 1, "selling goal is left")
-	check_equal(simulation.goals.progress(simulation.goals.small_goals()[0]), 2, "2 of 5 sold")
+	check(_completed.has(&"sell_proton"), "sold a proton")
+	check_equal(simulation.goals.progress(_find(&"sell_particles")), 2, "2 of 5 sold")
 	simulation.inventory.add(&"proton", 5)
 	simulation.sell_all()
-	check(simulation.goals.small_goals().is_empty(), "small goals are done")
+	check(simulation.goals.is_complete(_find(&"sell_particles")), "selling goal is done")
 	simulation.wallet.earn(BigNumber.from_float(5000.0))
 	simulation.move(generator_of(simulation), Vector2i(0, 5), 0, ALIEN)
 	check(simulation.goals.main_goal() != null, "moving one does not count")
@@ -35,7 +35,7 @@ func test_goals_complete_through_play() -> void:
 	simulation.build(GENERATOR, Vector2i(3, 1), 0, ALIEN)
 	check(simulation.goals.main_goal() == null, "main goal is done")
 	check_equal(_completed, [&"place_generator", &"place_assembler", &"craft_proton",
-			&"craft_neutron", &"sell_particles", &"own_second_generator"] as Array[StringName], "each completes once, in order")
+			&"craft_neutron", &"sell_proton", &"sell_particles", &"own_second_generator"] as Array[StringName], "each completes once, in order")
 
 
 func test_one_goal_at_a_time() -> void:
@@ -56,6 +56,36 @@ func test_small_goal_limit() -> void:
 	var config: GameConfig = editable_config()
 	config.max_small_goals = 2
 	check_equal(new_simulation(config).goals.small_goals().size(), 2, "limit applies")
+
+
+func test_the_first_goals_lead_outside_and_back() -> void:
+	var simulation: Simulation = Simulation.new(CONFIG, SEED)
+	simulation.goals.completed.connect(_on_completed)
+	check_equal(simulation.goals.current().id, &"go_outside", "first")
+	simulation.space.go_outside()
+	check_equal(simulation.goals.current().id, &"mine_quarks", "second")
+	for meteorite: Meteorite in simulation.space.field.meteorites:
+		if simulation.space.mine(meteorite):
+			break
+	while _completed.size() < 2 and simulation.tick_count < 1000:
+		simulation.step()
+	check_equal(simulation.inventory.total(), 3, "three quarks")
+	check_equal(simulation.goals.current().id, &"craft_proton", "third")
+	check_equal(simulation.hand.add(&"proton"), HandCrafter.Result.OK, "they make a proton")
+	run_seconds(simulation, 5.0)
+	check_equal(simulation.goals.current().id, &"sell_proton", "fourth")
+	simulation.inventory.add(&"neutron", 1)
+	simulation.sell(&"neutron", 1)
+	check_equal(simulation.goals.current().id, &"sell_proton", "a neutron is no proton")
+	simulation.sell(&"proton", 1)
+	check_equal(simulation.goals.current().id, &"place_generator", "then the old goals")
+
+
+func _find(goal_id: StringName) -> GoalDef:
+	for goal: GoalDef in CONFIG.goals:
+		if goal.id == goal_id:
+			return goal
+	return null
 
 
 func _on_completed(goal: GoalDef) -> void:

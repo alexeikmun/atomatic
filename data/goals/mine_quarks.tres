@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GoalDef" format=3 uid="uid://buppvuyquemyh"]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mine_quarks"
+text_key = &"GOAL_MINE_QUARKS"
+kind = 5
+amount = 3

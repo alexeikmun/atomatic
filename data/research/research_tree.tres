@@ -3,20 +3,20 @@
 [ext_resource type="Script" path="res://scripts/resources/research_tree_def.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/research_tab_def.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/resources/machine_def.gd" id="4"]
 [ext_resource type="Resource" path="res://data/research/nodes/electron_generator.tres" id="electron_generator"]
 [ext_resource type="Resource" path="res://data/research/nodes/flavor_control.tres" id="flavor_control"]
 [ext_resource type="Resource" path="res://data/research/nodes/gluon_binding.tres" id="gluon_binding"]
 [ext_resource type="Resource" path="res://data/research/tabs/logistics.tres" id="logistics"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_clusters.tres" id="quark_clusters"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_flow.tres" id="quark_flow"]
-[ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="quark_generator"]
+[ext_resource type="Resource" path="res://data/research/tabs/space.tres" id="space"]
+[ext_resource type="Resource" path="res://data/research/nodes/longer_hose.tres" id="longer_hose"]
+[ext_resource type="Resource" path="res://data/research/nodes/better_drill.tres" id="better_drill"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_storage.tres" id="quark_storage"]
 [ext_resource type="Resource" path="res://data/research/nodes/quark_tubes.tres" id="quark_tubes"]
 [ext_resource type="Resource" path="res://data/research/tabs/subatomic.tres" id="subatomic"]
 
 [resource]
 script = ExtResource("1")
-tabs = Array[ExtResource("2")]([ExtResource("subatomic"), ExtResource("logistics")])
-nodes = Array[ExtResource("3")]([ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("quark_tubes")])
-required_machines = Array[ExtResource("4")]([ExtResource("quark_generator")])
+tabs = Array[ExtResource("2")]([ExtResource("subatomic"), ExtResource("logistics"), ExtResource("space")])
+nodes = Array[ExtResource("3")]([ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("quark_tubes"), ExtResource("longer_hose"), ExtResource("better_drill")])

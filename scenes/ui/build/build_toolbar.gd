@@ -1,12 +1,14 @@
 class_name BuildToolbar
 extends Control
 ## One button per build category, at the bottom of the screen. Each opens a menu
-## with its machines. Next to them, a button opens the research window. While something is being placed, a hint above the bar says
-## what a click would do.
+## with its machines. Next to them, one button opens the research window and
+## another leaves the ship. While something is being placed, a hint above the bar
+## says what a click would do.
 
 signal offer_chosen(offer: ShopOfferDef)
 signal menu_toggled(is_open: bool)
 signal research_pressed
+signal space_pressed
 
 const _REASONS: Dictionary[BuildRules.Result, StringName] = {
 	BuildRules.Result.OK: &"BUILD_OK",
@@ -34,6 +36,7 @@ var _refresh_queued: bool = false
 @onready var _bar: Control = %Bar
 @onready var _row: HBoxContainer = %Categories
 @onready var _research_button: ResearchButton = %ResearchButton
+@onready var _space_button: SpaceButton = %SpaceButton
 @onready var _menu: BuildMenu = %Menu
 @onready var _hint: Control = %Hint
 @onready var _status: StatusPill = %Status
@@ -44,6 +47,7 @@ func _ready() -> void:
 	_hint.hide()
 	_menu.offer_chosen.connect(_on_offer_chosen)
 	_research_button.pressed.connect(research_pressed.emit)
+	_space_button.pressed.connect(_on_space_pressed)
 
 
 func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedScene]) -> void:
@@ -79,6 +83,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		close_menu()
 		return
+	if event.is_action_pressed(&"toggle_space"):
+		get_viewport().set_input_as_handled()
+		_on_space_pressed()
+		return
 	for i: int in _HOTKEY_COUNT:
 		if event.is_action_pressed(StringName("build_slot_%d" % (i + 1))):
 			get_viewport().set_input_as_handled()
@@ -91,6 +99,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func show_research_open(is_open: bool) -> void:
 	_research_button.set_active(is_open)
+
+
+## Nothing can be built outside.
+func show_outside(is_outside: bool) -> void:
+	_space_button.show_outside(is_outside)
+	for button: CategoryButton in _buttons:
+		button.set_unavailable(&"SPACE_NO_BUILDING" if is_outside else &"")
 
 
 func is_menu_open() -> bool:
@@ -119,6 +134,11 @@ func show_result(result: BuildRules.Result) -> void:
 
 func show_refused() -> void:
 	UiMotion.bump(_status)
+
+
+func _on_space_pressed() -> void:
+	_space_button.set_active(false)
+	space_pressed.emit()
 
 
 func _toggle(button: CategoryButton) -> void:

@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory/craft_indicator.tscn" id="62"]
 [ext_resource type="PackedScene" path="res://scenes/ui/goals/goals_card.tscn" id="63"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/game_menu.tscn" id="64"]
+[ext_resource type="PackedScene" path="res://scenes/space/space_area.tscn" id="65"]
+[ext_resource type="PackedScene" path="res://scenes/ui/airlock/airlock.tscn" id="66"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -85,12 +87,14 @@ mesh = SubResource("marker_ring")
 surface_material_override/0 = SubResource("marker_material")
 script = ExtResource("33")
 
-[node name="WorldPointer" type="Node3D" parent="." node_paths=PackedStringArray("player", "camera", "marker")]
+[node name="WorldPointer" type="Node3D" parent="." node_paths=PackedStringArray("camera")]
 unique_name_in_owner = true
 script = ExtResource("32")
-player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
-marker = NodePath("../DestinationMarker")
+
+[node name="SpaceArea" parent="." instance=ExtResource("65")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -200, 0)
 
 [node name="BuildMode" parent="." node_paths=PackedStringArray("camera", "player", "ship") instance=ExtResource("51")]
 unique_name_in_owner = true
@@ -111,13 +115,13 @@ unique_name_in_owner = true
 [node name="UI" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 
+[node name="GoalsCard" parent="UI" instance=ExtResource("63")]
+unique_name_in_owner = true
+
 [node name="HoverLabel" parent="UI" instance=ExtResource("30")]
 unique_name_in_owner = true
 
 [node name="CoinCounter" parent="UI" instance=ExtResource("21")]
-unique_name_in_owner = true
-
-[node name="GoalsCard" parent="UI" instance=ExtResource("63")]
 unique_name_in_owner = true
 
 [node name="ResearchWindow" parent="UI" instance=ExtResource("60")]
@@ -130,6 +134,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="CraftIndicator" parent="UI" instance=ExtResource("62")]
+unique_name_in_owner = true
+
+[node name="Airlock" parent="UI" instance=ExtResource("66")]
 unique_name_in_owner = true
 
 [node name="GameMenu" parent="UI" instance=ExtResource("64")]

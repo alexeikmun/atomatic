@@ -24,12 +24,15 @@
 [ext_resource type="Script" path="res://scripts/resources/recipe_def.gd" id="20"]
 [ext_resource type="Resource" path="res://data/recipes/proton.tres" id="21"]
 [ext_resource type="Resource" path="res://data/recipes/neutron.tres" id="22"]
+[ext_resource type="Resource" path="res://data/goals/go_outside.tres" id="30"]
+[ext_resource type="Resource" path="res://data/goals/mine_quarks.tres" id="31"]
+[ext_resource type="Resource" path="res://data/goals/sell_proton.tres" id="32"]
+[ext_resource type="Resource" path="res://data/space.tres" id="33"]
 
 [resource]
 script = ExtResource("13_lrn8w")
 ticks_per_second = 20
 max_catch_up_seconds = 1.0
-starting_coins = 500.0
 inventory_slots = 10
 tubes_unlocked = false
 tube = ExtResource("14_tube")
@@ -40,5 +43,6 @@ hand_queue_limit = 99
 layout = ExtResource("12_1eslq")
 build_categories = Array[ExtResource("15")]([ExtResource("16")])
 locked_machines = Array[ExtResource("17")]([ExtResource("18")])
-goals = Array[ExtResource("1_3pxlu")]([ExtResource("2_generator"), ExtResource("2_assembler"), ExtResource("3_6ud31"), ExtResource("4_8hwtl"), ExtResource("5_g4ral"), ExtResource("2_second")])
+goals = Array[ExtResource("1_3pxlu")]([ExtResource("30"), ExtResource("31"), ExtResource("3_6ud31"), ExtResource("32"), ExtResource("2_generator"), ExtResource("2_assembler"), ExtResource("4_8hwtl"), ExtResource("5_g4ral"), ExtResource("2_second")])
 research = ExtResource("19")
+space = ExtResource("33")

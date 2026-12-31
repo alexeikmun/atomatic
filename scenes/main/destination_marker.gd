@@ -3,6 +3,8 @@ extends MeshInstance3D
 ## A ring that briefly shrinks onto the spot the alien is walking to.
 
 @export var seconds: float = 0.6
+## Height in the world, just above the floor.
+@export var height: float = 0.04
 
 var _tween: Tween
 
@@ -14,7 +16,7 @@ func _ready() -> void:
 func show_at(point: Vector3) -> void:
 	if _tween != null:
 		_tween.kill()
-	global_position = Vector3(point.x, 0.04, point.z)
+	global_position = Vector3(point.x, height, point.z)
 	scale = Vector3.ONE * 1.6
 	transparency = 0.0
 	show()

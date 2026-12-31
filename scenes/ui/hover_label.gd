@@ -38,9 +38,9 @@ func show_target(target: Interactable) -> void:
 func _refresh_text() -> void:
 	if _target == null:
 		return
-	_name_label.text = tr(_target.name_key)
-	_hint_label.visible = not _target.hint_key.is_empty()
-	_hint_label.text = tr(_target.hint_key) if _hint_label.visible else ""
+	_name_label.text = _target.name_text()
+	_hint_label.text = _target.hint_text()
+	_hint_label.visible = not _hint_label.text.is_empty()
 	reset_size()
 
 

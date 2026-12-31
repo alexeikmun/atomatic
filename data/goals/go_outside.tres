@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GoalDef" format=3 uid="uid://b6qmgliblr01e"]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"go_outside"
+text_key = &"GOAL_GO_OUTSIDE"
+kind = 4

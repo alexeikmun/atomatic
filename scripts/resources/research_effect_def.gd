@@ -1,6 +1,7 @@
 class_name ResearchEffectDef
 extends Resource
-## What one level of a research node adds to every machine of one type.
+## What one level of a research node adds to every machine of one type, or to
+## the equipment for space.
 
 enum Kind {
 	SPAWN_RATE,  ## Percent of the normal pace.
@@ -9,10 +10,20 @@ enum Kind {
 	INPUT_CAPACITY,  ## Items of each kind.
 	OUTPUT_CAPACITY,  ## Items of each kind, or of all kinds if they share the space.
 	AUTO_CRAFT,  ## Seconds between automatic crafts.
+	HOSE_LENGTH,  ## Meters.
+	DRILL_SPEED,  ## Percent of the normal pace.
 }
 
 @export var kind: Kind = Kind.SPAWN_RATE
+## Empty for effects in space.
 @export var machine: MachineDef
+## Only for effects in space.
+@export var space: SpaceDef
 ## Whole numbers, so that nothing depends on rounding.
 @export var amount_per_level: int = 0
 @export var label_key: StringName
+
+
+## Empty for effects in space.
+func machine_id() -> StringName:
+	return machine.id if machine != null else &""

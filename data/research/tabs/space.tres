@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ResearchTabDef" format=3 uid="uid://dtndax4iaiw6v"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_tab_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"space"
+name_key = &"RESEARCH_TAB_SPACE"

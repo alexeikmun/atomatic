@@ -15,9 +15,10 @@ signal move_requested(machine: SimMachine)
 const _BAG_HEIGHT: float = 500.0
 const _BAG_HEIGHT_BESIDE_MACHINE: float = 306.0
 
-var _simulation: Simulation
 ## Whoever carries the inventory. Taken items fly there while it is closed.
-var _carrier: Node3D
+var carrier: Node3D
+
+var _simulation: Simulation
 ## The machine of the last opened panel.
 var _machine: SimMachine
 var _was_open: bool = false
@@ -50,9 +51,9 @@ func _process(_delta: float) -> void:
 		_place_details()
 
 
-func bind(simulation: Simulation, carrier: Node3D) -> void:
+func bind(simulation: Simulation, new_carrier: Node3D) -> void:
 	_simulation = simulation
-	_carrier = carrier
+	carrier = new_carrier
 	_inventory_panel.bind(simulation)
 	_crafting_bar.bind(simulation)
 	_details.bind(simulation)
@@ -132,7 +133,7 @@ func _inventory_position(item: ItemDef) -> Vector2:
 	if _inventory_panel.visible:
 		return _inventory_panel.position_of(item.id)
 	return get_viewport().get_camera_3d().unproject_position(
-			_carrier.global_position + Vector3.UP)
+			carrier.global_position + Vector3.UP)
 
 
 func toggle_inventory() -> void:

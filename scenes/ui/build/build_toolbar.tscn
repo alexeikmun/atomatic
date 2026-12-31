@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build/build_menu.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/research/research_button.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build/space_button.tscn" id="7"]
 
 [node name="BuildToolbar" type="Control"]
 anchors_preset = 15
@@ -63,6 +64,9 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="ResearchButton" parent="Dock/Bar/Buttons" instance=ExtResource("6")]
+unique_name_in_owner = true
+
+[node name="SpaceButton" parent="Dock/Bar/Buttons" instance=ExtResource("7")]
 unique_name_in_owner = true
 
 [node name="Menu" parent="." instance=ExtResource("5")]

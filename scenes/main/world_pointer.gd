@@ -5,15 +5,17 @@ extends Node3D
 
 ## The hovered thing changed; null when there is none.
 signal hovered_changed(target: Interactable)
+signal target_clicked(target: Interactable)
+## Nothing was there, only the floor.
+signal floor_clicked(point: Vector3)
 
 const _RAY_LENGTH: float = 100.0
-const _FLOOR: Plane = Plane(Vector3.UP, 0.0)
 
-@export var player: Player
 @export var camera: FollowCamera
-@export var marker: DestinationMarker
 @export_flags_3d_physics var interactable_layer: int = 2
 
+## Height of the floor in the world.
+var floor_height: float = 0.0
 ## False while a panel is open.
 var enabled: bool = true:
 	set(value):
@@ -57,12 +59,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	var target: Interactable = _find_interactable(click.position)
 	if target != null:
-		player.use(target)
+		target_clicked.emit(target)
 		return
-	var point: Variant = _FLOOR.intersects_ray(
+	var point: Variant = Plane(Vector3.UP, floor_height).intersects_ray(
 			camera.project_ray_origin(click.position), camera.project_ray_normal(click.position))
 	if point is Vector3:
-		marker.show_at(player.walk_to(point))
+		floor_clicked.emit(point)
 
 
 func _find_interactable(screen_position: Vector2) -> Interactable:
@@ -81,9 +83,11 @@ func _set_hovered(target: Interactable) -> void:
 		return
 	if _hovered != null:
 		_hovered.set_highlighted(false)
+		_hovered.tree_exiting.disconnect(_set_hovered)
 	_hovered = target
 	if _hovered != null:
 		_hovered.set_highlighted(true)
+		_hovered.tree_exiting.connect(_set_hovered.bind(null))
 	_update_cursor()
 	hovered_changed.emit(_hovered)
 

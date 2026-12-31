@@ -23,6 +23,7 @@ extends Resource
 @export var locked_machines: Array[MachineDef] = []
 @export var goals: Array[GoalDef] = []
 @export var research: ResearchTreeDef
+@export var space: SpaceDef
 
 
 ## Null if the ID is unknown.

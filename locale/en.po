@@ -386,9 +386,6 @@ msgstr "LVL {level}"
 msgid "RESEARCH_NEEDS_NODE"
 msgstr "Needs {name} LVL {level}"
 
-msgid "RESEARCH_NEEDS_MACHINE"
-msgstr "First build a {machine}"
-
 msgid "RESEARCH_START"
 msgstr "Research"
 
@@ -539,3 +536,66 @@ msgstr "Go back"
 
 msgid "NEW_GAME_FAILED"
 msgstr "Could not keep a copy of your game, so nothing was changed. Is the disk full?"
+
+msgid "GOAL_GO_OUTSIDE"
+msgstr "Go outside. The ship is broken and the fridge is empty."
+
+msgid "GOAL_MINE_QUARKS"
+msgstr "Mine 3 quarks from a meteorite. It has plenty."
+
+msgid "GOAL_SELL_PROTON"
+msgstr "Sell a proton at the Exchange Tube. The trader will act disappointed."
+
+msgid "SPACE_BUTTON"
+msgstr "Space"
+
+msgid "SPACE_BACK"
+msgstr "Back to ship"
+
+msgid "SPACE_NO_BUILDING"
+msgstr "You can only build inside the ship."
+
+msgid "METEORITE_LEFT"
+msgstr "{count} quarks left"
+
+msgid "METEORITE_LEFT_ONE"
+msgstr "1 quark left"
+
+msgid "HOSE_TOO_SHORT"
+msgstr "Hose too short"
+
+msgid "CRACK_NAME"
+msgstr "Crack! Click it"
+
+msgid "DRILL_EMPTY"
+msgstr "This meteorite is empty. Pick another one."
+
+msgid "DRILL_MOVED"
+msgstr "You moved, so the drill stopped."
+
+msgid "DRILL_FULL"
+msgstr "Inventory full, so the drill stopped. {advice}"
+
+msgid "RESEARCH_TAB_SPACE"
+msgstr "Space"
+
+msgid "RESEARCH_LONGER_HOSE"
+msgstr "Longer Hose"
+
+msgid "RESEARCH_LONGER_HOSE_INFO"
+msgstr "Go farther from the ship, where the big meteorites are. Try not to trip."
+
+msgid "RESEARCH_BETTER_DRILL"
+msgstr "Better Drill"
+
+msgid "RESEARCH_BETTER_DRILL_INFO"
+msgstr "Drills faster. It also screams a little less."
+
+msgid "EFFECT_HOSE_LENGTH"
+msgstr "Hose length"
+
+msgid "EFFECT_DRILL_SPEED"
+msgstr "Quarks per second"
+
+msgid "METERS"
+msgstr "{value} m"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GoalDef" format=3 uid="uid://bm8lf1us3dtnp"]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sell_proton"
+text_key = &"GOAL_SELL_PROTON"
+kind = 3
+target_id = &"proton"

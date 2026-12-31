@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://gnxr0u4p1y7x"]
+
+[ext_resource type="Script" path="res://scenes/space/space_alien.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/alien_body.tscn" id="2"]
+[ext_resource type="Material" path="res://scenes/materials/glass.tres" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="4"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_lilac.tres" id="5"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_mint.tres" id="6"]
+[ext_resource type="Material" path="res://scenes/materials/dark_gloss.tres" id="7"]
+[ext_resource type="Material" path="res://scenes/materials/glow_crack.tres" id="8"]
+[ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="9"]
+
+[sub_resource type="SphereMesh" id="helmet"]
+radius = 0.62
+height = 1.24
+
+[sub_resource type="TorusMesh" id="collar"]
+inner_radius = 0.3
+outer_radius = 0.42
+
+[sub_resource type="CapsuleMesh" id="pack"]
+radius = 0.2
+height = 0.62
+
+[sub_resource type="CylinderMesh" id="plug"]
+top_radius = 0.13
+bottom_radius = 0.16
+height = 0.14
+
+[sub_resource type="CapsuleMesh" id="drill_body"]
+radius = 0.15
+height = 0.5
+
+[sub_resource type="SphereMesh" id="spark"]
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="bit"]
+top_radius = 0.0
+bottom_radius = 0.15
+height = 0.42
+
+[sub_resource type="TorusMesh" id="thread"]
+inner_radius = 0.07
+outer_radius = 0.12
+
+[node name="SpaceAlien" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Body" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Alien" parent="Body" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+
+[node name="Helmet" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("helmet")
+surface_material_override/0 = ExtResource("3")
+
+[node name="Collar" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+mesh = SubResource("collar")
+surface_material_override/0 = ExtResource("6")
+
+[node name="PackLeft" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, -0.38, -0.38)
+mesh = SubResource("pack")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PackRight" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, -0.38, -0.38)
+mesh = SubResource("pack")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Plug" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, 0, -0.38, -0.6)
+mesh = SubResource("plug")
+surface_material_override/0 = ExtResource("4")
+
+[node name="HoseEnd" type="Marker3D" parent="Body"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.64)
+
+[node name="Drill" type="Node3D" parent="Body"]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0.5)
+
+[node name="Grip" type="MeshInstance3D" parent="Body/Drill"]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 0, 0)
+mesh = SubResource("drill_body")
+surface_material_override/0 = ExtResource("6")
+
+[node name="Light" type="MeshInstance3D" parent="Body/Drill"]
+transform = Transform3D(1.3, 0, 0, 0, 0.8, 0, 0, 0, 1.3, 0, 0.14, 0.05)
+mesh = SubResource("spark")
+surface_material_override/0 = ExtResource("9")
+
+[node name="Bit" type="Node3D" parent="Body/Drill"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.42)
+
+[node name="Cone" type="MeshInstance3D" parent="Body/Drill/Bit"]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 0, 0)
+mesh = SubResource("bit")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Thread" type="MeshInstance3D" parent="Body/Drill/Bit"]
+transform = Transform3D(1, 0, 0, 0, 0.20791, -0.97815, 0, 0.97815, 0.20791, 0, 0, -0.06)
+mesh = SubResource("thread")
+surface_material_override/0 = ExtResource("7")
+
+[node name="Sparks" type="CPUParticles3D" parent="Body/Drill"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.62)
+emitting = false
+amount = 16
+lifetime = 0.45
+local_coords = false
+mesh = SubResource("spark")
+direction = Vector3(0, 0.4, -1)
+spread = 55.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.2
+scale_amount_min = 0.4
+scale_amount_max = 1.0
+material_override = ExtResource("8")

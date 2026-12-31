@@ -49,6 +49,16 @@ func interact() -> void:
 	interacted.emit()
 
 
+## What the label says while hovering. Subclasses may add numbers.
+func name_text() -> String:
+	return tr(name_key)
+
+
+## A short note under the name, or empty.
+func hint_text() -> String:
+	return "" if hint_key.is_empty() else tr(hint_key)
+
+
 func standing_point() -> Vector3:
 	return to_global(standing_offset)
 

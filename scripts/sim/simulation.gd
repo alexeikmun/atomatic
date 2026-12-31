@@ -26,6 +26,7 @@ var research: ResearchSim
 ## What the alien carries.
 var inventory: Inventory
 var hand: HandCrafter
+var space: SpaceSim
 ## Whether machines can be linked. Research will turn this on.
 var tubes_unlocked: bool
 var tick_count: int = 0
@@ -49,7 +50,10 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	inventory = Inventory.new(config)
 	hand = HandCrafter.new(config, inventory)
 	hand.crafted.connect(goals.on_crafted)
-	research = ResearchSim.new(config.research, wallet, shop, config.ticks_per_second)
+	space = SpaceSim.new(config.space, inventory, config.ticks_per_second, random_seed)
+	space.went_outside.connect(goals.on_went_outside)
+	space.drill.quarks_mined.connect(goals.on_mined)
+	research = ResearchSim.new(config.research, wallet, config.ticks_per_second)
 	research.levels_changed.connect(_apply_research)
 	tubes_unlocked = config.tubes_unlocked
 	_place_starting_machines()
@@ -64,11 +68,17 @@ func advance(frame_seconds: float) -> void:
 		step()
 
 
+## How far the time is between the last step and the next, from 0 to 1.
+func step_fraction() -> float:
+	return clampf(_unspent_time * config.ticks_per_second, 0.0, 1.0)
+
+
 ## Runs exactly one fixed step.
 func step() -> void:
 	tick_count += 1
 	research.tick()
 	hand.tick()
+	space.tick()
 	for machine: SimMachine in _machines:
 		machine.tick()
 	for link: LinkSim in _links.duplicate():
@@ -180,7 +190,7 @@ func sell(item_id: StringName, amount: int) -> BigNumber:
 	var earned: BigNumber = BigNumber.from_float(item.sell_value * sold)
 	wallet.earn(earned)
 	matter_sold.emit(item_id, sold, earned)
-	goals.on_sold(sold)
+	goals.on_sold(item_id, sold)
 	return earned
 
 
@@ -282,6 +292,7 @@ func save_state() -> Dictionary:
 		"wallet": wallet.save_state(),
 		"inventory": inventory.save_state(),
 		"hand": hand.save_state(),
+		"space": space.save_state(),
 		"tubes_unlocked": tubes_unlocked,
 		"goals": goals.save_state(),
 		"research": research.save_state(),
@@ -301,6 +312,7 @@ func load_state(data: Dictionary) -> void:
 	wallet.load_state(SaveReader.get_dictionary(data, "wallet"))
 	inventory.load_state(SaveReader.get_dictionaries(data, "inventory"))
 	hand.load_state(SaveReader.get_dictionary(data, "hand"))
+	space.load_state(SaveReader.get_dictionary(data, "space"))
 	tubes_unlocked = SaveReader.get_bool(data, "tubes_unlocked", tubes_unlocked)
 	goals.load_state(SaveReader.get_dictionary(data, "goals"))
 	# Before the machines, because their contents may only fit with it.
@@ -343,6 +355,7 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 
 
 func _apply_research() -> void:
+	space.apply_research(research)
 	for machine: SimMachine in _machines:
 		machine.apply_research(research)
 

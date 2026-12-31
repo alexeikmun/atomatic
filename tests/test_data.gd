@@ -2,7 +2,7 @@ extends TestCase
 
 
 func test_ids_are_set_and_unique() -> void:
-	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": [], "categories": [], "research": [], "tabs": []}
+	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": [], "categories": [], "research": [], "tabs": [], "zones": []}
 	for item: ItemDef in CONFIG.items:
 		groups["items"].append(item.id)
 	for goal: GoalDef in CONFIG.goals:
@@ -20,6 +20,8 @@ func test_ids_are_set_and_unique() -> void:
 		groups["research"].append(node.id)
 	for tab: ResearchTabDef in CONFIG.research.tabs:
 		groups["tabs"].append(tab.id)
+	for zone: SpaceZoneDef in CONFIG.space.zones:
+		groups["zones"].append(zone.id)
 	for group: String in groups:
 		var seen: Dictionary[StringName, bool] = {}
 		for id: StringName in groups[group]:

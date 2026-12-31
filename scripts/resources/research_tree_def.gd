@@ -4,9 +4,6 @@ extends Resource
 
 @export var tabs: Array[ResearchTabDef] = []
 @export var nodes: Array[ResearchNodeDef] = []
-## Research needs one of each first. Otherwise a new player could spend the
-## coins for the first machines and never earn any again.
-@export var required_machines: Array[MachineDef] = []
 
 
 ## Null if the ID is unknown.

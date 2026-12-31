@@ -24,8 +24,6 @@ func test_the_tree_is_sound() -> void:
 					"%s is to the right of what it needs" % node.id)
 		for other: ResearchNodeDef in tree.nodes_in(node.tab_id):
 			check(other == node or other.position != node.position, "%s has its own place" % node.id)
-	for machine: MachineDef in tree.required_machines:
-		check(CONFIG.find_offer(machine.id) != null, "%s can be bought" % machine.id)
 
 
 func test_numbers_from_the_design() -> void:
@@ -36,6 +34,8 @@ func test_numbers_from_the_design() -> void:
 		FLAVOR: [250, 400, 640, 1024, 1638, 30],
 		CLUSTERS: [500, 1250, 3125, 45],
 		GLUON: [800, 60],
+		&"longer_hose": [100, 180, 324, 583, 1050, 15],
+		&"better_drill": [150, 270, 486, 875, 1575, 20],
 	}
 	var simulation: Simulation = new_simulation()
 	for node_id: StringName in expected:
@@ -48,15 +48,12 @@ func test_numbers_from_the_design() -> void:
 					"%s %d" % [node_id, level + 1])
 
 
-func test_needs_a_generator_first() -> void:
-	var simulation: Simulation = empty_simulation()
-	check_equal(simulation.research.start(STORAGE), Result.LOCKED, "with 500 coins, no machines")
-	_check_coins(simulation.wallet.coins, 500, "so the first generator stays affordable")
-	simulation.build(ASSEMBLER, Vector2i(6, 1), 0, ALIEN)
-	check_equal(simulation.research.check(STORAGE), Result.LOCKED, "an assembler is not enough")
-	simulation.build(GENERATOR, Vector2i(1, 1), 0, ALIEN)
-	check(simulation.research.missing_machines().is_empty(), "nothing is missing")
-	check_equal(simulation.research.check(STORAGE), Result.NOT_ENOUGH_COINS, "now only coins")
+func test_needs_no_machines() -> void:
+	var simulation: Simulation = Simulation.new(CONFIG, SEED)
+	check(simulation.wallet.coins.is_zero(), "a new game has no coins")
+	check_equal(simulation.research.check(STORAGE), Result.NOT_ENOUGH_COINS, "only coins are missing")
+	simulation.wallet.earn(BigNumber.from_float(100.0))
+	check_equal(simulation.research.start(STORAGE), Result.OK, "starts without any machine")
 
 
 func test_costs_coins_at_the_start() -> void:

@@ -79,6 +79,13 @@ func fit_room(room: Vector2) -> void:
 	_place()
 
 
+## Shows the target right away, for when the view changes to this camera.
+func snap() -> void:
+	_focus = _clamp_to_area(target.global_position)
+	v_offset = 0.0
+	_place()
+
+
 ## Moves smoothly to show a place from far enough. The angle stays.
 func frame(place: Vector3) -> void:
 	_framed = place

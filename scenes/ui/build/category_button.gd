@@ -9,6 +9,7 @@ const _LOCKED_ALPHA: float = 0.5
 var category: BuildCategoryDef
 
 var _number: int = 0
+var _is_locked: bool = false
 
 @onready var _key_cap: Control = %KeyCap
 
@@ -17,11 +18,18 @@ var _number: int = 0
 func show_category(new_category: BuildCategoryDef, number: int, is_locked: bool) -> void:
 	category = new_category
 	_number = number
+	_is_locked = is_locked
 	_name.text = category.name_key
 	_icon.texture = locked_icon if is_locked else category.icon
-	_content.modulate.a = _LOCKED_ALPHA if is_locked else 1.0
-	disabled = is_locked
 	(%Key as Label).text = str(number)
+	set_unavailable(&"")
+
+
+## Turns it off and says why, or turns it on again with an empty key.
+func set_unavailable(reason_key: StringName) -> void:
+	disabled = _is_locked or not reason_key.is_empty()
+	_content.modulate.a = _LOCKED_ALPHA if disabled else 1.0
+	tooltip_text = reason_key
 	show_state(false, false)
 
 

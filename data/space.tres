@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="SpaceDef" format=3 uid="uid://c1ic6viokmhm1"]
+
+[ext_resource type="Script" path="res://scripts/resources/space_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/space_zone_def.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="3"]
+[ext_resource type="Resource" path="res://data/items/quark_down.tres" id="down"]
+[ext_resource type="Resource" path="res://data/items/quark_up.tres" id="up"]
+
+[sub_resource type="Resource" id="near"]
+script = ExtResource("2")
+id = &"near"
+count = 3
+min_distance = 4.0
+max_distance = 7.5
+min_amount = 50
+max_amount = 150
+
+[sub_resource type="Resource" id="middle"]
+script = ExtResource("2")
+id = &"middle"
+count = 3
+min_distance = 10.0
+max_distance = 14.5
+min_amount = 100
+max_amount = 300
+
+[sub_resource type="Resource" id="far"]
+script = ExtResource("2")
+id = &"far"
+count = 4
+min_distance = 17.5
+max_distance = 27.5
+min_amount = 350
+max_amount = 500
+
+[resource]
+script = ExtResource("1")
+alien_radius = 0.65
+move_speed = 4.5
+acceleration = 7.0
+braking = 4.0
+min_x = 0.6
+exit_speed = 2.5
+hose_length = 8.0
+hose_bounce = 0.6
+hose_bounce_min_speed = 1.0
+hose_recoil_seconds = 0.4
+zones = Array[ExtResource("2")]([SubResource("near"), SubResource("middle"), SubResource("far")])
+amount_step = 50
+smallest_radius = 0.6
+empty_scale = 0.5
+max_angle_degrees = 72.0
+drift_radius = 0.35
+drift_seconds = 24.0
+min_gap = 0.3
+respawn_seconds = 20.0
+quarks = Array[ExtResource("3")]([ExtResource("up"), ExtResource("down")])
+first_quarks = Array[ExtResource("3")]([ExtResource("up"), ExtResource("down"), ExtResource("up")])
+crack_min_wait = 8.0
+crack_max_wait = 15.0
+crack_seconds = 3.0
+crack_quarks = 3

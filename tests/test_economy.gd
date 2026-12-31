@@ -40,7 +40,7 @@ func test_affordability() -> void:
 			"unknown machine")
 
 
-func test_starting_coins_pay_for_one_of_each_in_any_order() -> void:
+func test_500_coins_pay_for_one_of_each_in_any_order() -> void:
 	for order: Array in [[GENERATOR, ASSEMBLER], [ASSEMBLER, GENERATOR]]:
 		var simulation: Simulation = empty_simulation()
 		check_equal(simulation.build(order[0], Vector2i(1, 1), 0, ALIEN), Result.OK, "first")
@@ -51,7 +51,7 @@ func test_starting_coins_pay_for_one_of_each_in_any_order() -> void:
 
 
 func test_each_price_doubles_by_itself() -> void:
-	var simulation: Simulation = empty_simulation()
+	var simulation: Simulation = Simulation.new(CONFIG, SEED)
 	simulation.wallet.earn(BigNumber.from_float(10_000.0))
 	var x: int = 0
 	for expected: String in ["2e2", "4e2", "8e2", "1.6e3"]:
@@ -61,8 +61,8 @@ func test_each_price_doubles_by_itself() -> void:
 		x += 2
 	check_number(simulation.shop.next_cost(CONFIG.find_offer(ASSEMBLER)), "3e2",
 			"the assembler still costs the same")
-	check_number(simulation.wallet.coins, "7.5e3", "paid 200 + 400 + 800 + 1600")
-	check_number(simulation.wallet.total_earned, "1e4", "starting coins were not earned")
+	check_number(simulation.wallet.coins, "7e3", "paid 200 + 400 + 800 + 1600")
+	check_number(simulation.wallet.total_earned, "1e4", "spending does not change it")
 
 
 func test_cost_stays_correct_for_many_copies() -> void:
