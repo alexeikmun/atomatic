@@ -16,7 +16,7 @@ func _init(simulation: Simulation, machine: SimMachine) -> void:
 
 ## From 0 to 1. Call it once per frame.
 func advance(delta: float) -> float:
-	_since_tick += delta * _simulation.speed * _simulation.config.ticks_per_second
+	_since_tick += delta * _simulation.current_speed() * _simulation.config.ticks_per_second
 	if _simulation.tick_count != _last_tick:
 		_last_tick = _simulation.tick_count
 		_since_tick = 0.0

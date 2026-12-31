@@ -24,7 +24,7 @@ var _progress: Array[float] = []
 
 func _process(delta: float) -> void:
 	for i: int in range(_travelling.size() - 1, -1, -1):
-		_progress[i] += delta * _simulation.speed / _seconds
+		_progress[i] += delta * _simulation.current_speed() / _seconds
 		if _progress[i] >= 1.0:
 			_travelling[i].hide()
 			_free.append(_travelling[i])

@@ -56,3 +56,23 @@ func _play_with_frames(frame_times: Array[float]) -> Dictionary:
 		elapsed += delta
 		frame += 1
 	return simulation.save_state()
+
+
+func test_debug_speed_does_not_rush_the_alien_outside() -> void:
+	var simulation: Simulation = Simulation.new(CONFIG, 1)
+	simulation.speed = 20
+	simulation.space.go_outside()
+	simulation.advance(0.1)
+	check_equal(simulation.tick_count, roundi(0.1 * CONFIG.ticks_per_second), "floats at 1x")
+	simulation.space.go_inside()
+	check_equal(simulation.current_speed(), 20, "fast again inside")
+	simulation.space.go_outside()
+	for meteorite: Meteorite in simulation.space.field.meteorites:
+		if simulation.space.mine(meteorite):
+			break
+	for frame: int in 60 * 20:
+		if simulation.space.is_drilling():
+			break
+		simulation.advance(1.0 / 60.0)
+	check(simulation.space.is_drilling(), "it got there")
+	check_equal(simulation.current_speed(), 20, "drilling is fast")

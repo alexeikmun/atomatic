@@ -34,7 +34,8 @@ var trader: TraderSim
 ## Whether machines can be linked. Research turns this on.
 var tubes_unlocked: bool
 var tick_count: int = 0
-## Whole steps per normal step. Above 1 only for testing; never saved.
+## Whole steps per normal step. Above 1 only for testing; never saved. The alien
+## outside still floats at the normal speed.
 var speed: int = 1:
 	set(value):
 		speed = maxi(1, value)
@@ -67,11 +68,16 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 
 ## Runs as many fixed steps as fit in the elapsed frame time.
 func advance(frame_seconds: float) -> void:
-	_unspent_time += clampf(frame_seconds, 0.0, config.max_catch_up_seconds) * speed
+	_unspent_time += clampf(frame_seconds, 0.0, config.max_catch_up_seconds) * current_speed()
 	var step_seconds: float = 1.0 / config.ticks_per_second
 	while _unspent_time + _TIME_EPSILON >= step_seconds:
 		_unspent_time -= step_seconds
 		step()
+
+
+## The player steers the alien outside by hand, so time is normal until it drills.
+func current_speed() -> int:
+	return 1 if space.is_outside and not space.is_drilling() else speed
 
 
 ## How far the time is between the last step and the next, from 0 to 1.
