@@ -9,18 +9,14 @@ const _LANDING_SQUASH: float = 0.25
 
 ## View scene for each machine ID.
 @export var machine_scenes: Dictionary[StringName, PackedScene] = {}
-@export var tube_scene: PackedScene
-## Two heights, so the tubes of one generator never cross.
-@export var outer_tube_height: float = 3.2
-@export var inner_tube_height: float = 2.7
 
 var _simulation: Simulation
 var _bake_queued: bool = false
 var _views: Dictionary[StringName, MachineView] = {}
-var _tubes: Dictionary[LinkSim, QuarkTube] = {}
 
 @onready var _shell: RoomShell = %Shell
 @onready var _machines: Node3D = %Machines
+@onready var tubes: ShipTubes = %ShipTubes
 @onready var _walkable: NavigationRegion3D = %Walkable
 
 
@@ -32,12 +28,9 @@ func show_simulation(simulation: Simulation) -> void:
 		_add_view(machine)
 	# A new game has no machines, but its floor must be walkable too.
 	_queue_bake()
-	for link: LinkSim in simulation.links():
-		_add_tube(link)
+	tubes.show_simulation(simulation)
 	simulation.machine_added.connect(_on_machine_added)
 	simulation.machine_moved.connect(_on_machine_moved)
-	simulation.link_added.connect(_add_tube)
-	simulation.link_removed.connect(_remove_tube)
 
 
 func view_of(machine: SimMachine) -> MachineView:
@@ -73,8 +66,7 @@ func _on_machine_added(machine: SimMachine) -> void:
 func _on_machine_moved(machine: SimMachine) -> void:
 	var view: MachineView = view_of(machine)
 	view.place_at(place_of(machine.footprint))
-	# Before the squash, which moves the ends for a moment.
-	_reroute_tubes(machine)
+	tubes.settle(machine)
 	view.squash(_LANDING_SQUASH)
 	_queue_bake()
 
@@ -89,28 +81,3 @@ func _queue_bake() -> void:
 func _bake() -> void:
 	_bake_queued = false
 	_walkable.bake_navigation_mesh(false)
-
-
-## A machine's first output uses the outer height and the others the inner.
-func _add_tube(link: LinkSim) -> void:
-	var from: Vector3 = _views[link.from.instance_id].outlet_position(link.item_id)
-	var to: Vector3 = _views[link.to.instance_id].inlet_position(link.item_id)
-	var is_outer: bool = link.from.tube_outputs()[0].id == link.item_id
-	var tube: QuarkTube = tube_scene.instantiate() as QuarkTube
-	add_child(tube)
-	tube.setup(_simulation, link, to_local(from), to_local(to),
-			outer_tube_height if is_outer else inner_tube_height)
-	_tubes[link] = tube
-
-
-func _remove_tube(link: LinkSim) -> void:
-	_tubes[link].queue_free()
-	_tubes.erase(link)
-
-
-## Rebuilds the tubes of a machine whose ends are somewhere else now.
-func _reroute_tubes(machine: SimMachine) -> void:
-	for link: LinkSim in _tubes.keys():
-		if link.from == machine or link.to == machine:
-			_remove_tube(link)
-			_add_tube(link)

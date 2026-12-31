@@ -9,8 +9,6 @@ signal inventory_toggled(is_open: bool)
 signal lift_changed(meters: float)
 ## The player wants to put this machine somewhere else.
 signal move_requested(machine: SimMachine)
-## The player wants to connect a tube to this machine's output.
-signal tube_requested(machine: SimMachine, item: ItemDef)
 
 ## Heights kept for the inventory and what is below or beside it, so that it
 ## stays where it is when the crafting bar or the details appear.
@@ -52,7 +50,6 @@ func _ready() -> void:
 		panel.items_taken.connect(_on_items_taken)
 	for panel: MachinePanel in _machine_panels:
 		panel.move_requested.connect(_on_move_requested)
-		panel.tube_requested.connect(_on_tube_requested)
 	_storage_panel.store_all_pressed.connect(_on_store_all_pressed)
 	_inventory_panel.selection_changed.connect(_show_details)
 	_inventory_panel.move_requested.connect(_on_stack_move_requested)
@@ -153,11 +150,6 @@ func _on_hand_delivered(item_id: StringName, _count: int) -> void:
 func _on_move_requested() -> void:
 	close_all()
 	move_requested.emit(_machine)
-
-
-func _on_tube_requested(item: ItemDef) -> void:
-	close_all()
-	tube_requested.emit(_machine, item)
 
 
 ## From the inventory into the open machine. The trade window moves its own.

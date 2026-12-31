@@ -118,18 +118,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.52)
 
 [node name="LeftInlet" parent="Visual/Face" instance=ExtResource("port")]
 unique_name_in_owner = true
+port_id = &"down_in"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 2.08, -0.4)
 is_input = true
 color = Color(0.3, 0.55, 1, 1)
 
 [node name="RightInlet" parent="Visual/Face" instance=ExtResource("port")]
 unique_name_in_owner = true
+port_id = &"up_in"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.08, -0.4)
 is_input = true
 color = Color(1, 0.3, 0.3, 1)
 
 [node name="OutPort" parent="Visual/Face" instance=ExtResource("port")]
 unique_name_in_owner = true
+port_id = &"out"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0.5)
 
 [node name="Sign" parent="Visual/Face" instance=ExtResource("12")]

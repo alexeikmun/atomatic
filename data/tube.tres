@@ -1,8 +1,13 @@
 [gd_resource type="Resource" script_class="TubeDef" format=3 uid="uid://b6cvlyem1xwxs"]
 
 [ext_resource type="Script" path="res://scripts/resources/tube_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_tubes.svg" id="2"]
 
 [resource]
 script = ExtResource("1")
+name_key = &"TUBE_NAME"
+description_key = &"TUBE_INFO"
+icon = ExtResource("2")
+category_id = &"logistics"
 items_per_second = 2.0
 travel_time = 1.5

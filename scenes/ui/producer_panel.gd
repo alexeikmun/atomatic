@@ -17,7 +17,6 @@ var _clock: ProductionClock
 func _ready() -> void:
 	super()
 	_storage.items_taken.connect(items_taken.emit)
-	_storage.tube_requested.connect(tube_requested.emit)
 
 
 func _process(delta: float) -> void:

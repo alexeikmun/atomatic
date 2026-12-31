@@ -3,6 +3,18 @@ extends Node3D
 ## Where a tube enters or leaves a machine. Inputs are open funnels and outputs
 ## are nozzles, with a ring in the color of the item.
 
+enum Light {
+	NORMAL,
+	LIT,  ## A tube can go here now.
+	DARK,
+}
+
+const _ENERGY: Dictionary[Light, float] = {
+	Light.NORMAL: 0.8, Light.LIT: 3.0, Light.DARK: 0.05,
+}
+
+## The port in the machine's data that it shows.
+@export var port_id: StringName
 @export var is_input: bool = false
 ## Color of the ring until an item is shown, or for ports that take anything.
 @export var color: Color = Color(0.62, 0.94, 0.78)
@@ -24,6 +36,11 @@ func _ready() -> void:
 
 func show_item(item: ItemDef) -> void:
 	_set_color(item.color)
+
+
+## While tubes are being connected.
+func show_light(light: Light) -> void:
+	(_ring.material_override as StandardMaterial3D).emission_energy_multiplier = _ENERGY[light]
 
 
 ## Where the tube starts or ends, in the world.

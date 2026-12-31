@@ -4,27 +4,39 @@ extends HBoxContainer
 
 ## The button was used. A plain click moves everything.
 signal move_requested(choice: MoveAmount.Choice)
-signal tube_pressed
+## The tube at this output should go.
+signal disconnect_requested
+
+@export var disconnect_icon: Texture2D
+
+## Whether a tube collects the item, so that the button disconnects it.
+var is_connected_to_tube: bool = false:
+	set(value):
+		is_connected_to_tube = value
+		_note.visible = value
+		button.icon = disconnect_icon if value else move_icon
+## Icon of the button while it moves items.
+var move_icon: Texture2D
 
 var _choice: MoveAmount.Choice = MoveAmount.Choice.ALL
 
 @onready var slot: ItemSlot = %Slot
 @onready var button: Button = %Button
-@onready var _tube_button: TubeButton = %TubeButton
+@onready var _note: Label = %TubeNote
 
 
 func _ready() -> void:
 	slot.hide_name()
 	button.gui_input.connect(_on_button_input)
-	button.pressed.connect(func() -> void: move_requested.emit(_choice))
-	_tube_button.pressed.connect(tube_pressed.emit)
-	_tube_button.hide()
+	button.pressed.connect(_on_pressed)
+	_note.hide()
 
 
-## The button that connects a tube, or removes the one that is there.
-func show_tube_button(is_shown: bool, has_tube: bool) -> void:
-	_tube_button.visible = is_shown
-	_tube_button.show_tube(has_tube)
+func _on_pressed() -> void:
+	if is_connected_to_tube:
+		disconnect_requested.emit()
+	else:
+		move_requested.emit(_choice)
 
 
 ## Runs before the button reacts, and remembers what this click means.

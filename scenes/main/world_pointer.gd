@@ -8,8 +8,6 @@ signal hovered_changed(target: Interactable)
 signal target_clicked(target: Interactable)
 ## Nothing was there, only the floor.
 signal floor_clicked(point: Vector3)
-## Only while there are choices. Null if the click missed them.
-signal choice_clicked(target: Interactable)
 
 const _RAY_LENGTH: float = 100.0
 ## Shorter presses are clicks and show nothing.
@@ -28,12 +26,6 @@ var enabled: bool = true:
 		enabled = value
 		if not enabled:
 			_set_hovered(null)
-
-## If not empty, only these can be hovered and clicked, and nothing can be held.
-var choices: Array[Interactable] = []:
-	set(value):
-		choices = value
-		_set_hovered(null)
 
 var _hovered: Interactable = null
 ## What the button is held on. Always the hovered thing, or null.
@@ -91,9 +83,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var target: Interactable = _find_interactable(click.position)
-	if not choices.is_empty():
-		choice_clicked.emit(target)
-		return
 	if target != null and target.can_hold:
 		_set_hovered(target)
 		_pressed = target
@@ -116,8 +105,7 @@ func _find_interactable(screen_position: Vector2) -> Interactable:
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	var target: Interactable = hit.get("collider") as Interactable
-	return target if choices.is_empty() or choices.has(target) else null
+	return hit.get("collider") as Interactable
 
 
 func _set_hovered(target: Interactable) -> void:

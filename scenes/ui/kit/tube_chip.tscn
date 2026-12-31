@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/ui/kit/tube_chip.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/item_icon.gd" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/kit/tube_button.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/tube_remove.svg" id="4"]
 
 [node name="TubeChip" type="HBoxContainer"]
 mouse_filter = 2
@@ -11,10 +12,20 @@ script = ExtResource("1")
 
 [node name="Icon" type="Control" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(26, 26)
 size_flags_vertical = 4
+mouse_filter = 2
 script = ExtResource("2")
 is_glossy = true
 
-[node name="TubeButton" parent="." instance=ExtResource("3")]
+[node name="Button" type="Button" parent="."]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+tooltip_text = "TUBE_DISCONNECT"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 13
+icon = ExtResource("4")
+script = ExtResource("3")
+is_icon_beside_text = true
+is_squashy = true

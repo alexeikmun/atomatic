@@ -9,6 +9,7 @@ const _ICON_SIZE: Vector2 = Vector2(22.0, 22.0)
 
 @onready var _name: Label = %Name
 @onready var _text: Label = %Text
+@onready var _facts: Control = %Facts
 @onready var _uses: Container = %Uses
 @onready var _makes: Container = %Makes
 @onready var _size: Label = %Size
@@ -17,6 +18,7 @@ const _ICON_SIZE: Vector2 = Vector2(22.0, 22.0)
 
 
 func show_machine(machine: MachineDef) -> void:
+	_facts.show()
 	_icon.texture = machine.icon
 	_name.text = machine.name_key
 	_text.text = machine.description_key
@@ -25,6 +27,15 @@ func show_machine(machine: MachineDef) -> void:
 	_size.text = tr(&"BUILD_CELLS").format({
 		"width": machine.footprint_size.x, "depth": machine.footprint_size.y,
 	})
+
+
+## It takes no room on the floor and costs nothing.
+func show_tube(tube: TubeDef) -> void:
+	_icon.texture = tube.icon
+	_name.text = tube.name_key
+	_text.text = tube.description_key
+	_facts.hide()
+	_missing.hide()
 
 
 func show_missing(coins: BigNumber) -> void:

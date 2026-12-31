@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dqbbeakbckusu"]
+
+[node name="TubeItem" type="Sprite3D"]
+physics_interpolation_mode = 2
+cast_shadow = 0
+billboard = 1
+texture_filter = 5
+pixel_size = 0.00134
+render_priority = 1

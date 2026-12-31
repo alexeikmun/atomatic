@@ -86,7 +86,8 @@ func locked_in(category_id: StringName) -> Array[MachineDef]:
 func used_build_categories() -> Array[BuildCategoryDef]:
 	var result: Array[BuildCategoryDef] = build_categories.filter(
 			func(category: BuildCategoryDef) -> bool:
-				return not (offers_in(category.id).is_empty() and locked_in(category.id).is_empty()))
+				return tube.category_id == category.id or not (
+						offers_in(category.id).is_empty() and locked_in(category.id).is_empty()))
 	result.sort_custom(func(a: BuildCategoryDef, b: BuildCategoryDef) -> bool:
 		return a.order < b.order)
 	return result

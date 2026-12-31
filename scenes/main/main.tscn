@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://erdimch0ukly"]
 
-[ext_resource type="Script" path="res://scenes/build/tube_mode.gd" id="tube_mode"]
+[ext_resource type="Script" path="res://scenes/tubes/tube_mode.gd" id="tube_mode"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tubes/tube_overlay.tscn" id="tube_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tubes/tube_menu.tscn" id="tube_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/visit_counter.tscn" id="visit"]
 [ext_resource type="AudioStream" path="res://scenes/main/music/ship_theme.ogg" id="music"]
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1"]
@@ -110,11 +112,15 @@ camera = NodePath("../FollowCamera")
 player = NodePath("../Player")
 ship = NodePath("../ShipRoom")
 
-[node name="TubeMode" type="Node" parent="." node_paths=PackedStringArray("pointer", "ship")]
+[node name="TubeMode" type="Node3D" parent="." node_paths=PackedStringArray("camera", "player", "ship", "overlay", "world", "light")]
 unique_name_in_owner = true
 script = ExtResource("tube_mode")
-pointer = NodePath("../WorldPointer")
+camera = NodePath("../FollowCamera")
+player = NodePath("../Player")
 ship = NodePath("../ShipRoom")
+overlay = NodePath("../UI/TubeOverlay")
+world = NodePath("../WorldEnvironment")
+light = NodePath("../KeyLight")
 
 [node name="GameCursor" type="Node" parent="."]
 script = ExtResource("40")
@@ -147,6 +153,9 @@ stack = NodePath("../UI/NoticeStack")
 [node name="UI" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 
+[node name="TubeOverlay" parent="UI" instance=ExtResource("tube_overlay")]
+unique_name_in_owner = true
+
 [node name="GoalsCard" parent="UI" instance=ExtResource("63")]
 unique_name_in_owner = true
 
@@ -157,6 +166,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="ResearchWindow" parent="UI" instance=ExtResource("60")]
+unique_name_in_owner = true
+
+[node name="TubeMenu" parent="UI" instance=ExtResource("tube_menu")]
 unique_name_in_owner = true
 
 [node name="BuildToolbar" parent="UI" instance=ExtResource("52")]

@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scenes/ship/ship_room.gd" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/machines/quark_generator_view.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://scenes/machines/nucleon_assembler_view.tscn" id="22"]
-[ext_resource type="PackedScene" path="res://scenes/particles/quark_tube.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/tubes/ship_tubes.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/ship/walls/room_wall.tscn" id="25"]
 [ext_resource type="Script" path="res://scenes/ship/room_pillar.gd" id="26"]
 [ext_resource type="Script" path="res://scenes/ship/room_shell.gd" id="27"]
@@ -51,7 +51,6 @@ machine_scenes = Dictionary[StringName, PackedScene]({
 &"quark_generator": ExtResource("21"),
 &"storage_tier_1": ExtResource("storage_view")
 })
-tube_scene = ExtResource("24")
 
 [node name="Shell" type="Node3D" parent="."]
 unique_name_in_owner = true
@@ -148,6 +147,10 @@ unique_name_in_owner = true
 
 [node name="Machines" type="Node3D" parent="."]
 unique_name_in_owner = true
+
+[node name="ShipTubes" parent="." node_paths=PackedStringArray("ship") instance=ExtResource("24")]
+unique_name_in_owner = true
+ship = NodePath("..")
 
 [node name="Walkable" type="NavigationRegion3D" parent="."]
 unique_name_in_owner = true

@@ -26,6 +26,27 @@ static func move(
 	return moved
 
 
+## Puts each item into the first of these places that has room. Returns which one
+## took each, or -1 where none did. Listeners only see the end result.
+static func hand_out(items: Array[StringName], places: Array[ItemContainer]) -> Array[int]:
+	var chosen: Array[int] = []
+	for item_id: StringName in items:
+		var index: int = places.find_custom(func(place: ItemContainer) -> bool:
+			return place.free_space(item_id) > 0)
+		if index >= 0:
+			places[index]._put(item_id, 1)
+		chosen.append(index)
+	for i: int in places.size():
+		if chosen.has(i):
+			places[i].changed.emit()
+	return chosen
+
+
+## A separate one with the same contents, to try something out.
+func copy() -> ItemContainer:
+	return null
+
+
 func count(_item_id: StringName) -> int:
 	return 0
 

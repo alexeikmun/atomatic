@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="GeneratorDef" format=3 uid="uid://r6wehxv7ashc"]
 
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="item"]
+[ext_resource type="Script" path="res://scripts/resources/port_def.gd" id="port"]
 [ext_resource type="Resource" path="res://data/items/quark_down.tres" id="1_h0kko"]
 [ext_resource type="Script" path="res://scripts/resources/generator_def.gd" id="2_pbfsc"]
 [ext_resource type="Resource" path="res://data/items/quark_up.tres" id="3_s852b"]
@@ -16,6 +18,16 @@ script = ExtResource("90_amount")
 item = ExtResource("1_h0kko")
 count = 10
 
+[sub_resource type="Resource" id="port_up_out"]
+script = ExtResource("port")
+id = &"up_out"
+items = Array[ExtResource("item")]([ExtResource("3_s852b")])
+
+[sub_resource type="Resource" id="port_down_out"]
+script = ExtResource("port")
+id = &"down_out"
+items = Array[ExtResource("item")]([ExtResource("1_h0kko")])
+
 [resource]
 script = ExtResource("2_pbfsc")
 up_item = ExtResource("3_s852b")
@@ -28,3 +40,4 @@ icon = ExtResource("80_icon")
 description_key = &"MACHINE_QUARK_GENERATOR_INFO"
 category_id = &"facilities"
 needed_research = &"quark_generator"
+ports = Array[ExtResource("port")]([SubResource("port_up_out"), SubResource("port_down_out")])

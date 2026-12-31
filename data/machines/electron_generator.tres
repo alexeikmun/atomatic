@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="ProducerDef" format=3 uid="uid://dmpqt01oywx3t"]
 
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="item"]
+[ext_resource type="Script" path="res://scripts/resources/port_def.gd" id="port"]
 [ext_resource type="Resource" path="res://data/items/electron.tres" id="1_36131"]
 [ext_resource type="Script" path="res://scripts/resources/producer_def.gd" id="2_cc2gk"]
 [ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
@@ -10,6 +12,11 @@
 script = ExtResource("90_amount")
 item = ExtResource("1_36131")
 count = 50
+
+[sub_resource type="Resource" id="port_out"]
+script = ExtResource("port")
+id = &"out"
+items = Array[ExtResource("item")]([ExtResource("1_36131")])
 
 [resource]
 script = ExtResource("2_cc2gk")
@@ -22,3 +29,4 @@ icon = ExtResource("icon")
 description_key = &"MACHINE_ELECTRON_GENERATOR_INFO"
 category_id = &"facilities"
 needed_research = &"electron_generator"
+ports = Array[ExtResource("port")]([SubResource("port_out")])

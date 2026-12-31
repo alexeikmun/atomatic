@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildCategoryDef" format=3 uid="uid://duvjieh8lri3y"]
+
+[ext_resource type="Script" path="res://scripts/resources/build_category_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_tubes.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"logistics"
+name_key = &"RESEARCH_LOGISTICS"
+icon = ExtResource("2")
+order = 20

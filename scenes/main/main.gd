@@ -15,6 +15,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _coin_shower: CoinShower = %CoinShower
 @onready var _build: BuildMode = %BuildMode
 @onready var _tubes: TubeMode = %TubeMode
+@onready var _tube_menu: TubeMenu = %TubeMenu
 @onready var _toolbar: BuildToolbar = %BuildToolbar
 @onready var _research: ResearchWindow = %ResearchWindow
 @onready var _research_moment: ResearchMoment = %ResearchMoment
@@ -32,7 +33,7 @@ func _ready() -> void:
 	var simulation: Simulation = Game.simulation
 	_camera.fit_room(simulation.grid.size_in_meters())
 	_pointer.hovered_changed.connect(_hover_label.show_target)
-	_pointer.target_clicked.connect(_player.use)
+	_pointer.target_clicked.connect(_on_target_clicked)
 	_pointer.floor_clicked.connect(_on_floor_clicked)
 	_coin_counter.bind(simulation.wallet)
 	_visits.bind(simulation, _coin_counter)
@@ -50,12 +51,15 @@ func _ready() -> void:
 	_build.changed.connect(_on_build_changed)
 	_build.result_changed.connect(_toolbar.show_result)
 	_build.refused.connect(_toolbar.show_refused)
-	_panels.tube_requested.connect(_tubes.start)
 	_tubes.bind(simulation)
 	_tubes.changed.connect(_on_tubes_changed)
-	_tubes.refused.connect(_toolbar.show_refused)
+	_tube_menu.bind(simulation)
+	_tube_menu.toggled.connect(_update_pointer.unbind(1))
+	simulation.network.removal_refused.connect(_on_removal_refused)
+	simulation.network.items_returned.connect(_on_tube_items_returned)
 	_toolbar.bind(simulation, _ship.machine_scenes)
 	_toolbar.offer_chosen.connect(_build.start_building)
+	_toolbar.tube_chosen.connect(_tubes.start)
 	_toolbar.menu_toggled.connect(_on_build_menu_toggled)
 	_toolbar.research_pressed.connect(_research.toggle)
 	_research.bind(simulation)
@@ -101,6 +105,20 @@ func _place_player(simulation: Simulation) -> void:
 	_player.position = Vector3(spot.x, _player.position.y, spot.y)
 
 
+## Stops placing and connecting.
+func _put_tools_away() -> void:
+	_build.cancel()
+	_tubes.cancel()
+	_tube_menu.close()
+
+
+func _on_target_clicked(target: Interactable) -> void:
+	if target is TubeTarget:
+		_tube_menu.open(target as TubeTarget)
+	else:
+		_player.use(target)
+
+
 func _on_floor_clicked(point: Vector3) -> void:
 	_marker.show_at(_player.walk_to(point))
 
@@ -137,15 +155,14 @@ func _on_trader_left(sale: TraderSale) -> void:
 func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: int) -> void:
 	if not Game.simulation.space.is_outside:
 		_panels.show_collected(Game.simulation.config.find_item(item_id), count,
-				_ship.view_of(machine).outlet_position(item_id))
+				_ship.view_of(machine).outlet_position())
 
 
 func _on_panels_open_changed(is_open: bool) -> void:
 	_toolbar.close_menu()
 	_toolbar.visible = not is_open
 	if is_open:
-		_build.cancel()
-		_tubes.cancel()
+		_put_tools_away()
 		_research.close()
 	else:
 		_camera.stop_framing()
@@ -157,8 +174,7 @@ func _on_research_toggled(is_open: bool) -> void:
 	_visits.is_covered = is_open
 	if is_open:
 		_toolbar.close_menu()
-		_build.cancel()
-		_tubes.cancel()
+		_put_tools_away()
 		_panels.close_all()
 	_update_controls()
 
@@ -181,8 +197,7 @@ func _on_hand_ran_out(_recipe: RecipeDef, missing: Dictionary[StringName, int]) 
 ## Choosing something else puts back what was being placed.
 func _on_build_menu_toggled(is_open: bool) -> void:
 	if is_open:
-		_build.cancel()
-		_tubes.cancel()
+		_put_tools_away()
 		_research.close()
 	_update_pointer()
 
@@ -193,16 +208,26 @@ func _on_build_changed() -> void:
 
 
 func _on_tubes_changed() -> void:
-	_toolbar.show_connecting(_tubes.item)
+	_toolbar.show_connecting(_tubes.is_active(), _tubes.has_first_end())
 	_update_pointer()
+
+
+## The tube menu says it itself.
+func _on_removal_refused(_link: LinkSim) -> void:
+	if not _tube_menu.is_open():
+		_toast.show_problem(null, tr(&"TUBE_NO_ROOM"))
+
+
+func _on_tube_items_returned(link: LinkSim, item_id: StringName, count: int) -> void:
+	_panels.show_collected(Game.simulation.config.find_item(item_id), count,
+			_ship.view_of(link.from).outlet_position())
 
 
 func _on_space_pressed() -> void:
 	if _airlock.is_playing:
 		return
 	_toolbar.close_menu()
-	_build.cancel()
-	_tubes.cancel()
+	_put_tools_away()
 	_research.close()
 	_airlock.play(_change_place, _update_controls)
 	_update_controls()
@@ -256,9 +281,11 @@ func _update_controls() -> void:
 	_update_pointer()
 
 
-## While placing, clicks only place. With a menu open, they only close it.
+## While placing or connecting, clicks only do that. With a menu open, they only
+## close it.
 func _update_pointer() -> void:
 	var is_free: bool = not _is_covered() and not _build.is_active() \
+			and not _tubes.is_active() and not _tube_menu.is_open() \
 			and not _toolbar.is_menu_open()
 	_pointer.enabled = is_free and not Game.simulation.space.is_outside
 	_space.pointer_enabled = is_free and Game.simulation.space.is_outside

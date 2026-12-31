@@ -167,30 +167,30 @@ func test_moving_keeps_links() -> void:
 	var generator: GeneratorSim = generator_of(simulation)
 	var assembler: AssemblerSim = assembler_of(simulation)
 	generator.storage.add(UP, 9)
-	var link: LinkSim = simulation.add_link(generator, UP, assembler)
+	var link: LinkSim = simulation.network.add(generator, &"up_out", assembler, &"up_in")
 	run_steps(simulation, 25)
-	var inside: int = link.travelling_count()
+	var inside: int = link.item_ids().size()
 	var arrived: int = assembler.inputs.count(UP)
 	var changes: Array[int] = [0]
-	for link_signal: Signal in [simulation.link_added, simulation.link_closed, simulation.link_removed]:
+	for link_signal: Signal in [simulation.network.link_added, simulation.network.link_removed]:
 		link_signal.connect(func(_link: LinkSim) -> void: changes[0] += 1)
 	check(inside >= 2, "items are travelling")
 	check_equal(simulation.move(generator, Vector2i(0, 6), 0, ALIEN), Result.OK, "move the source")
 	check_equal(simulation.move(assembler, Vector2i(9, 6), 2, ALIEN), Result.OK, "move the target")
-	check_equal(simulation.links(), [link] as Array[LinkSim], "same link")
-	check(not link.is_closed and changes[0] == 0, "never closed or replaced")
-	check_equal(link.travelling_count(), inside, "items inside are still there")
+	check_equal(simulation.network.links(), [link] as Array[LinkSim], "same link")
+	check(changes[0] == 0, "never removed or replaced")
+	check_equal(link.item_ids().size(), inside, "items inside are still there")
 	check(simulation.is_output_connected(generator, UP), "still connected")
 	run_seconds(simulation, 1.6)
 	check(assembler.inputs.count(UP) >= arrived + inside, "they arrive")
 	var restored: Simulation = Simulation.new(config, SEED)
 	restored.load_state(JSON.parse_string(JSON.stringify(simulation.save_state(), "", true, true)))
-	check_equal(restored.links().size(), 1, "the link is still there after loading")
+	check_equal(restored.network.links().size(), 1, "the link is still there after loading")
 	check_equal(assembler_of(restored).footprint.cell, Vector2i(9, 6), "and so is the new place")
 	# Tubes are locked again, as in a normal game.
 	simulation.tubes_unlocked = false
 	check_equal(simulation.move(generator, Vector2i(1, 1), 0, ALIEN), Result.OK, "while locked")
-	check_equal(simulation.links(), [link] as Array[LinkSim], "links stay")
+	check_equal(simulation.network.links(), [link] as Array[LinkSim], "links stay")
 
 
 ## Builds and moves at random. Whatever is accepted must be a good layout.

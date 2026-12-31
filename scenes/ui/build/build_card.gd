@@ -10,9 +10,9 @@ const _EXPENSIVE_COLOR: Color = Color(1.0, 0.6, 0.36)
 const _RAISED: Vector2 = Vector2(0.0, -3.0)
 const _RAISE_SECONDS: float = 0.08
 
-## The machine that is hinted at, or the one for sale.
+## The machine that is hinted at, or the one for sale. Null for the tube.
 var machine: MachineDef
-## Null if it is locked.
+## Null if it is locked, or free.
 var offer: ShopOfferDef = null
 
 var _shop: Shop
@@ -57,6 +57,17 @@ func show_locked(new_machine: MachineDef, key: int) -> void:
 	(%Padlock as Control).show()
 	(%SmallPadlock as Control).show()
 	disabled = true
+
+
+## It costs nothing and there is no limit, so it only says what it can carry.
+func show_tube(tube: TubeDef, key: int) -> void:
+	_show_key(key)
+	_name.text = tube.name_key
+	_picture.texture = tube.icon
+	_recipe.show_text(tr(&"RATE_PER_SECOND").format({"value": String.num(tube.items_per_second, 1)}))
+	_owned_badge.hide()
+	(%Coin as Control).hide()
+	_price.text = tr(&"BUILD_FREE")
 
 
 ## Null while it is still being made.

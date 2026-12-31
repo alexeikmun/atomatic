@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://rwtyktyybkgp"]
+
+[ext_resource type="Script" path="res://scenes/tubes/ship_tubes.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/tubes/tube_view.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/tubes/tube_items.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/particles/item_sign.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/tubes/tube_item.tscn" id="5"]
+
+[node name="ShipTubes" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+tube_scene = ExtResource("2")
+
+[node name="Items" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+sign_scene = ExtResource("4")
+item_scene = ExtResource("5")

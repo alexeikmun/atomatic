@@ -87,6 +87,10 @@ func on_bought(machine_id: StringName) -> void:
 	_advance(GoalDef.Kind.BUY_MACHINE, machine_id, 1)
 
 
+func on_tube_connected() -> void:
+	_advance(GoalDef.Kind.CONNECT_TUBE, &"", 1)
+
+
 func save_state() -> Dictionary:
 	var data: Dictionary = {}
 	for goal_id: StringName in _progress:

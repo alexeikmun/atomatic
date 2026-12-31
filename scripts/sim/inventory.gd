@@ -12,6 +12,12 @@ func _init(config: GameConfig, new_slot_count: int) -> void:
 	expand_to(new_slot_count)
 
 
+func copy() -> ItemContainer:
+	var other: Inventory = Inventory.new(_config, slot_count())
+	other.load_state(save_state())
+	return other
+
+
 ## Adds empty slots until there are this many. Never removes any.
 func expand_to(new_count: int) -> void:
 	if new_count <= _slots.size():

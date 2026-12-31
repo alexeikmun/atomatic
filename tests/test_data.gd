@@ -61,6 +61,28 @@ func test_every_place_of_use_in_a_scene_is_in_the_data() -> void:
 	room.free()
 
 
+func test_every_port_is_in_the_data_and_in_a_scene() -> void:
+	var room: ShipRoom = (load("res://scenes/ship/ship_room.tscn") as PackedScene) \
+			.instantiate() as ShipRoom
+	for offer: ShopOfferDef in CONFIG.layout.offers:
+		var definition: MachineDef = offer.machine
+		var view: Node = room.machine_scenes[definition.id].instantiate()
+		var shown: Array[StringName] = []
+		for node: Node in view.find_children("*", "TubePort", true, false):
+			var port: TubePort = node as TubePort
+			shown.append(port.port_id)
+			var port_def: PortDef = definition.find_port(port.port_id)
+			check(port_def != null and port_def.is_input == port.is_input,
+					"%s: %s has the right shape" % [definition.id, port.port_id])
+		for port_def: PortDef in definition.ports:
+			check_equal(shown.count(port_def.id), 1, "%s: %s is there" % [definition.id, port_def.id])
+			check(port_def.max_tubes > 0, "%s: %s takes tubes" % [definition.id, port_def.id])
+			for item: ItemDef in port_def.items:
+				check(item == CONFIG.find_item(item.id), "%s uses the listed item" % port_def.id)
+		view.free()
+	room.free()
+
+
 func test_needed_research_exists() -> void:
 	for offer: ShopOfferDef in CONFIG.layout.offers:
 		var needed: StringName = offer.machine.needed_research
@@ -90,6 +112,7 @@ func test_every_text_key_has_english_text() -> void:
 		keys.append_array([offer.machine.name_key, offer.machine.description_key])
 	for category: BuildCategoryDef in CONFIG.build_categories:
 		keys.append(category.name_key)
+	keys.append_array([CONFIG.tube.name_key, CONFIG.tube.description_key])
 	for tab: ResearchTabDef in CONFIG.research.tabs:
 		keys.append(tab.name_key)
 	for node: ResearchNodeDef in CONFIG.research.nodes:

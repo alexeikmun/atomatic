@@ -11,6 +11,9 @@ const _SQUASH_SECONDS: float = 0.45
 const _FADED: float = 0.7
 
 var _squash: Tween
+var _ports: Dictionary[StringName, TubePort] = {}
+## Where tubes end, from the middle of the machine, when it is not squashed.
+var _mouths: Dictionary[StringName, Vector3] = {}
 
 @onready var visual: Node3D = %Visual
 @onready var interactable: Interactable = %Interactable
@@ -19,6 +22,8 @@ var _squash: Tween
 
 ## Connects the view to its machine. Call it after adding the view to the tree.
 func bind(_simulation: Simulation, machine: SimMachine) -> void:
+	for node: Node in find_children("*", "TubePort", true, false):
+		_add_port(node as TubePort, machine.footprint.definition)
 	interactable.interacted.connect(used.emit.bind(machine))
 	interactable.can_hold = not machine.is_fixed
 	interactable.held.connect(move_requested.emit.bind(machine))
@@ -54,14 +59,36 @@ func set_faded(is_faded: bool) -> void:
 	_contact_shadow.visible = not is_faded
 
 
-## Where a tube for this item leaves the machine.
-func outlet_position(_item_id: StringName) -> Vector3:
+func port(port_id: StringName) -> TubePort:
+	return _ports[port_id]
+
+
+## Where a tube ends at this port, from the middle of the machine.
+func mouth(port_id: StringName) -> Vector3:
+	return _mouths[port_id]
+
+
+func mouth_in_world(port_id: StringName) -> Vector3:
+	return to_global(_mouths[port_id])
+
+
+## Where finished items come out.
+func outlet_position() -> Vector3:
+	for port_id: StringName in _ports:
+		if not _ports[port_id].is_input:
+			return mouth_in_world(port_id)
 	return interactable.label_point()
 
 
-## Where a tube for this item enters the machine.
-func inlet_position(_item_id: StringName) -> Vector3:
-	return interactable.label_point()
+func _add_port(view: TubePort, definition: MachineDef) -> void:
+	var port_def: PortDef = definition.find_port(view.port_id)
+	if port_def == null:
+		push_error("%s has no port '%s'." % [definition.id, view.port_id])
+		return
+	_ports[view.port_id] = view
+	_mouths[view.port_id] = to_local(view.mouth())
+	if port_def.items.size() == 1:
+		view.show_item(port_def.items[0])
 
 
 ## Squashes and springs back. The amount is a fraction of the height.

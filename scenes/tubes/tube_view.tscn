@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://eqd7vra3ce2c"]
+
+[ext_resource type="Script" path="res://scenes/tubes/tube_view.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/tubes/tube_target.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/tube_blocked.svg" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+resource_local_to_scene = true
+render_priority = -1
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.24)
+roughness = 0.1
+rim_enabled = true
+
+[node name="TubeView" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("glass")
+cast_shadow = 0
+
+[node name="Warning" type="Sprite3D" parent="."]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+pixel_size = 0.0052
+billboard = 1
+render_priority = 3
+texture = ExtResource("3")
+
+[node name="Target" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("2")

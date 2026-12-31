@@ -13,12 +13,22 @@ extends Resource
 ## The research that must be finished before it can be built. Named by ID,
 ## because research can also name machines. Empty if it is never locked.
 @export var needed_research: StringName
+## Where tubes can be connected. Its view needs a TubePort for each.
+@export var ports: Array[PortDef] = []
 @export_group("Footprint")
 ## Cells it covers, as width and depth, when it faces the front of the ship.
 @export var footprint_size: Vector2i = Vector2i(2, 2)
 ## Cells the alien uses it from, counted from its back left cell. All of them
 ## must stay free and reachable.
 @export var access_cells: Array[Vector2i] = [Vector2i(0, 2), Vector2i(1, 2)]
+
+
+## Null if it has no such port.
+func find_port(port_id: StringName) -> PortDef:
+	for port: PortDef in ports:
+		if port.id == port_id:
+			return port
+	return null
 
 
 ## What it takes in, to explain it to the player.

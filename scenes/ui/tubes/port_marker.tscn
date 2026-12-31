@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://b6vnwhs6xtlqg"]
+
+[ext_resource type="Script" path="res://scenes/ui/tubes/port_marker.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glossy_icon.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/anything.svg" id="3"]
+
+[node name="PortMarker" type="Control"]
+mouse_filter = 2
+script = ExtResource("1")
+icon_scene = ExtResource("2")
+anything_icon = ExtResource("3")

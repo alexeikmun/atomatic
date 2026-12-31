@@ -12,7 +12,7 @@ signal store_all_pressed
 var _simulation: Simulation
 var _storage: StorageSim
 var _slots: Array[ItemSlot] = []
-## One for each item in the game.
+## One for each tube that leaves it.
 var _chips: Array[TubeChip] = []
 var _refresh_queued: bool = false
 
@@ -36,14 +36,14 @@ func open(simulation: Simulation, storage: StorageSim) -> void:
 	if _storage != null:
 		_storage.contents.changed.disconnect(_queue_refresh)
 		_simulation.inventory.changed.disconnect(_queue_refresh)
-		_simulation.link_added.disconnect(_on_link_changed)
-		_simulation.link_closed.disconnect(_on_link_changed)
+		_simulation.network.link_added.disconnect(_on_link_changed)
+		_simulation.network.link_removed.disconnect(_on_link_changed)
 	_simulation = simulation
 	_storage = storage
 	_storage.contents.changed.connect(_queue_refresh)
 	_simulation.inventory.changed.connect(_queue_refresh)
-	_simulation.link_added.connect(_on_link_changed)
-	_simulation.link_closed.connect(_on_link_changed)
+	_simulation.network.link_added.connect(_on_link_changed)
+	_simulation.network.link_removed.connect(_on_link_changed)
 	_title.text = storage.definition.name_key
 	_icon.texture = storage.definition.icon
 	_refresh()
@@ -102,31 +102,23 @@ func _on_link_changed(_link: LinkSim) -> void:
 	_queue_refresh()
 
 
-## Removes the tube, or asks for the machine where a new one should end.
-func _on_chip_pressed(item: ItemDef) -> void:
-	var link: LinkSim = _simulation.output_link(_storage, item.id)
-	if link != null:
-		_simulation.remove_link(link)
-	else:
-		tube_requested.emit(item)
+func _on_chip_pressed(index: int) -> void:
+	_simulation.network.remove(_simulation.network.output_links(_storage)[index])
 
 
-## Shows what is inside and could go somewhere, and what already has a tube.
+## Where its tubes go.
 func _refresh_tubes() -> void:
-	_tubes.hide()
-	for i: int in _simulation.config.items.size():
-		var item: ItemDef = _simulation.config.items[i]
-		if i == _chips.size():
-			var chip: TubeChip = chip_scene.instantiate() as TubeChip
-			_chip_box.add_child(chip)
-			chip.pressed.connect(_on_chip_pressed.bind(item))
-			_chips.append(chip)
-		var has_tube: bool = _simulation.is_output_connected(_storage, item.id)
-		_chips[i].visible = has_tube or (_storage.contents.count(item.id) > 0
-				and not _simulation.link_targets(_storage, item.id).is_empty())
-		_chips[i].show_item(item, has_tube)
+	var links: Array[LinkSim] = _simulation.network.output_links(_storage)
+	_tubes.visible = not links.is_empty()
+	while _chips.size() < links.size():
+		var chip: TubeChip = chip_scene.instantiate() as TubeChip
+		_chip_box.add_child(chip)
+		chip.pressed.connect(_on_chip_pressed.bind(_chips.size()))
+		_chips.append(chip)
+	for i: int in _chips.size():
+		_chips[i].visible = i < links.size()
 		if _chips[i].visible:
-			_tubes.show()
+			_chips[i].show_link(links[i])
 
 
 ## Moving everything changes many slots, so update once per frame.

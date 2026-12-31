@@ -16,8 +16,6 @@ var _shared_capacity: int = 0
 var _accepted: Array[StringName] = []
 var _capacities: Dictionary[StringName, int] = {}
 var _counts: Dictionary[StringName, int] = {}
-## Space held for items that are on their way here.
-var _reserved: Dictionary[StringName, int] = {}
 
 
 ## Accepts only the listed items, each up to its own amount.
@@ -34,6 +32,17 @@ static func with_shared_limit(new_capacity: int) -> ItemBuffer:
 	buffer.is_shared = true
 	buffer._shared_capacity = new_capacity
 	return buffer
+
+
+func copy() -> ItemContainer:
+	var other: ItemBuffer = ItemBuffer.new()
+	other.is_shared = is_shared
+	other.extra_capacity = extra_capacity
+	other._shared_capacity = _shared_capacity
+	other._accepted = _accepted.duplicate()
+	other._capacities = _capacities.duplicate()
+	other._counts = _counts.duplicate()
+	return other
 
 
 func only_accept(items: Array[ItemDef]) -> void:
@@ -56,33 +65,11 @@ func count(item_id: StringName) -> int:
 func free_space(item_id: StringName) -> int:
 	if not _accepted.is_empty() and not _accepted.has(item_id):
 		return 0
-	var used: int = count(item_id) + _reserved.get(item_id, 0)
-	if is_shared:
-		used = total()
-		for amount: int in _reserved.values():
-			used += amount
-	return maxi(0, capacity(item_id) - used)
+	return maxi(0, capacity(item_id) - (total() if is_shared else count(item_id)))
 
 
 func item_ids() -> Array[StringName]:
 	return _counts.keys()
-
-
-## Holds a place for one item that will arrive later. False if there is none.
-func reserve(item_id: StringName) -> bool:
-	if free_space(item_id) <= 0:
-		return false
-	_reserved[item_id] = _reserved.get(item_id, 0) + 1
-	return true
-
-
-## Stores an item in the place held for it.
-func add_reserved(item_id: StringName) -> void:
-	_reserved[item_id] -= 1
-	if _reserved[item_id] == 0:
-		_reserved.erase(item_id)
-	_put(item_id, 1)
-	changed.emit()
 
 
 func save_state() -> Dictionary:
@@ -95,7 +82,6 @@ func save_state() -> Dictionary:
 ## Replaces the contents. Unknown items are dropped and limits still apply.
 func load_state(data: Dictionary, config: GameConfig) -> void:
 	_counts.clear()
-	_reserved.clear()
 	for item: ItemDef in config.items:
 		var amount: int = SaveReader.get_int(data, String(item.id))
 		amount = clampi(amount, 0, free_space(item.id))

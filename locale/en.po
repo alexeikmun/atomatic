@@ -179,24 +179,95 @@ msgstr "Store all"
 
 # Shown on a disabled Take button.
 msgid "STORAGE_IN_TUBE"
-msgstr "In tube"
+msgstr "Leaves by tube"
 
-# Before the items a storage can send away through tubes
+# Before the names of the machines a storage sends items to through tubes
 msgid "STORAGE_SEND"
-msgstr "Send out"
+msgstr "Sends to"
 
-msgid "TUBE_CONNECT_TOOLTIP"
-msgstr "Connect a tube that carries these to another machine"
+msgid "TUBE_NAME"
+msgstr "Tube"
 
-msgid "TUBE_REMOVE_TOOLTIP"
-msgstr "Remove the tube. What is inside still arrives."
+msgid "TUBE_INFO"
+msgstr "Carries items from an output to an input on its own. Free, and there is no limit."
 
-# {item} is the plural or singular name of what the tube will carry
-msgid "TUBE_CHOOSE"
-msgstr "{item}: choose where the tube ends"
+msgid "TUBE_DISCONNECT"
+msgstr "Disconnect"
 
-msgid "TUBE_KEYS"
-msgstr "Click a machine: connect   Right-click: cancel"
+msgid "TUBE_REMOVE"
+msgstr "Remove"
+
+msgid "TUBE_CHOOSE_START"
+msgstr "Choose where a tube starts or ends"
+
+msgid "TUBE_CHOOSE_END"
+msgstr "Choose the other end"
+
+msgid "TUBE_KEYS_START"
+msgstr "Click a port: start a tube   Right-click: done"
+
+msgid "TUBE_KEYS_END"
+msgstr "Click a port: connect   Right-click: cancel this tube"
+
+# {items} is a list such as "Proton, Neutron", or TUBE_ANYTHING
+msgid "TUBE_PORT_IN"
+msgstr "Input: {items}"
+
+msgid "TUBE_PORT_OUT"
+msgstr "Output: {items}"
+
+msgid "TUBE_ANYTHING"
+msgstr "anything"
+
+# {from} and {to} are names of machines
+msgid "TUBE_ENDS"
+msgstr "{from} > {to}"
+
+# {rate} is how many items arrive per second
+msgid "TUBE_FLOW"
+msgstr "{items}, {rate}/s"
+
+msgid "TUBE_BLOCKED"
+msgstr "Blocked: the other end is full"
+
+msgid "TUBE_NO_ROOM"
+msgstr "This tube cannot be removed: there is no room for the items inside. Empty a slot of your inventory."
+
+# Why two ports cannot be connected
+msgid "TUBE_LOCKED"
+msgstr "Research Logistics first"
+
+msgid "TUBE_NO_PORT"
+msgstr "There is no port here"
+
+msgid "TUBE_SAME_MACHINE"
+msgstr "That is the same machine"
+
+msgid "TUBE_BOTH_INPUTS"
+msgstr "Both are inputs. Choose an output."
+
+msgid "TUBE_BOTH_OUTPUTS"
+msgstr "Both are outputs. Choose an input."
+
+msgid "TUBE_WRONG_ITEM"
+msgstr "It does not take these items"
+
+msgid "TUBE_OUTPUT_FULL"
+msgstr "This output has no room for another tube"
+
+msgid "TUBE_INPUT_FULL"
+msgstr "This input has no room for another tube"
+
+# On a category of the toolbar that was just unlocked
+msgid "CATEGORY_NEW"
+msgstr "New"
+
+# Instead of a price
+msgid "BUILD_FREE"
+msgstr "Free"
+
+msgid "GOAL_CONNECT_TUBE"
+msgstr "Connect your first tube. Then stop carrying things like an animal."
 
 msgid "STORAGE_NO_SPACE"
 msgstr "No space"
@@ -324,7 +395,7 @@ msgid "RESEARCH_LOGISTICS"
 msgstr "Logistics"
 
 msgid "RESEARCH_LOGISTICS_INFO"
-msgstr "Tubes carry items between machines. Press the tube button in a machine's panel."
+msgstr "Tubes carry items between machines. Find them in the toolbar."
 
 msgid "RESEARCH_QUARK_GENERATOR_INFO"
 msgstr "Unlocks the Quark Generator in Facilities. No more digging for every quark."

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GoalDef" format=3 uid="uid://c2sp8wlril2vr"]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"connect_tube"
+text_key = &"GOAL_CONNECT_TUBE"
+kind = 7

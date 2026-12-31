@@ -7,10 +7,13 @@ extends HBoxContainer
 @export var icon_size: float = 18.0
 
 
+func show_text(text: String) -> void:
+	_clear()
+	_add_text(text)
+
+
 func show_machine(machine: MachineDef) -> void:
-	for old: Node in get_children():
-		remove_child(old)
-		old.queue_free()
+	_clear()
 	if machine is StorageDef:
 		_add_text(tr(&"BUILD_SLOTS").format({"count": (machine as StorageDef).slots}))
 	if machine.consumed_count() > 0:
@@ -29,6 +32,12 @@ func show_machine(machine: MachineDef) -> void:
 			_add_text(tr(&"BUILD_OR"))
 		is_first = false
 		_add_item(item)
+
+
+func _clear() -> void:
+	for old: Node in get_children():
+		remove_child(old)
+		old.queue_free()
 
 
 func _add_item(item: ItemDef) -> void:

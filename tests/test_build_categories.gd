@@ -20,10 +20,10 @@ func test_empty_categories_are_hidden_and_the_rest_are_in_order() -> void:
 	config.layout.offers.append(_offer(&"first"))
 	check_equal(config.used_build_categories().map(
 			func(category: BuildCategoryDef) -> StringName: return category.id),
-			[&"first", &"facilities", &"last"], "visible categories")
+			[&"first", &"facilities", &"logistics", &"last"], "visible categories")
 	check(config.offers_in(&"empty").is_empty(), "nothing in the empty one")
 	config.locked_machines.append(_offer(&"empty").machine)
-	check_equal(config.used_build_categories().size(), 4, "a locked machine is something to show")
+	check_equal(config.used_build_categories().size(), 5, "a locked machine is something to show")
 	check_equal(config.offers_in(&"last").size(), 1, "a machine moves by changing its ID")
 
 

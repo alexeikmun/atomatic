@@ -11,11 +11,6 @@ signal matter_sold(item_id: StringName, count: int)
 signal deposit_did_not_fit(machine: SimMachine, count: int)
 ## A machine now makes something else, so its old output went to the inventory.
 signal leftovers_collected(machine: SimMachine, item_id: StringName, count: int)
-signal link_added(link: LinkSim)
-## The link stopped sending, so its output can be collected by hand again.
-signal link_closed(link: LinkSim)
-## The closed link is empty and gone.
-signal link_removed(link: LinkSim)
 
 ## Absorbs float drift when frame times add up to a whole step.
 const _TIME_EPSILON: float = 1.0e-9
@@ -31,8 +26,15 @@ var inventory: Inventory
 var hand: HandCrafter
 var space: SpaceSim
 var trader: TraderSim
+var network: LinkNetwork
 ## Whether machines can be linked. Research turns this on.
-var tubes_unlocked: bool
+var tubes_unlocked: bool:
+	get:
+		return network.is_unlocked
+	set(value):
+		network.is_unlocked = value
+## Build categories that appeared later and were opened since.
+var seen_categories: Array[StringName] = []
 var tick_count: int = 0
 ## Whole steps per normal step. Above 1 only for testing; never saved. The alien
 ## outside still floats at the normal speed.
@@ -40,7 +42,6 @@ var speed: int = 1:
 	set(value):
 		speed = maxi(1, value)
 var _machines: Array[SimMachine] = []
-var _links: Array[LinkSim] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _unspent_time: float = 0.0
 
@@ -58,6 +59,8 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	space = SpaceSim.new(config.space, inventory, config.ticks_per_second, random_seed)
 	space.went_outside.connect(goals.on_went_outside)
 	space.drill.quarks_mined.connect(goals.on_mined)
+	network = LinkNetwork.new(config, inventory)
+	network.link_added.connect(goals.on_tube_connected.unbind(1))
 	research = ResearchSim.new(config.research, wallet, config.ticks_per_second)
 	research.levels_changed.connect(_apply_research)
 	tubes_unlocked = config.tubes_unlocked
@@ -93,9 +96,7 @@ func step() -> void:
 	space.tick()
 	for machine: SimMachine in _machines:
 		machine.tick()
-	for link: LinkSim in _links.duplicate():
-		link.tick()
-		_remove_if_done(link)
+	network.tick()
 	trader.tick()
 
 
@@ -184,52 +185,9 @@ func move_between(
 	return ItemContainer.move(stack, to, stack.item_id, amount)
 
 
-func links() -> Array[LinkSim]:
-	return _links.duplicate()
-
-
 ## Whether a tube collects this item, so it cannot be taken by hand.
 func is_output_connected(machine: SimMachine, item_id: StringName) -> bool:
-	return output_link(machine, item_id) != null
-
-
-## The tube that collects this item, or null.
-func output_link(machine: SimMachine, item_id: StringName) -> LinkSim:
-	for link: LinkSim in _links:
-		if link.from == machine and link.item_id == item_id and not link.is_closed:
-			return link
-	return null
-
-
-## Every machine where a new tube with this item could end.
-func link_targets(from: SimMachine, item_id: StringName) -> Array[SimMachine]:
-	return _machines.filter(func(machine: SimMachine) -> bool:
-		return can_add_link(from, item_id, machine))
-
-
-func can_add_link(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
-	return tubes_unlocked and _has_ports(from, item_id, to) \
-			and not is_output_connected(from, item_id)
-
-
-## Links an output to an input that accepts the same item. Returns null if
-## that is not possible.
-func add_link(from: SimMachine, item_id: StringName, to: SimMachine) -> LinkSim:
-	if not can_add_link(from, item_id, to):
-		return null
-	var link: LinkSim = _new_link(from, item_id, to)
-	_links.append(link)
-	link_added.emit(link)
-	return link
-
-
-## Stops the link. Items already inside still arrive, then it disappears.
-func remove_link(link: LinkSim) -> void:
-	if not _links.has(link) or link.is_closed:
-		return
-	link.close()
-	link_closed.emit(link)
-	_remove_if_done(link)
+	return not network.output_links(machine, item_id).is_empty()
 
 
 ## Throws away one stack of the inventory. Returns how many are gone.
@@ -256,6 +214,12 @@ func visible_offers(category_id: StringName) -> Array[ShopOfferDef]:
 			return true
 		var needed: ResearchNodeDef = research.tree.find_node(offer.machine.needed_research)
 		return needed != null and needed.requirements.is_empty())
+
+
+## Whether the toolbar shows it. A category with machines is always there.
+func is_category_unlocked(category_id: StringName) -> bool:
+	return tubes_unlocked or config.tube.category_id != category_id \
+			or not config.offers_in(category_id).is_empty()
 
 
 ## What build() would return right now. The alien's position is in meters from
@@ -339,9 +303,6 @@ func save_state() -> Dictionary:
 			"place": machine.footprint.save_state(),
 			"state": machine.save_state(),
 		})
-	var link_data: Array[Dictionary] = []
-	for link: LinkSim in _links:
-		link_data.append(link.save_state())
 	return {
 		"tick": tick_count,
 		# Text, because JSON numbers cannot hold every 64-bit value.
@@ -356,7 +317,8 @@ func save_state() -> Dictionary:
 		"goals": goals.save_state(),
 		"research": research.save_state(),
 		"machines": machine_data,
-		"links": link_data,
+		"links": network.save_state(),
+		"seen_categories": seen_categories.map(func(id: StringName) -> String: return String(id)),
 	}
 
 
@@ -382,8 +344,10 @@ func load_state(data: Dictionary) -> void:
 		if machine != null:
 			machine.load_state(SaveReader.get_dictionary(entry, "state"), config)
 			research.grant(machine.footprint.definition.needed_research)
-	for entry: Dictionary in SaveReader.get_dictionaries(data, "links"):
-		_restore_link(entry)
+	network.load_state(SaveReader.get_dictionaries(data, "links"), _machines)
+	if not network.links().is_empty():
+		goals.on_tube_connected()
+	seen_categories.assign(SaveReader.get_texts(data, "seen_categories"))
 
 
 func _place_starting_machines() -> void:
@@ -479,37 +443,8 @@ func _restored_place(definition: MachineDef, data: Dictionary) -> Footprint:
 	return BuildRules.find_place(definition, footprints(), grid)
 
 
-func _has_ports(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
-	return from != null and to != null and from != to \
-			and _has_item(from.tube_outputs(), item_id) and _has_item(to.tube_inputs(), item_id)
-
-
 func _has_item(items: Array[ItemDef], item_id: StringName) -> bool:
 	return items.any(func(item: ItemDef) -> bool: return item.id == item_id)
-
-
-func _new_link(from: SimMachine, item_id: StringName, to: SimMachine) -> LinkSim:
-	return LinkSim.new(from, item_id, to, config.tube, config.ticks_per_second)
-
-
-func _restore_link(entry: Dictionary) -> void:
-	var from: SimMachine = find_machine(StringName(SaveReader.get_text(entry, "from")))
-	var to: SimMachine = find_machine(StringName(SaveReader.get_text(entry, "to")))
-	var item_id: StringName = StringName(SaveReader.get_text(entry, "item"))
-	if not _has_ports(from, item_id, to):
-		return
-	var link: LinkSim = _new_link(from, item_id, to)
-	link.load_state(entry)
-	if is_output_connected(from, item_id):
-		link.close()
-	_links.append(link)
-	link_added.emit(link)
-
-
-func _remove_if_done(link: LinkSim) -> void:
-	if link.is_closed and link.travelling_count() == 0:
-		_links.erase(link)
-		link_removed.emit(link)
 
 
 ## Fills the chosen slot first, if any, then follows the normal order.

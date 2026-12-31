@@ -71,6 +71,8 @@ func _process(_delta: float) -> void:
 	if is_active():
 		_update_cell()
 		_check()
+		if moved_machine != null:
+			ship.tubes.follow(moved_machine, _ghost.transform)
 
 
 ## Only remembers where the mouse is, and tells a right click from a drag.
@@ -115,6 +117,7 @@ func _start() -> void:
 func _clear() -> void:
 	if moved_machine != null:
 		ship.view_of(moved_machine).set_faded(false)
+		ship.tubes.settle(moved_machine)
 	offer = null
 	moved_machine = null
 	_turns = 0

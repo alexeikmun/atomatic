@@ -218,10 +218,12 @@ func _play_random_move(simulation: Simulation, rng: RandomNumberGenerator) -> vo
 				simulation.deposit(bay_of(simulation), nucleon, slot, rng.randi_range(-1, 12))
 			else:
 				simulation.take_back(bay_of(simulation), nucleon, slot, rng.randi_range(-1, 12))
-		9: simulation.add_link(generator, quark, assembler)
+		9:
+			var end: String = quark.trim_prefix("quark_")
+			simulation.network.add(generator, StringName(end + "_out"), assembler, StringName(end + "_in"))
 		10:
-			for link: LinkSim in simulation.links():
-				simulation.remove_link(link)
+			for link: LinkSim in simulation.network.links():
+				simulation.network.remove(link)
 
 
 ## Every quark in the ship. A nucleon holds 3.
@@ -231,6 +233,6 @@ func _quarks_in(simulation: Simulation) -> int:
 			assembler_of(simulation).inputs, assembler_of(simulation).tray, bay_of(simulation).storage]:
 		for item_id: StringName in container.item_ids():
 			sum += container.count(item_id) * (1 if item_id.begins_with("quark") else 3)
-	for link: LinkSim in simulation.links():
-		sum += link.travelling_count()
+	for link: LinkSim in simulation.network.links():
+		sum += link.item_ids().size()
 	return sum

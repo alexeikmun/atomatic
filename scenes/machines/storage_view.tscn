@@ -158,11 +158,13 @@ surface_material_override/0 = ExtResource("8")
 
 [node name="InPort" parent="Visual/Face" instance=ExtResource("port")]
 unique_name_in_owner = true
+port_id = &"in"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.84, -0.05)
 is_input = true
 
 [node name="OutPort" parent="Visual/Face" instance=ExtResource("port")]
 unique_name_in_owner = true
+port_id = &"out"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.84, -0.05)
 
 [node name="Slots" type="Node3D" parent="Visual/Face"]

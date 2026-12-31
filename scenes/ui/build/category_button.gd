@@ -1,6 +1,7 @@
 class_name CategoryButton
 extends ToolbarButton
-## Opens the menu of one build category. A locked one shows a padlock.
+## Opens the menu of one build category. A locked one shows a padlock. One that
+## appeared later glows once and has a badge until it is opened.
 
 const _LOCKED_ALPHA: float = 0.5
 
@@ -10,8 +11,11 @@ var category: BuildCategoryDef
 
 var _number: int = 0
 var _is_locked: bool = false
+var _is_new: bool = false
 
 @onready var _key_cap: Control = %KeyCap
+@onready var _glow: GlowPulse = %Glow
+@onready var _new_badge: Control = %NewBadge
 
 
 ## A number of 0 means that no key opens it.
@@ -31,6 +35,18 @@ func set_unavailable(reason_key: StringName) -> void:
 	_content.modulate.a = _LOCKED_ALPHA if disabled else 1.0
 	tooltip_text = reason_key
 	show_state(false, false)
+
+
+## The glow waits for greet(), when the player can see it.
+func show_new(is_new: bool) -> void:
+	_is_new = is_new
+	_new_badge.visible = is_new
+
+
+func greet() -> void:
+	if _is_new:
+		UiMotion.bounce(self)
+		_glow.pulse()
 
 
 func show_state(is_active: bool, is_menu_open: bool) -> void:

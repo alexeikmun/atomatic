@@ -3,7 +3,30 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/build/toolbar_button.tscn" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/build/category_button.gd" id="2"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/locked.svg" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/glow_pulse.tscn" id="4"]
 
 [node name="CategoryButton" instance=ExtResource("1")]
 script = ExtResource("2")
 locked_icon = ExtResource("3")
+
+[node name="Glow" parent="." instance=ExtResource("4")]
+unique_name_in_owner = true
+
+[node name="NewBadge" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 7.0
+offset_top = -11.0
+offset_right = 7.0
+offset_bottom = 11.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"CountBadge"
+
+[node name="Text" type="Label" parent="NewBadge"]
+theme_type_variation = &"PillLabel"
+text = "CATEGORY_NEW"
+horizontal_alignment = 1

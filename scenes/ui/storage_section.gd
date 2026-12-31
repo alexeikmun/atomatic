@@ -5,8 +5,6 @@ extends VBoxContainer
 
 ## Items went to the inventory. The position is where they were on screen.
 signal items_taken(item: ItemDef, amount: int, from: Vector2)
-## The player wants to connect a tube to this output.
-signal tube_requested(item: ItemDef)
 
 enum Kind {
 	OUTPUT,  ## Buttons take items.
@@ -65,17 +63,15 @@ func _connect_machine() -> void:
 	_items = _machine.output_items() if kind == Kind.OUTPUT else _machine.input_items()
 	_storage.changed.connect(_queue_refresh)
 	_simulation.inventory.changed.connect(_queue_refresh)
-	_simulation.link_added.connect(_on_link_changed)
-	_simulation.link_closed.connect(_on_link_changed)
+	_simulation.network.link_added.connect(_on_link_changed)
+	_simulation.network.link_removed.connect(_on_link_changed)
 	for item: ItemDef in _items:
 		var row: StorageRow = row_scene.instantiate() as StorageRow
 		_row_box.add_child(row)
-		row.button.icon = row_icon
-		row.button.tooltip_text = "STORAGE_TAKE_TOOLTIP" if kind == Kind.OUTPUT \
-				else "STORAGE_DEPOSIT_TOOLTIP"
+		row.move_icon = row_icon
 		row.move_requested.connect(_on_row_pressed.bind(row, item))
 		row.slot.move_requested.connect(_on_slot_clicked.bind(row, item))
-		row.tube_pressed.connect(_on_tube_pressed.bind(item))
+		row.disconnect_requested.connect(_on_disconnect_requested.bind(item))
 		_rows.append(row)
 
 
@@ -84,8 +80,8 @@ func _disconnect_machine() -> void:
 		return
 	_storage.changed.disconnect(_queue_refresh)
 	_simulation.inventory.changed.disconnect(_queue_refresh)
-	_simulation.link_added.disconnect(_on_link_changed)
-	_simulation.link_closed.disconnect(_on_link_changed)
+	_simulation.network.link_added.disconnect(_on_link_changed)
+	_simulation.network.link_removed.disconnect(_on_link_changed)
 	for row: StorageRow in _rows:
 		row.queue_free()
 	_rows.clear()
@@ -135,13 +131,9 @@ func _take(row: StorageRow, item: ItemDef, choice: MoveAmount.Choice) -> void:
 		items_taken.emit(item, taken, row.slot.get_global_rect().get_center())
 
 
-## Removes the tube, or asks for the machine where a new one should end.
-func _on_tube_pressed(item: ItemDef) -> void:
-	var link: LinkSim = _simulation.output_link(_machine, item.id)
-	if link != null:
-		_simulation.remove_link(link)
-	else:
-		tube_requested.emit(item)
+func _on_disconnect_requested(item: ItemDef) -> void:
+	for link: LinkSim in _simulation.network.output_links(_machine, item.id):
+		_simulation.network.remove(link)
 
 
 func _on_link_changed(_link: LinkSim) -> void:
@@ -170,7 +162,8 @@ func _refresh() -> void:
 				or (kind == Kind.OUTPUT and _simulation.is_output_connected(_machine, _items[i].id))
 		if _items[i] == main_item:
 			_row_box.move_child(_rows[i], 0)
-		can_move_any = can_move_any or not _rows[i].button.disabled
+		can_move_any = can_move_any \
+				or not (_rows[i].button.disabled or _rows[i].is_connected_to_tube)
 	_all_button.disabled = not can_move_any
 
 
@@ -186,8 +179,7 @@ func _refresh_row(row: StorageRow, item: ItemDef) -> void:
 
 	var has_tube: bool = kind == Kind.OUTPUT \
 			and _simulation.is_output_connected(_machine, item.id)
-	row.show_tube_button(has_tube or (kind == Kind.OUTPUT \
-			and not _simulation.link_targets(_machine, item.id).is_empty()), has_tube)
+	row.is_connected_to_tube = has_tube
 	var can_drag: bool = stored > 0 and not has_tube
 	row.slot.tooltip_text = "%s\n%s" % [tr(item.name_key), tr(&"SLOT_KEYS")]
 	row.slot.drag = StackDrag.from_machine(item.id, _machine, kind == Kind.INPUT) \
@@ -196,12 +188,15 @@ func _refresh_row(row: StorageRow, item: ItemDef) -> void:
 	var available: int = stored
 	var space: int = _simulation.inventory.free_space(item.id)
 	row.button.text = "STORAGE_TAKE"
+	row.button.tooltip_text = "STORAGE_TAKE_TOOLTIP"
 	if kind == Kind.INPUT:
 		available = _simulation.inventory.count(item.id)
 		space = _storage.free_space(item.id)
 		row.button.text = "STORAGE_DEPOSIT"
+		row.button.tooltip_text = "STORAGE_DEPOSIT_TOOLTIP"
 	elif has_tube:
-		row.button.text = "STORAGE_IN_TUBE"
+		row.button.text = "TUBE_DISCONNECT"
+		row.button.tooltip_text = ""
 	elif available > 0 and space == 0:
 		row.button.text = "STORAGE_NO_SPACE"
-	row.button.disabled = has_tube or available == 0 or space == 0
+	row.button.disabled = not has_tube and (available == 0 or space == 0)

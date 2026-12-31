@@ -9,8 +9,6 @@ var _simulation: Simulation
 var _assembler: AssemblerSim
 
 @onready var _gauges: Array[StorageGauge] = [%GaugeLeft, %GaugeRight]
-## Above each of the gauges, in the same order.
-@onready var _inlets: Array[TubePort] = [%LeftInlet, %RightInlet]
 @onready var _outlet: TubePort = %OutPort
 @onready var _sign: ItemSign = %Sign
 @onready var _output_gauge: StorageGauge = %OutputGauge
@@ -32,22 +30,11 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 	_refresh_output()
 
 
-func outlet_position(_item_id: StringName) -> Vector3:
-	return _outlet.mouth()
-
-
-func inlet_position(item_id: StringName) -> Vector3:
-	return (_inlets[1] if _assembler.input_items()[0].id == item_id else _inlets[0]).mouth()
-
-
-## The first input goes in the right tube, so that tubes from a generator nest
-## inside each other instead of crossing.
+## The first input is in the right tube.
 func _bind_gauges() -> void:
 	var items: Array[ItemDef] = _assembler.input_items()
 	for i: int in _gauges.size():
-		var item: ItemDef = items[_gauges.size() - 1 - i]
-		_gauges[i].bind(_assembler.inputs, item)
-		_inlets[i].show_item(item)
+		_gauges[i].bind(_assembler.inputs, items[_gauges.size() - 1 - i])
 	_output_gauge.bind(_assembler.tray, _main_output())
 
 

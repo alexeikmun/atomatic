@@ -1,5 +1,9 @@
 [gd_resource type="Resource" script_class="AssemblerDef" format=3 uid="uid://q1w88dvyiql8"]
 
+[ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="item"]
+[ext_resource type="Resource" path="res://data/items/proton.tres" id="p_proton"]
+[ext_resource type="Resource" path="res://data/items/neutron.tres" id="p_neutron"]
+[ext_resource type="Script" path="res://scripts/resources/port_def.gd" id="port"]
 [ext_resource type="Script" path="res://scripts/resources/recipe_def.gd" id="1_2qo2h"]
 [ext_resource type="Resource" path="res://data/recipes/proton.tres" id="2_m52es"]
 [ext_resource type="Resource" path="res://data/recipes/neutron.tres" id="3_lil5b"]
@@ -19,6 +23,25 @@ script = ExtResource("90_amount")
 item = ExtResource("92_down")
 count = 20
 
+[sub_resource type="Resource" id="port_up_in"]
+script = ExtResource("port")
+id = &"up_in"
+is_input = true
+items = Array[ExtResource("item")]([ExtResource("91_up")])
+max_tubes = 3
+
+[sub_resource type="Resource" id="port_down_in"]
+script = ExtResource("port")
+id = &"down_in"
+is_input = true
+items = Array[ExtResource("item")]([ExtResource("92_down")])
+max_tubes = 3
+
+[sub_resource type="Resource" id="port_out"]
+script = ExtResource("port")
+id = &"out"
+items = Array[ExtResource("item")]([ExtResource("p_proton"), ExtResource("p_neutron")])
+
 [resource]
 script = ExtResource("4_qrr7q")
 recipes = Array[ExtResource("1_2qo2h")]([ExtResource("2_m52es"), ExtResource("3_lil5b")])
@@ -31,3 +54,4 @@ icon = ExtResource("80_icon")
 description_key = &"MACHINE_NUCLEON_ASSEMBLER_INFO"
 category_id = &"facilities"
 needed_research = &"nucleon_assembler"
+ports = Array[ExtResource("port")]([SubResource("port_up_in"), SubResource("port_down_in"), SubResource("port_out")])

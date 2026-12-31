@@ -42,11 +42,6 @@ func bind(simulation: Simulation, machine: SimMachine) -> void:
 	_refresh_bias()
 
 
-func outlet_position(item_id: StringName) -> Vector3:
-	var is_up: bool = item_id == _generator.definition.up_item.id
-	return (_up_outlet if is_up else _down_outlet).global_position
-
-
 func _on_quark_spawned(item_id: StringName, count: int) -> void:
 	var is_up: bool = item_id == _generator.definition.up_item.id
 	var item: ItemDef = _generator.definition.up_item if is_up else _generator.definition.down_item

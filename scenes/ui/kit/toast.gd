@@ -36,12 +36,12 @@ func _show(icon: Texture2D, text: String, mark: Texture2D, seconds: float) -> vo
 	_icon.texture = icon
 	_icon.visible = icon != null
 	_mark.texture = mark
+	var width: float = minf(_MAX_TEXT_WIDTH, ceilf(_label.get_theme_font(&"font").get_string_size(
+			text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label.get_theme_font_size(&"font_size")).x) + 1.0)
+	# The width comes first, or the height would be for one letter per line.
+	_label.custom_minimum_size.x = width
+	_label.size = Vector2(width, 0.0)
 	_label.text = text
-	_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_label.custom_minimum_size.x = 0.0
-	if _label.get_minimum_size().x > _MAX_TEXT_WIDTH:
-		_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_label.custom_minimum_size.x = _MAX_TEXT_WIDTH
 	reset_size()
 	if _tween != null:
 		_tween.kill()

@@ -1,18 +1,19 @@
 class_name TubeChip
 extends HBoxContainer
-## One item a storage can send away, with its tube button.
+## One tube that leaves a storage. Its button disconnects it.
 
 signal pressed
 
 @onready var _icon: ItemIcon = %Icon
-@onready var _button: TubeButton = %TubeButton
+@onready var _button: Button = %Button
 
 
 func _ready() -> void:
 	_button.pressed.connect(pressed.emit)
 
 
-func show_item(item: ItemDef, has_tube: bool) -> void:
-	_icon.show_item(item)
-	_icon.tooltip_text = item.name_key
-	_button.show_tube(has_tube)
+func show_link(link: LinkSim) -> void:
+	_icon.visible = link.carried.size() == 1
+	if _icon.visible:
+		_icon.show_item(link.carried[0])
+	_button.text = link.to.footprint.definition.name_key

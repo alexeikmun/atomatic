@@ -4,6 +4,7 @@ extends Control
 ## wide as its cards, and scrolls sideways when they do not fit on the screen.
 
 signal offer_chosen(offer: ShopOfferDef)
+signal tube_chosen
 
 const _POP_SECONDS: float = 0.12
 const _HOTKEY_COUNT: int = 9
@@ -60,6 +61,8 @@ func open(category: BuildCategoryDef, button: Control, bar: Control) -> void:
 	_bar = bar
 	_icon.texture = category.icon
 	_title.text = category.name_key
+	if _simulation.config.tube.category_id == category.id:
+		_add_tube_card()
 	for offer: ShopOfferDef in _simulation.visible_offers(category.id):
 		var card: BuildCard = _add_card()
 		if not _simulation.is_unlocked(offer.machine):
@@ -103,7 +106,7 @@ func choose(index: int) -> void:
 	if _cards[index].disabled:
 		UiMotion.bump(_cards[index])
 	else:
-		offer_chosen.emit(_cards[index].offer)
+		_cards[index].pressed.emit()
 
 
 func refresh() -> void:
@@ -116,8 +119,16 @@ func refresh() -> void:
 		return
 	for card: BuildCard in _cards:
 		card.refresh()
-	if _hovered != null:
+	if _hovered != null and _hovered.offer != null:
 		_details.show_missing(_simulation.shop.missing_coins(_hovered.offer))
+
+
+func _add_tube_card() -> void:
+	var card: BuildCard = _add_card()
+	card.show_tube(_simulation.config.tube, _key_of_last_card())
+	card.pressed.connect(tube_chosen.emit)
+	card.mouse_entered.connect(_show_details.bind(card))
+	card.mouse_exited.connect(_hide_details.bind(card))
 
 
 func _add_card() -> BuildCard:
@@ -142,7 +153,7 @@ func _clear() -> void:
 
 func _on_picture_rendered(machine_id: StringName) -> void:
 	for card: BuildCard in _cards:
-		if card.machine.id == machine_id:
+		if card.machine != null and card.machine.id == machine_id:
 			card.show_picture(_thumbnails.picture_of(machine_id))
 
 
@@ -175,8 +186,11 @@ func _fit() -> void:
 
 func _show_details(card: BuildCard) -> void:
 	_hovered = card
-	_details.show_machine(card.machine)
-	_details.show_missing(_simulation.shop.missing_coins(card.offer))
+	if card.offer == null:
+		_details.show_tube(_simulation.config.tube)
+	else:
+		_details.show_machine(card.machine)
+		_details.show_missing(_simulation.shop.missing_coins(card.offer))
 	_details.show()
 	_place_details()
 

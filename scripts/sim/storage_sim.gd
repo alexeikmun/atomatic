@@ -5,26 +5,16 @@ extends SimMachine
 
 var definition: StorageDef
 var contents: Inventory
-var _items: Array[ItemDef] = []
 
 
 func _init(new_definition: StorageDef, config: GameConfig) -> void:
 	super(new_definition, config.ticks_per_second)
 	definition = new_definition
 	contents = Inventory.new(config, definition.slots)
-	_items = config.items
-
-
-func tube_inputs() -> Array[ItemDef]:
-	return _items
 
 
 func tube_target() -> ItemContainer:
 	return contents
-
-
-func tube_outputs() -> Array[ItemDef]:
-	return _items
 
 
 func tube_source() -> ItemContainer:

@@ -36,6 +36,7 @@ theme_type_variation = &"SmallLabel"
 autowrap_mode = 3
 
 [node name="Facts" type="GridContainer" parent="Body"]
+unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 6

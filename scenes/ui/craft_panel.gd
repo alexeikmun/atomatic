@@ -17,7 +17,6 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	super()
 	_output.items_taken.connect(items_taken.emit)
-	_output.tube_requested.connect(tube_requested.emit)
 	_inputs.items_taken.connect(items_taken.emit)
 	_switch.item_chosen.connect(_on_product_chosen)
 	_inputs.resized.connect(_match_heights)

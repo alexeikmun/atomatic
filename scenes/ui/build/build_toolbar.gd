@@ -6,6 +6,7 @@ extends Control
 ## says what a click would do.
 
 signal offer_chosen(offer: ShopOfferDef)
+signal tube_chosen
 signal menu_toggled(is_open: bool)
 signal research_pressed
 signal space_pressed
@@ -32,6 +33,12 @@ var _buttons: Array[CategoryButton] = []
 var _open: BuildCategoryDef = null
 ## The machine being bought, or null.
 var _placing: ShopOfferDef = null
+var _is_connecting: bool = false
+var _simulation: Simulation
+## Categories that appeared while something covered the bar.
+var _to_greet: Array[CategoryButton] = []
+## The research window hides the bar.
+var _is_covered: bool = false
 var _refresh_queued: bool = false
 
 @onready var _bar: Control = %Bar
@@ -47,11 +54,13 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	_hint.hide()
 	_menu.offer_chosen.connect(_on_offer_chosen)
+	_menu.tube_chosen.connect(_on_tube_chosen)
 	_research_button.pressed.connect(research_pressed.emit)
 	_space_button.pressed.connect(_on_space_pressed)
 
 
 func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedScene]) -> void:
+	_simulation = simulation
 	_menu.bind(simulation, machine_scenes)
 	_research_button.bind(simulation.research)
 	for category: BuildCategoryDef in simulation.config.used_build_categories():
@@ -59,10 +68,14 @@ func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedS
 		_row.add_child(button)
 		_buttons.append(button)
 		button.show_category(category, _buttons.size() if _buttons.size() <= _HOTKEY_COUNT else 0,
-				simulation.config.offers_in(category.id).is_empty())
+				category.id != simulation.config.tube.category_id
+				and simulation.config.offers_in(category.id).is_empty())
+		button.visible = simulation.is_category_unlocked(category.id)
 		button.pressed.connect(_toggle.bind(button))
+		_show_new(button)
 	simulation.wallet.changed.connect(_queue_refresh)
 	simulation.research.levels_changed.connect(_queue_refresh)
+	simulation.research.levels_changed.connect(_show_unlocked)
 	simulation.machine_added.connect(func(_machine: SimMachine) -> void: _queue_refresh())
 
 
@@ -94,13 +107,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			if _open != null:
 				_menu.choose(i)
-			elif i < _buttons.size() and not _buttons[i].disabled:
+			elif i < _buttons.size() and _buttons[i].visible and not _buttons[i].disabled:
 				_toggle(_buttons[i])
 			return
 
 
 func show_research_open(is_open: bool) -> void:
 	_research_button.set_active(is_open)
+	_is_covered = is_open
+	_greet_new()
 
 
 func celebrate_research() -> void:
@@ -139,12 +154,13 @@ func show_placing(offer: ShopOfferDef, moved: SimMachine) -> void:
 	_keys.text = tr(&"BUILD_KEYS") if offer != null else tr(&"BUILD_MOVE_KEYS")
 
 
-## Asks where a tube with this item should end. Null hides the hint.
-func show_connecting(item: ItemDef) -> void:
-	_hint.visible = item != null
-	if item != null:
-		_status.show_status(tr(&"TUBE_CHOOSE").format({"item": tr(item.name_key)}), false)
-		_keys.text = tr(&"TUBE_KEYS")
+## Tells what to click while tubes are connected.
+func show_connecting(is_active: bool, has_first_end: bool) -> void:
+	_is_connecting = is_active
+	_update_buttons()
+	_hint.visible = is_active
+	_status.show_status(tr(&"TUBE_CHOOSE_END" if has_first_end else &"TUBE_CHOOSE_START"), false)
+	_keys.text = tr(&"TUBE_KEYS_END" if has_first_end else &"TUBE_KEYS_START")
 
 
 func show_result(result: BuildRules.Result) -> void:
@@ -165,6 +181,9 @@ func _toggle(button: CategoryButton) -> void:
 		close_menu()
 		return
 	_open = button.category
+	if not _simulation.seen_categories.has(_open.id):
+		_simulation.seen_categories.append(_open.id)
+		_show_new(button)
 	menu_toggled.emit(true)
 	_menu.open(_open, button, _bar)
 	_update_buttons()
@@ -175,13 +194,44 @@ func _on_offer_chosen(offer: ShopOfferDef) -> void:
 	offer_chosen.emit(offer)
 
 
-## Highlights the open category, or the one of the machine being placed.
+func _on_tube_chosen() -> void:
+	close_menu()
+	tube_chosen.emit()
+
+
+## Categories can appear when a research finishes.
+func _show_unlocked() -> void:
+	for button: CategoryButton in _buttons:
+		if not button.visible and _simulation.is_category_unlocked(button.category.id):
+			button.show()
+			_show_new(button)
+			_to_greet.append(button)
+	_greet_new()
+
+
+func _greet_new() -> void:
+	if _is_covered or not is_visible_in_tree():
+		return
+	for button: CategoryButton in _to_greet:
+		button.greet()
+	_to_greet.clear()
+
+
+## Only what research unlocked can be new.
+func _show_new(button: CategoryButton) -> void:
+	button.show_new(button.category.id == _simulation.config.tube.category_id
+			and not _simulation.seen_categories.has(button.category.id))
+
+
+## Highlights the open category, or the one of what is being placed.
 func _update_buttons() -> void:
 	var active_id: StringName = &""
 	if _open != null:
 		active_id = _open.id
 	elif _placing != null:
 		active_id = _placing.machine.category_id
+	elif _is_connecting:
+		active_id = _simulation.config.tube.category_id
 	for button: CategoryButton in _buttons:
 		button.show_state(button.category.id == active_id, _open != null)
 
