@@ -1,13 +1,16 @@
 class_name VisitCounter
 extends MarginContainer
 ## Counts down to the trader's next visit, beside the coins. While he is docked,
-## it shows his face and the time he stays. A click opens the trade window.
+## it shows his face and the time he stays, and glows to invite a click. A click
+## opens the trade window.
 
 signal pressed
 
 const _WARNING_COLOR: Color = Color(1.0, 0.76, 0.36)
 const _HERE_COLOR: Color = Color(0.55, 1.0, 1.0)
 const _GAP: float = 8.0
+const _GLOW_SECONDS: float = 1.4
+const _FAINTEST_GLOW: float = 0.15
 
 @export var time_icon: Texture2D
 @export var trader_icon: Texture2D
@@ -21,13 +24,12 @@ var is_covered: bool = false:
 var _trader: TraderSim
 var _neighbor: Control
 var _shown_seconds: int = -1
+var _glow_time: float = 0.0
 
 @onready var _button: Button = %Button
 @onready var _icon: TextureRect = %Icon
 @onready var _label: Label = %Label
-@onready var _offer: Control = %Offer
-@onready var _offer_icon: ItemIcon = %OfferIcon
-@onready var _offer_factor: Label = %OfferFactor
+@onready var _glow: Panel = %Glow
 
 
 func _ready() -> void:
@@ -45,9 +47,12 @@ func bind(simulation: Simulation, neighbor: Control) -> void:
 	_refresh()
 
 
-func _process(_delta: float) -> void:
-	if visible and _trader != null and ceili(_trader.seconds_left()) != _shown_seconds:
+func _process(delta: float) -> void:
+	if not visible or _trader == null:
+		return
+	if ceili(_trader.seconds_left()) != _shown_seconds:
 		_refresh_time()
+	_update_glow(delta)
 
 
 func _on_arrived() -> void:
@@ -59,13 +64,16 @@ func _refresh() -> void:
 	visible = not is_covered and _trader.phase != TraderSim.Phase.NOT_STARTED
 	_button.tooltip_text = "TRADER_BUTTON" if _trader.is_docked() else "TRADER_BUTTON_AWAY"
 	_icon.texture = trader_icon if _trader.is_docked() else time_icon
-	var offer: ItemDef = _trader.nearest_offer()
-	_offer.visible = offer != null
-	if offer != null:
-		_offer_icon.show_item(offer)
-		_offer_factor.text = tr(&"OFFER_FACTOR").format(
-				{"factor": TradeText.factor(_trader.definition)})
+	_button.theme_type_variation = &"TopCall" if _trader.is_docked() else &"TopButton"
 	_refresh_time()
+
+
+## Once the trade window is open, there is nothing left to invite to.
+func _update_glow(delta: float) -> void:
+	_glow.visible = _trader.is_docked() and not _trader.is_waiting
+	_glow_time = fmod(_glow_time + delta, _GLOW_SECONDS) if _glow.visible else 0.0
+	var brightness: float = 0.5 + 0.5 * cos(TAU * _glow_time / _GLOW_SECONDS)
+	_glow.modulate.a = lerpf(_FAINTEST_GLOW, 1.0, brightness)
 
 
 func _refresh_time() -> void:

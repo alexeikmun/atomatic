@@ -1756,6 +1756,56 @@ corner_detail = 8
 shadow_color = Color(0.070, 0.060, 0.140, 0.900)
 shadow_size = 2
 
+[sub_resource type="StyleBoxFlat" id="top_call"]
+bg_color = Color(0.09, 0.22, 0.3, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 1, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="top_call_hover"]
+bg_color = Color(0.14, 0.38, 0.48, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 1, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="top_call_pressed"]
+bg_color = Color(0.06, 0.16, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 1, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="top_call_glow"]
+bg_color = Color(0.55, 1, 1, 0.1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 1, 1, 0.6)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.4, 0.95, 1, 0.55)
+shadow_size = 12
+
 [resource]
 default_font_size = 20
 PanelContainer/styles/panel = SubResource("panel")
@@ -2105,6 +2155,15 @@ TopButton/styles/pressed = SubResource("empty")
 TopButton/styles/hover_pressed = SubResource("empty")
 TopButton/styles/disabled = SubResource("empty")
 TopButton/styles/focus = SubResource("empty")
+TopCall/base_type = &"Button"
+TopCall/styles/normal = SubResource("top_call")
+TopCall/styles/hover = SubResource("top_call_hover")
+TopCall/styles/pressed = SubResource("top_call_pressed")
+TopCall/styles/hover_pressed = SubResource("top_call_pressed")
+TopCall/styles/disabled = SubResource("empty")
+TopCall/styles/focus = SubResource("empty")
+TopCallGlow/base_type = &"Panel"
+TopCallGlow/styles/panel = SubResource("top_call_glow")
 TopValue/base_type = &"ValueLabel"
 TopValue/colors/font_outline_color = Color(0.07, 0.06, 0.14, 1)
 TopValue/constants/outline_size = 6
