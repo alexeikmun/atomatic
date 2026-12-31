@@ -1,7 +1,11 @@
 class_name MachinePreview
 extends Panel
-## A live picture of a real machine in the ship, taken by a second camera.
-## It only renders while it is visible.
+## A live picture of a real machine in the ship, taken by a second camera from
+## the side its indicators point to. It only renders while it is visible.
+
+## Anything closer than this to the machine's middle is in the picture. What
+## stands between it and the camera is not.
+const _MACHINE_RADIUS: float = 1.3
 
 @export var camera_offset: Vector3 = Vector3(0.9, 2.3, 5.4)
 ## The point the camera looks at, from the machine's base.
@@ -25,7 +29,10 @@ func _ready() -> void:
 func show_machine(view: MachineView) -> void:
 	var base: Vector3 = view.global_position
 	_camera.fov = view_angle
-	_camera.look_at_from_position(base + camera_offset, base + look_offset)
+	var direction: float = view.indicator_direction()
+	_camera.look_at_from_position(base + camera_offset.rotated(Vector3.UP, direction),
+			base + look_offset.rotated(Vector3.UP, direction))
+	_camera.near = maxf(0.05, camera_offset.length() - _MACHINE_RADIUS)
 
 
 func _update_rendering() -> void:

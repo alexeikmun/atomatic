@@ -91,7 +91,7 @@ func _on_blocked_changed() -> void:
 
 func _roomy_config() -> GameConfig:
 	var config: GameConfig = editable_config()
-	for limit: ItemAmount in (config.layout.placements[0].machine as GeneratorDef).storage:
+	for limit: ItemAmount in (definition_of(config, GENERATOR) as GeneratorDef).storage:
 		limit.count = 1_000_000
 	return config
 

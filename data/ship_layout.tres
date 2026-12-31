@@ -1,39 +1,34 @@
 [gd_resource type="Resource" script_class="ShipLayoutDef" format=3 uid="uid://dbru30nmoca8b"]
 
-[ext_resource type="Script" path="res://scripts/resources/shop_offer_def.gd" id="1_h548q"]
-[ext_resource type="Resource" path="res://data/machines/electron_generator.tres" id="2_bgjk8"]
-[ext_resource type="Script" path="res://scripts/resources/machine_placement_def.gd" id="3_guxoc"]
-[ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="4_a8vy1"]
-[ext_resource type="Resource" path="res://data/machines/nucleon_assembler.tres" id="5_xcf78"]
-[ext_resource type="Resource" path="res://data/machines/exchange_tube.tres" id="6_f61ly"]
-[ext_resource type="Script" path="res://scripts/resources/ship_layout_def.gd" id="7_hbk5f"]
+[ext_resource type="Script" path="res://scripts/resources/shop_offer_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/machine_placement_def.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/ship_layout_def.gd" id="3"]
+[ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="4"]
+[ext_resource type="Resource" path="res://data/machines/nucleon_assembler.tres" id="5"]
+[ext_resource type="Resource" path="res://data/machines/exchange_tube.tres" id="6"]
 
-[sub_resource type="Resource" id="Resource_s3y80"]
-script = ExtResource("1_h548q")
-machine = ExtResource("2_bgjk8")
-base_cost = 10.0
+[sub_resource type="Resource" id="offer_generator"]
+script = ExtResource("1")
+machine = ExtResource("4")
+base_cost = 200.0
 cost_growth = 2.0
-slot_ids = Array[StringName]([&"electron_slot_1", &"electron_slot_2", &"electron_slot_3"])
 
-[sub_resource type="Resource" id="Resource_r8hb8"]
-script = ExtResource("3_guxoc")
-instance_id = &"quark_generator_1"
-machine = ExtResource("4_a8vy1")
-slot_id = &"generator_slot"
+[sub_resource type="Resource" id="offer_assembler"]
+script = ExtResource("1")
+machine = ExtResource("5")
+base_cost = 300.0
+cost_growth = 2.0
 
-[sub_resource type="Resource" id="Resource_rtkk7"]
-script = ExtResource("3_guxoc")
-instance_id = &"nucleon_assembler_1"
-machine = ExtResource("5_xcf78")
-slot_id = &"assembler_slot"
-
-[sub_resource type="Resource" id="Resource_2ohnr"]
-script = ExtResource("3_guxoc")
+[sub_resource type="Resource" id="tube"]
+script = ExtResource("2")
 instance_id = &"exchange_tube_1"
-machine = ExtResource("6_f61ly")
-slot_id = &"tube_slot"
+machine = ExtResource("6")
+cell = Vector2i(11, 1)
 
 [resource]
-script = ExtResource("7_hbk5f")
-placements = Array[ExtResource("3_guxoc")]([SubResource("Resource_r8hb8"), SubResource("Resource_rtkk7"), SubResource("Resource_2ohnr")])
-offers = Array[ExtResource("1_h548q")]([SubResource("Resource_s3y80")])
+script = ExtResource("3")
+grid_size = Vector2i(14, 9)
+cell_size = 1.0
+alien_radius = 0.45
+placements = Array[ExtResource("2")]([SubResource("tube")])
+offers = Array[ExtResource("1")]([SubResource("offer_generator"), SubResource("offer_assembler")])

@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/items/quark_up.tres" id="91_up"]
 [ext_resource type="Resource" path="res://data/items/quark_down.tres" id="92_down"]
 [ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
+[ext_resource type="DPITexture" path="res://scenes/ui/icons/nucleon.svg" id="80_icon"]
 
 [sub_resource type="Resource" id="limit_0"]
 script = ExtResource("90_amount")
@@ -25,3 +26,4 @@ input_storage = Array[ExtResource("90_amount")]([SubResource("limit_0"), SubReso
 tray_capacity = 10
 id = &"nucleon_assembler"
 name_key = &"MACHINE_NUCLEON_ASSEMBLER"
+icon = ExtResource("80_icon")

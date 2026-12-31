@@ -4,15 +4,21 @@ var _completed: Array[StringName] = []
 
 
 func test_goals_complete_through_play() -> void:
-	var simulation: Simulation = new_simulation()
+	var simulation: Simulation = empty_simulation()
 	simulation.goals.completed.connect(_on_completed)
-	check_equal(simulation.goals.main_goal().id, &"buy_electron_generator", "main goal")
+	check_equal(simulation.goals.main_goal().id, &"own_second_generator", "main goal")
 	check_equal(simulation.goals.small_goals().size(), 3, "three small goals")
+	simulation.build(GENERATOR, Vector2i(1, 1), 0, ALIEN)
+	simulation.build(ASSEMBLER, Vector2i(6, 1), 0, ALIEN)
+	check_equal(_completed, [&"place_generator", &"place_assembler"] as Array[StringName],
+			"placing goals")
+	check_equal(simulation.goals.progress(simulation.goals.main_goal()), 1, "1 of 2 generators")
 	var assembler: AssemblerSim = assembler_of(simulation)
 	assembler.inputs.add(&"quark_up", 20)
 	assembler.inputs.add(&"quark_down", 20)
 	assembler.craft()
-	check_equal(_completed, [&"craft_proton"] as Array[StringName], "proton goal only")
+	check_equal(_completed.back(), &"craft_proton", "proton goal")
+	check_equal(_completed.size(), 3, "and only that one")
 	assembler.select_recipe(&"neutron")
 	assembler.craft()
 	simulation.take_all(assembler)
@@ -22,12 +28,14 @@ func test_goals_complete_through_play() -> void:
 	simulation.inventory.add(&"proton", 5)
 	simulation.sell_all()
 	check(simulation.goals.small_goals().is_empty(), "small goals are done")
-	simulation.wallet.earn(BigNumber.from_float(100.0))
-	simulation.buy(&"electron_generator")
-	simulation.buy(&"electron_generator")
+	simulation.wallet.earn(BigNumber.from_float(5000.0))
+	simulation.move(generator_of(simulation), Vector2i(0, 5), 0, ALIEN)
+	check(simulation.goals.main_goal() != null, "moving one does not count")
+	simulation.build(GENERATOR, Vector2i(1, 1), 0, ALIEN)
+	simulation.build(GENERATOR, Vector2i(3, 1), 0, ALIEN)
 	check(simulation.goals.main_goal() == null, "main goal is done")
-	check_equal(_completed, [&"craft_proton", &"craft_neutron", &"sell_particles",
-			&"buy_electron_generator"] as Array[StringName], "each completes once, in order")
+	check_equal(_completed, [&"place_generator", &"place_assembler", &"craft_proton",
+			&"craft_neutron", &"sell_particles", &"own_second_generator"] as Array[StringName], "each completes once, in order")
 
 
 func test_small_goal_limit() -> void:

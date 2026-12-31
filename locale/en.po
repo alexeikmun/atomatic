@@ -59,8 +59,14 @@ msgid "RECIPE_NEUTRON"
 msgstr "Craft neutron"
 
 # Goals are orders from the captors.
-msgid "GOAL_BUY_ELECTRON_GENERATOR"
-msgstr "Buy an Electron Generator. We are not paying for it."
+msgid "GOAL_SECOND_GENERATOR"
+msgstr "Own a second Quark Generator. One is embarrassing."
+
+msgid "GOAL_PLACE_GENERATOR"
+msgstr "Place a Quark Generator. Mind the paint."
+
+msgid "GOAL_PLACE_ASSEMBLER"
+msgstr "Place a Nucleon Assembler. It bites less than we do."
 
 msgid "GOAL_CRAFT_PROTON"
 msgstr "Craft a proton. A nice round one."
@@ -191,3 +197,49 @@ msgstr "Ready"
 
 msgid "STATUS_NEEDS_QUARKS"
 msgstr "Needs quarks"
+
+msgid "BUTTON_MOVE"
+msgstr "Move"
+
+msgid "BUTTON_MOVE_TOOLTIP"
+msgstr "Put it somewhere else, for free"
+
+# {amount} is a number such as 12.5K
+msgid "BUILD_MISSING_COINS"
+msgstr "{amount} more coins needed"
+
+msgid "BUILD_KEYS"
+msgstr "Click: place   R: turn   Shift: keep placing   Right-click: cancel"
+
+msgid "BUILD_MOVE_KEYS"
+msgstr "Click: put it here   R: turn   Right-click: cancel"
+
+msgid "BUILD_OK"
+msgstr "Fits here"
+
+msgid "BUILD_UNKNOWN"
+msgstr "This cannot be built"
+
+msgid "BUILD_FIXED"
+msgstr "This belongs to the ship"
+
+msgid "BUILD_NOT_ENOUGH_COINS"
+msgstr "Not enough coins"
+
+msgid "BUILD_OUTSIDE_ROOM"
+msgstr "Outside the room"
+
+msgid "BUILD_OVERLAP"
+msgstr "Something is already here"
+
+msgid "BUILD_ON_ALIEN"
+msgstr "You are standing here"
+
+msgid "BUILD_ACCESS_BLOCKED"
+msgstr "Its front must stay free"
+
+msgid "BUILD_BLOCKS_ACCESS"
+msgstr "This would block another machine's front"
+
+msgid "BUILD_UNREACHABLE"
+msgstr "You could not reach every machine"

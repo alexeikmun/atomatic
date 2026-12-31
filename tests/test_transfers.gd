@@ -107,7 +107,7 @@ func test_leftovers_that_do_not_fit_stay() -> void:
 
 func test_a_craft_running_during_the_change_is_collected() -> void:
 	var config: GameConfig = editable_config()
-	for recipe: RecipeDef in (config.layout.placements[1].machine as AssemblerDef).recipes:
+	for recipe: RecipeDef in (definition_of(config, ASSEMBLER) as AssemblerDef).recipes:
 		recipe.craft_time = 1.0
 	var simulation: Simulation = new_simulation(config)
 	var assembler: AssemblerSim = assembler_of(simulation)

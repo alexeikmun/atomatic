@@ -19,6 +19,8 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/cursors/glove_grab.svg" id="43"]
 [ext_resource type="Texture2D" path="res://scenes/ui/cursors/glove_stop.svg" id="44"]
 [ext_resource type="PackedScene" path="res://scenes/coin/coin_shower.tscn" id="50"]
+[ext_resource type="PackedScene" path="res://scenes/build/build_mode.tscn" id="51"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build/build_toolbar.tscn" id="52"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -85,6 +87,12 @@ player = NodePath("../Player")
 camera = NodePath("../FollowCamera")
 marker = NodePath("../DestinationMarker")
 
+[node name="BuildMode" parent="." node_paths=PackedStringArray("camera", "player", "ship") instance=ExtResource("51")]
+unique_name_in_owner = true
+camera = NodePath("../FollowCamera")
+player = NodePath("../Player")
+ship = NodePath("../ShipRoom")
+
 [node name="GameCursor" type="Node" parent="."]
 script = ExtResource("40")
 normal = ExtResource("41")
@@ -102,6 +110,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="CoinCounter" parent="UI" instance=ExtResource("21")]
+unique_name_in_owner = true
+
+[node name="BuildToolbar" parent="UI" instance=ExtResource("52")]
 unique_name_in_owner = true
 
 [node name="PanelLayer" parent="UI" instance=ExtResource("20")]

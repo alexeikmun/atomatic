@@ -1,5 +1,5 @@
 class_name GeneratorPanel
-extends GamePanel
+extends MachinePanel
 ## A generator's live picture, stored quarks, production and up/down slider.
 ## The slider is locked until the bias level is above 0.
 

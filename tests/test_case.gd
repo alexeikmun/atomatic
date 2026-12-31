@@ -4,6 +4,10 @@ extends RefCounted
 
 const CONFIG: GameConfig = preload("res://data/game_config.tres")
 const SEED: int = 12345
+const GENERATOR: StringName = &"quark_generator"
+const ASSEMBLER: StringName = &"nucleon_assembler"
+## Where the alien stands, in meters from the middle of the room.
+const ALIEN: Vector2 = Vector2(0.0, 1.5)
 
 var checks: int = 0
 var failures: PackedStringArray = []
@@ -29,8 +33,21 @@ func editable_config() -> GameConfig:
 	return CONFIG.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameConfig
 
 
-func new_simulation(config: GameConfig = CONFIG) -> Simulation:
+## A new game, with only the Exchange Tube.
+func empty_simulation(config: GameConfig = CONFIG) -> Simulation:
 	return Simulation.new(config, SEED)
+
+
+## A ship with one generator and one assembler, and no coins left.
+func new_simulation(config: GameConfig = CONFIG) -> Simulation:
+	var simulation: Simulation = empty_simulation(config)
+	simulation.build(GENERATOR, Vector2i(1, 1), 0, ALIEN)
+	simulation.build(ASSEMBLER, Vector2i(6, 1), 0, ALIEN)
+	return simulation
+
+
+func definition_of(config: GameConfig, machine_id: StringName) -> MachineDef:
+	return config.find_offer(machine_id).machine
 
 
 func generator_of(simulation: Simulation) -> GeneratorSim:

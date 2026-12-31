@@ -1,5 +1,5 @@
 class_name CraftPanel
-extends GamePanel
+extends MachinePanel
 ## An assembler's inputs, live picture, product switch, recipe and output.
 
 var _simulation: Simulation

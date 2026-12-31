@@ -15,7 +15,7 @@
 [node name="CraftPanel" instance=ExtResource("1")]
 custom_minimum_size = Vector2(772, 0)
 script = ExtResource("2")
-view_lift = 1.0
+view_lift = 2.3
 
 [node name="Columns" type="HBoxContainer" parent="Body"]
 theme_override_constants/separation = 14

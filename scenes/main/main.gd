@@ -12,10 +12,13 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _coin_counter: CoinCounter = %CoinCounter
 @onready var _panels: PanelLayer = %PanelLayer
 @onready var _coin_shower: CoinShower = %CoinShower
+@onready var _build: BuildMode = %BuildMode
+@onready var _toolbar: BuildToolbar = %BuildToolbar
 
 
 func _ready() -> void:
 	var simulation: Simulation = Game.simulation
+	_camera.fit_room(simulation.grid.size_in_meters())
 	_pointer.hovered_changed.connect(_hover_label.show_target)
 	_coin_counter.bind(simulation.wallet)
 	_coin_shower.target = _coin_counter.coin_position
@@ -24,6 +27,13 @@ func _ready() -> void:
 	_panels.bind(simulation, _player)
 	_panels.open_changed.connect(_on_panels_open_changed)
 	_panels.lift_changed.connect(_on_lift_changed)
+	_panels.move_requested.connect(_build.start_moving)
+	_build.bind(simulation)
+	_build.changed.connect(_on_build_changed)
+	_build.result_changed.connect(_toolbar.show_result)
+	_build.refused.connect(_toolbar.show_refused)
+	_toolbar.bind(simulation)
+	_toolbar.offer_chosen.connect(_on_offer_chosen)
 	_ship.machine_used.connect(_on_machine_used)
 	_ship.show_simulation(simulation)
 	simulation.leftovers_collected.connect(_on_leftovers_collected)
@@ -32,7 +42,10 @@ func _ready() -> void:
 
 
 func _on_machine_used(machine: SimMachine) -> void:
-	_panels.open_machine(machine, _ship.view_of(machine))
+	var view: MachineView = _ship.view_of(machine)
+	_panels.open_machine(machine, view)
+	if _panels.is_open():
+		_camera.frame(view.global_position)
 
 
 func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: int) -> void:
@@ -43,8 +56,31 @@ func _on_leftovers_collected(machine: SimMachine, item_id: StringName, count: in
 ## The world ignores the player while a panel is open.
 func _on_panels_open_changed(is_open: bool) -> void:
 	_player.controls_enabled = not is_open
-	_pointer.enabled = not is_open
 	_camera.controls_enabled = not is_open
+	_toolbar.visible = not is_open
+	if is_open:
+		_build.cancel()
+	else:
+		_camera.stop_framing()
+	_update_pointer()
+
+
+## Choosing the same machine again puts it back.
+func _on_offer_chosen(offer: ShopOfferDef) -> void:
+	if _build.offer == offer:
+		_build.cancel()
+	else:
+		_build.start_building(offer)
+
+
+func _on_build_changed() -> void:
+	_toolbar.show_placing(_build.offer, _build.moved_machine)
+	_update_pointer()
+
+
+## While placing, clicks only place.
+func _update_pointer() -> void:
+	_pointer.enabled = not _panels.is_open() and not _build.is_active()
 
 
 func _on_lift_changed(meters: float) -> void:

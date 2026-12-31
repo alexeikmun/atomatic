@@ -8,5 +8,5 @@ id = &"proton"
 name_key = &"ITEM_PROTON"
 symbol_key = &"SYMBOL_PROTON"
 color = Color(1, 0.2, 0.62, 1)
-sell_value = 1.0
+sell_value = 10.0
 max_stack = 99

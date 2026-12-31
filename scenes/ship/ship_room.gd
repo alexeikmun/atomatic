@@ -6,6 +6,8 @@ signal machine_used(machine: SimMachine)
 ## An Exchange Tube paid the player.
 signal coins_paid(earned: BigNumber, from: Vector3)
 
+const _LANDING_SQUASH: float = 0.25
+
 ## View scene for each machine ID.
 @export var machine_scenes: Dictionary[StringName, PackedScene] = {}
 @export var tube_scene: PackedScene
@@ -18,17 +20,21 @@ var _bake_queued: bool = false
 var _views: Dictionary[StringName, MachineView] = {}
 var _tubes: Dictionary[LinkSim, QuarkTube] = {}
 
-@onready var _slots: Node3D = %Slots
+@onready var _shell: RoomShell = %Shell
+@onready var _machines: Node3D = %Machines
 @onready var _walkable: NavigationRegion3D = %Walkable
 
 
 func show_simulation(simulation: Simulation) -> void:
 	_simulation = simulation
+	_shell.fit(simulation.grid.size_in_meters())
+	_walkable.navigation_mesh.agent_radius = simulation.config.layout.alien_radius
 	for machine: SimMachine in simulation.machines():
 		_add_view(machine)
 	for link: LinkSim in simulation.links():
 		_add_tube(link)
-	simulation.machine_added.connect(_add_view)
+	simulation.machine_added.connect(_on_machine_added)
+	simulation.machine_moved.connect(_on_machine_moved)
 	simulation.link_added.connect(_add_tube)
 	simulation.link_removed.connect(_remove_tube)
 
@@ -38,12 +44,13 @@ func view_of(machine: SimMachine) -> MachineView:
 
 
 func _add_view(machine: SimMachine) -> void:
-	var slot: Node3D = _slots.get_node_or_null(NodePath(machine.slot_id)) as Node3D
-	if slot == null or not machine_scenes.has(machine.machine_id):
-		push_error("No slot or scene for machine '%s'." % machine.instance_id)
+	if not machine_scenes.has(machine.machine_id):
+		push_error("No scene for machine '%s'." % machine.machine_id)
 		return
 	var view: MachineView = machine_scenes[machine.machine_id].instantiate() as MachineView
-	slot.add_child(view)
+	_machines.add_child(view)
+	view.place_at(place_of(machine.footprint))
+	view.ports_moved.connect(_reroute_tubes.bind(machine))
 	view.bind(_simulation, machine)
 	view.used.connect(machine_used.emit)
 	if view is ExchangeTubeView:
@@ -52,7 +59,28 @@ func _add_view(machine: SimMachine) -> void:
 	_queue_bake()
 
 
-## Updates the walkable area once, however many machines were added.
+## Where a machine with this footprint stands in the room.
+func place_of(footprint: Footprint) -> Transform3D:
+	var middle: Vector2 = _simulation.grid.to_meters(footprint.center())
+	return Transform3D(Basis(Vector3.UP, -footprint.turns * PI * 0.5),
+			Vector3(middle.x, 0.0, middle.y))
+
+
+func _on_machine_added(machine: SimMachine) -> void:
+	_add_view(machine)
+	view_of(machine).squash(_LANDING_SQUASH)
+
+
+func _on_machine_moved(machine: SimMachine) -> void:
+	var view: MachineView = view_of(machine)
+	view.place_at(place_of(machine.footprint))
+	# Before the squash, which moves the ends for a moment.
+	_reroute_tubes(machine)
+	view.squash(_LANDING_SQUASH)
+	_queue_bake()
+
+
+## Updates the walkable area once, however many machines changed.
 func _queue_bake() -> void:
 	if not _bake_queued:
 		_bake_queued = true
@@ -79,3 +107,11 @@ func _add_tube(link: LinkSim) -> void:
 func _remove_tube(link: LinkSim) -> void:
 	_tubes[link].queue_free()
 	_tubes.erase(link)
+
+
+## Rebuilds the tubes of a machine whose ends are somewhere else now.
+func _reroute_tubes(machine: SimMachine) -> void:
+	for link: LinkSim in _tubes.keys():
+		if link.from == machine or link.to == machine:
+			_remove_tube(link)
+			_add_tube(link)

@@ -5,7 +5,7 @@ extends Resource
 enum Kind {
 	CRAFT_ITEM,  ## Craft target_id, an item ID.
 	SELL_ANY,  ## Sell any matter; target_id is unused.
-	BUY_MACHINE,  ## Buy target_id, a machine ID.
+	BUY_MACHINE,  ## Buy and place target_id, a machine ID.
 }
 
 ## Stable ID used by save files. Never change it once released.

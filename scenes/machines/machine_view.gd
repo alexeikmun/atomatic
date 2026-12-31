@@ -4,18 +4,43 @@ extends StaticBody3D
 
 ## The alien used this machine.
 signal used(machine: SimMachine)
+## Its tubes must start or end somewhere else now.
+signal ports_moved
 
 const _SQUASH_SECONDS: float = 0.45
+const _FADED: float = 0.7
 
 var _squash: Tween
 
 @onready var visual: Node3D = %Visual
 @onready var interactable: Interactable = %Interactable
+@onready var _face: CameraFacing = %Face
+
+
+func _ready() -> void:
+	_face.turned.connect(ports_moved.emit)
 
 
 ## Connects the view to its machine. Call it after adding the view to the tree.
 func bind(_simulation: Simulation, machine: SimMachine) -> void:
 	interactable.interacted.connect(used.emit.bind(machine))
+
+
+## Moves the machine. Its ports are in the right place at once.
+func place_at(place: Transform3D) -> void:
+	transform = place
+	_face.realign()
+
+
+## The direction the indicators point to, as an angle around the up axis.
+func indicator_direction() -> float:
+	return _face.direction()
+
+
+## Shows that this machine is about to go somewhere else.
+func set_faded(is_faded: bool) -> void:
+	for node: Node in visual.find_children("*", "GeometryInstance3D", true, false):
+		(node as GeometryInstance3D).transparency = _FADED if is_faded else 0.0
 
 
 ## Where a tube for this item leaves the machine.

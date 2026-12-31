@@ -81,15 +81,16 @@ func _place(particle: ParticleVisual, progress: float) -> void:
 
 
 func _build_curve(from: Vector3, to: Vector3, height: float) -> void:
-	var side: Vector3 = Vector3(signf(to.x - from.x), 0.0, 0.0)
-	var handle: float = _BEND_RADIUS * _ARC_HANDLE
 	var top_from: Vector3 = Vector3(from.x, height, from.z)
 	var top_to: Vector3 = Vector3(to.x, height, to.z)
+	var side: Vector3 = top_from.direction_to(top_to)
+	var bend: float = minf(_BEND_RADIUS, top_from.distance_to(top_to) * 0.5)
+	var handle: float = bend * _ARC_HANDLE
 	curve = Curve3D.new()
 	curve.bake_interval = 0.05
 	curve.add_point(from)
-	curve.add_point(top_from + Vector3.DOWN * _BEND_RADIUS, Vector3.ZERO, Vector3.UP * handle)
-	curve.add_point(top_from + side * _BEND_RADIUS, -side * handle)
-	curve.add_point(top_to - side * _BEND_RADIUS, Vector3.ZERO, side * handle)
-	curve.add_point(top_to + Vector3.DOWN * _BEND_RADIUS, Vector3.UP * handle)
+	curve.add_point(top_from + Vector3.DOWN * bend, Vector3.ZERO, Vector3.UP * handle)
+	curve.add_point(top_from + side * bend, -side * handle)
+	curve.add_point(top_to - side * bend, Vector3.ZERO, side * handle)
+	curve.add_point(top_to + Vector3.DOWN * bend, Vector3.UP * handle)
 	curve.add_point(to)

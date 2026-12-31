@@ -2,16 +2,16 @@ extends TestCase
 
 
 func test_ids_are_set_and_unique() -> void:
-	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "slots": []}
+	var groups: Dictionary[String, Array] = {"items": [], "goals": [], "instances": [], "machines": []}
 	for item: ItemDef in CONFIG.items:
 		groups["items"].append(item.id)
 	for goal: GoalDef in CONFIG.goals:
 		groups["goals"].append(goal.id)
 	for placement: MachinePlacementDef in CONFIG.layout.placements:
 		groups["instances"].append(placement.instance_id)
-		groups["slots"].append(placement.slot_id)
+		groups["machines"].append(placement.machine.id)
 	for offer: ShopOfferDef in CONFIG.layout.offers:
-		groups["slots"].append_array(offer.slot_ids)
+		groups["machines"].append(offer.machine.id)
 	for group: String in groups:
 		var seen: Dictionary[StringName, bool] = {}
 		for id: StringName in groups[group]:
@@ -19,8 +19,38 @@ func test_ids_are_set_and_unique() -> void:
 			seen[id] = true
 
 
+func test_fixed_machines_fit_in_the_room() -> void:
+	var simulation: Simulation = empty_simulation()
+	check(not simulation.machines().is_empty(), "there is an Exchange Tube")
+	for machine: SimMachine in simulation.machines():
+		check(machine.is_fixed, "%s is fixed" % machine.instance_id)
+		check_equal(BuildRules.check_place(machine.footprint, simulation.footprints(machine),
+				simulation.grid, ALIEN, CONFIG.layout.alien_radius), BuildRules.Result.OK,
+				"%s stands well" % machine.instance_id)
+
+
+func test_every_place_of_use_in_a_scene_is_in_the_data() -> void:
+	var room: ShipRoom = (load("res://scenes/ship/ship_room.tscn") as PackedScene) \
+			.instantiate() as ShipRoom
+	for definition: MachineDef in [CONFIG.layout.placements[0].machine,
+			definition_of(CONFIG, GENERATOR), definition_of(CONFIG, ASSEMBLER)]:
+		check(definition.icon != null or definition.id == &"exchange_tube", "icon")
+		var view: Node = room.machine_scenes[definition.id].instantiate()
+		var middle: Vector2 = Vector2(definition.footprint_size) * 0.5
+		for node: Node in view.find_children("*", "Interactable", true, false):
+			var used: Interactable = node as Interactable
+			var spot: Vector3 = used.position + used.standing_offset
+			# On the line between two cells, both count.
+			for side: float in [-0.1, 0.1]:
+				var cell: Vector2i = Vector2i((middle \
+						+ Vector2(spot.x + side, spot.z) / CONFIG.layout.cell_size).floor())
+				check(definition.access_cells.has(cell), "%s is used from %s" % [definition.id, cell])
+		view.free()
+	room.free()
+
+
 func test_shared_resources_are_linked_not_copied() -> void:
-	var generator: GeneratorDef = CONFIG.layout.placements[0].machine as GeneratorDef
+	var generator: GeneratorDef = definition_of(CONFIG, GENERATOR) as GeneratorDef
 	check(generator.up_item == CONFIG.find_item(&"quark_up"), "generator uses the listed item")
 	for recipe: RecipeDef in _recipes():
 		check(recipe.output.item == CONFIG.find_item(recipe.output.item.id),
@@ -56,4 +86,4 @@ func test_storages_cover_every_item() -> void:
 
 
 func _recipes() -> Array[RecipeDef]:
-	return (CONFIG.layout.placements[1].machine as AssemblerDef).recipes
+	return (definition_of(CONFIG, ASSEMBLER) as AssemblerDef).recipes

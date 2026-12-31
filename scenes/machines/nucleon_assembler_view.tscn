@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="11"]
 
 [ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="90"]
+[ext_resource type="Script" path="res://scenes/machines/camera_facing.gd" id="95"]
+[ext_resource type="PackedScene" path="res://scenes/machines/front_step.tscn" id="96"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
 radius = 1.0
@@ -54,32 +56,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("s4")
 surface_material_override/0 = ExtResource("2")
 
-[node name="BackPost" type="MeshInstance3D" parent="Visual"]
+[node name="FrontStep" parent="Visual" instance=ExtResource("96")]
+
+[node name="Face" type="Node3D" parent="Visual"]
+unique_name_in_owner = true
+script = ExtResource("95")
+
+[node name="BackPost" type="MeshInstance3D" parent="Visual/Face"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.74)
 mesh = SubResource("post")
 surface_material_override/0 = ExtResource("3")
 
-[node name="LeftPost" type="MeshInstance3D" parent="Visual"]
+[node name="LeftPost" type="MeshInstance3D" parent="Visual/Face"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.85, 0.08)
 mesh = SubResource("post")
 surface_material_override/0 = ExtResource("3")
 
-[node name="RightPost" type="MeshInstance3D" parent="Visual"]
+[node name="RightPost" type="MeshInstance3D" parent="Visual/Face"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.85, 0.08)
 mesh = SubResource("post")
 surface_material_override/0 = ExtResource("3")
 
-[node name="Rim" type="MeshInstance3D" parent="Visual"]
+[node name="Rim" type="MeshInstance3D" parent="Visual/Face"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 mesh = SubResource("s6")
 surface_material_override/0 = ExtResource("2")
 
-[node name="Dome" type="MeshInstance3D" parent="Visual"]
+[node name="Dome" type="MeshInstance3D" parent="Visual/Face"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 mesh = SubResource("s7")
 surface_material_override/0 = ExtResource("3")
 
-[node name="Lamp" type="MeshInstance3D" parent="Visual"]
+[node name="Lamp" type="MeshInstance3D" parent="Visual/Face"]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 1.02)
 mesh = SubResource("s8")
@@ -87,21 +95,21 @@ script = ExtResource("4")
 ok_material = ExtResource("5")
 blocked_material = ExtResource("6")
 
-[node name="CraftGlow" parent="Visual" instance=ExtResource("7")]
+[node name="CraftGlow" parent="Visual/Face" instance=ExtResource("7")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 burst_radius = 1.9
 light_energy = 5.0
 
-[node name="GaugeLeft" parent="Visual" instance=ExtResource("9")]
+[node name="GaugeLeft" parent="Visual/Face" instance=ExtResource("9")]
 unique_name_in_owner = true
 transform = Transform3D(0.94, 0, -0.342, 0, 1, 0, 0.342, 0, 0.94, -0.42, 0.3, -0.36)
 
-[node name="GaugeRight" parent="Visual" instance=ExtResource("9")]
+[node name="GaugeRight" parent="Visual/Face" instance=ExtResource("9")]
 unique_name_in_owner = true
 transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 0.42, 0.3, -0.36)
 
-[node name="OutputGauge" parent="Visual" instance=ExtResource("8")]
+[node name="OutputGauge" parent="Visual/Face" instance=ExtResource("8")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.52)
 

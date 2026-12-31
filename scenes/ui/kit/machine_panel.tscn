@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://doj52s0tcb8g"]
 
-[ext_resource type="Script" path="res://scenes/ui/game_panel.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/kit/machine_panel.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/kit/panel_frame.gd" id="2"]
 [ext_resource type="Script" path="res://scenes/ui/kit/header_tab.gd" id="3"]
 [ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="4"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/close.svg" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/move.svg" id="6"]
 
 [node name="MachinePanel" type="PanelContainer"]
 size_flags_vertical = 8
@@ -69,4 +70,24 @@ tooltip_text = "BUTTON_CLOSE"
 icon = ExtResource("5")
 icon_alignment = 1
 script = ExtResource("4")
+is_squashy = true
+
+[node name="MoveButton" type="Button" parent="Chrome"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -54.0
+offset_top = 12.0
+offset_right = -54.0
+offset_bottom = 44.0
+grow_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+tooltip_text = "BUTTON_MOVE_TOOLTIP"
+text = "BUTTON_MOVE"
+icon = ExtResource("6")
+script = ExtResource("4")
+is_icon_beside_text = true
 is_squashy = true

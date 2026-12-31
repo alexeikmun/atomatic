@@ -4,6 +4,7 @@ extends RefCounted
 ## and listen to signals to show what happened.
 
 signal machine_added(machine: SimMachine)
+signal machine_moved(machine: SimMachine)
 signal matter_sold(item_id: StringName, count: int, earned: BigNumber)
 ## A machine now makes something else, so its old output went to the inventory.
 signal leftovers_collected(machine: SimMachine, item_id: StringName, count: int)
@@ -17,6 +18,7 @@ signal link_removed(link: LinkSim)
 const _TIME_EPSILON: float = 1.0e-9
 
 var config: GameConfig
+var grid: FloorGrid
 var wallet: Wallet
 var shop: Shop
 var goals: GoalTracker
@@ -39,11 +41,11 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	config = new_config
 	_rng.seed = random_seed
 	wallet = Wallet.new(BigNumber.from_float(config.starting_coins))
-	shop = Shop.new(config, wallet)
+	grid = FloorGrid.new(config.layout.grid_size, config.layout.cell_size)
+	shop = Shop.new(wallet)
 	goals = GoalTracker.new(config.goals, config.max_small_goals)
 	inventory = Inventory.new(config)
 	tubes_unlocked = config.tubes_unlocked
-	shop.purchased.connect(_on_purchased)
 	_place_starting_machines()
 
 
@@ -172,8 +174,72 @@ func sell_all() -> BigNumber:
 	return earned
 
 
-func buy(machine_id: StringName) -> Shop.BuyResult:
-	return shop.buy(machine_id)
+## What build() would return right now. The alien's position is in meters from
+## the middle of the room.
+func check_build(
+		machine_id: StringName, cell: Vector2i, turns: int, alien: Vector2
+) -> BuildRules.Result:
+	var offer: ShopOfferDef = config.find_offer(machine_id)
+	if offer == null:
+		return BuildRules.Result.UNKNOWN_MACHINE
+	if not shop.can_afford(offer):
+		return BuildRules.Result.NOT_ENOUGH_COINS
+	return _check_place(Footprint.new(offer.machine, cell, turns), null, alien)
+
+
+## Buys a machine and places it, or does nothing at all.
+func build(
+		machine_id: StringName, cell: Vector2i, turns: int, alien: Vector2
+) -> BuildRules.Result:
+	var result: BuildRules.Result = check_build(machine_id, cell, turns, alien)
+	if result != BuildRules.Result.OK:
+		return result
+	var offer: ShopOfferDef = config.find_offer(machine_id)
+	var cost: BigNumber = shop.next_cost(offer)
+	# Everything is in place before the first signal, so no listener can see
+	# coins gone without a machine.
+	var machine: SimMachine = _create_machine(
+			Footprint.new(offer.machine, cell, turns), _new_instance_id(machine_id))
+	shop.add_copy(machine_id)
+	wallet.try_spend(cost)
+	machine_added.emit(machine)
+	goals.on_bought(machine_id)
+	return result
+
+
+## What move() would return right now.
+func check_move(
+		machine: SimMachine, cell: Vector2i, turns: int, alien: Vector2
+) -> BuildRules.Result:
+	if machine == null or not _machines.has(machine):
+		return BuildRules.Result.UNKNOWN_MACHINE
+	if machine.is_fixed:
+		return BuildRules.Result.FIXED
+	return _check_place(
+			Footprint.new(machine.footprint.definition, cell, turns), machine, alien)
+
+
+## Moves a machine for free. It keeps its contents and its links.
+func move(
+		machine: SimMachine, cell: Vector2i, turns: int, alien: Vector2
+) -> BuildRules.Result:
+	var result: BuildRules.Result = check_move(machine, cell, turns, alien)
+	if result != BuildRules.Result.OK:
+		return result
+	var place: Footprint = Footprint.new(machine.footprint.definition, cell, turns)
+	if not place.is_same_place(machine.footprint):
+		machine.footprint = place
+		machine_moved.emit(machine)
+	return result
+
+
+## Where every machine stands, except one that is being moved.
+func footprints(except: SimMachine = null) -> Array[Footprint]:
+	var result: Array[Footprint] = []
+	for machine: SimMachine in _machines:
+		if machine != except:
+			result.append(machine.footprint)
+	return result
 
 
 ## Everything needed to continue later, as JSON-friendly data. Content is
@@ -184,6 +250,7 @@ func save_state() -> Dictionary:
 		machine_data.append({
 			"instance": String(machine.instance_id),
 			"machine": String(machine.machine_id),
+			"place": machine.footprint.save_state(),
 			"state": machine.save_state(),
 		})
 	var link_data: Array[Dictionary] = []
@@ -225,16 +292,22 @@ func load_state(data: Dictionary) -> void:
 
 func _place_starting_machines() -> void:
 	for placement: MachinePlacementDef in config.layout.placements:
-		_add_machine(placement.machine, placement.instance_id, placement.slot_id)
+		var place: Footprint = Footprint.new(
+				placement.machine, placement.cell, placement.turns)
+		_create_machine(place, placement.instance_id).is_fixed = true
 
 
-func _add_machine(
-		definition: MachineDef, instance_id: StringName, slot_id: StringName
-) -> SimMachine:
+func _check_place(place: Footprint, moved: SimMachine, alien: Vector2) -> BuildRules.Result:
+	return BuildRules.check_place(
+			place, footprints(moved), grid, alien, config.layout.alien_radius)
+
+
+## Adds a machine without telling anyone yet.
+func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 	var machine: SimMachine = MachineFactory.create(
-			definition, config.ticks_per_second, _rng)
+			place.definition, config.ticks_per_second, _rng)
 	machine.instance_id = instance_id
-	machine.slot_id = slot_id
+	machine.footprint = place
 	_machines.append(machine)
 	if machine is AssemblerSim:
 		var assembler: AssemblerSim = machine as AssemblerSim
@@ -242,7 +315,6 @@ func _add_machine(
 		# Bound by ID, because an object that holds itself is never freed.
 		assembler.recipe_changed.connect(_collect_leftovers.bind(instance_id))
 		assembler.craft_finished.connect(_on_craft_finished.bind(instance_id))
-	machine_added.emit(machine)
 	return machine
 
 
@@ -263,26 +335,42 @@ func _on_craft_finished(_item_id: StringName, _count: int, instance_id: StringNa
 	_collect_leftovers(instance_id)
 
 
-func _add_purchased(offer: ShopOfferDef, slot_id: StringName) -> SimMachine:
-	var copy: int = shop.owned_count(offer.machine.id)
-	return _add_machine(offer.machine, _purchased_id(offer.machine.id, copy), slot_id)
-
-
-func _purchased_id(machine_id: StringName, copy: int) -> StringName:
-	return StringName("%s_%d" % [machine_id, copy])
+func _new_instance_id(machine_id: StringName) -> StringName:
+	var number: int = shop.owned_count(machine_id) + 1
+	while find_machine(StringName("%s_%d" % [machine_id, number])) != null:
+		number += 1
+	return StringName("%s_%d" % [machine_id, number])
 
 
 ## Finds a machine from a save entry, adding it back if it was bought.
 func _find_or_restore(entry: Dictionary) -> SimMachine:
 	var machine_id: StringName = StringName(SaveReader.get_text(entry, "machine"))
-	var machine: SimMachine = find_machine(
-			StringName(SaveReader.get_text(entry, "instance")))
+	var instance_id: StringName = StringName(SaveReader.get_text(entry, "instance"))
+	var machine: SimMachine = find_machine(instance_id)
 	if machine != null:
 		return machine if machine.machine_id == machine_id else null
 	var offer: ShopOfferDef = config.find_offer(machine_id)
-	if offer == null or shop.is_sold_out(offer):
+	if offer == null:
 		return null
-	return _add_purchased(offer, shop.claim_next_slot(offer))
+	var place: Footprint = _restored_place(
+			offer.machine, SaveReader.get_dictionary(entry, "place"))
+	if place == null:
+		return null
+	if instance_id.is_empty():
+		instance_id = _new_instance_id(machine_id)
+	machine = _create_machine(place, instance_id)
+	shop.add_copy(machine_id)
+	machine_added.emit(machine)
+	return machine
+
+
+## The saved place, or the first free one if something is wrong with it, so a
+## damaged save does not cost a machine and its contents.
+func _restored_place(definition: MachineDef, data: Dictionary) -> Footprint:
+	var place: Footprint = Footprint.from_save(definition, data)
+	if place != null and _check_place(place, null, BuildRules.NO_ALIEN) == BuildRules.Result.OK:
+		return place
+	return BuildRules.find_place(definition, footprints(), grid)
 
 
 func _has_ports(from: SimMachine, item_id: StringName, to: SimMachine) -> bool:
@@ -322,8 +410,3 @@ func _remove_if_done(link: LinkSim) -> void:
 func _move_to_inventory(from: ItemContainer, item_id: StringName, slot_index: int) -> int:
 	return ItemContainer.move(from, inventory.slot(slot_index), item_id) \
 			+ ItemContainer.move(from, inventory, item_id)
-
-
-func _on_purchased(offer: ShopOfferDef, slot_id: StringName) -> void:
-	_add_purchased(offer, slot_id)
-	goals.on_bought(offer.machine.id)

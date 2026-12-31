@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GoalDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/goal_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"own_second_generator"
+text_key = &"GOAL_SECOND_GENERATOR"
+is_main = true
+kind = 2
+target_id = &"quark_generator"
+amount = 2

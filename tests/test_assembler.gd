@@ -122,7 +122,7 @@ func test_missing_inputs_follow_the_selection() -> void:
 ## An assembler with 20 of each quark and the given craft time.
 func _stocked_assembler(craft_time: float) -> AssemblerSim:
 	var config: GameConfig = editable_config()
-	var definition: AssemblerDef = config.layout.placements[1].machine as AssemblerDef
+	var definition: AssemblerDef = definition_of(config, ASSEMBLER) as AssemblerDef
 	for recipe: RecipeDef in definition.recipes:
 		recipe.craft_time = craft_time
 	var assembler: AssemblerSim = AssemblerSim.new(definition, config.ticks_per_second)

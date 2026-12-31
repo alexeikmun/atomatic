@@ -6,15 +6,18 @@ extends Control
 signal open_changed(is_open: bool)
 ## The open panels need the view this many meters higher.
 signal lift_changed(meters: float)
+## The player wants to put this machine somewhere else.
+signal move_requested(machine: SimMachine)
 
 var _simulation: Simulation
 ## Whoever carries the inventory. Taken items fly there while it is closed.
 var _carrier: Node3D
+## The machine of the last opened panel.
+var _machine: SimMachine
 var _was_open: bool = false
 var _lift: float = 0.0
 
 @onready var _backdrop: PanelBackdrop = %PanelBackdrop
-@onready var _row: HBoxContainer = %Row
 @onready var _flights: ItemFlights = %ItemFlights
 @onready var _craft_panel: CraftPanel = %CraftPanel
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
@@ -27,6 +30,8 @@ func _ready() -> void:
 	for panel: GamePanel in _panels:
 		panel.closed.connect(_update_open)
 		panel.items_taken.connect(_on_items_taken)
+	for panel: MachinePanel in [_craft_panel, _generator_panel]:
+		panel.move_requested.connect(_on_move_requested)
 	_backdrop.hide()
 
 
@@ -45,13 +50,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_all()
 
 
+func is_open() -> bool:
+	return _was_open
+
+
 ## Does nothing for machines without a panel.
 func open_machine(machine: SimMachine, view: MachineView) -> void:
+	_machine = machine
 	if machine is AssemblerSim:
-		_center_panels()
 		_craft_panel.open(_simulation, machine as AssemblerSim, view)
 	elif machine is GeneratorSim:
-		_dock_away_from(view, _generator_panel)
 		_generator_panel.open(_simulation, machine as GeneratorSim, view)
 	_update_open()
 
@@ -67,21 +75,9 @@ func close_all() -> void:
 		panel.close()
 
 
-func _center_panels() -> void:
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.move_child(_inventory_panel, -1)
-
-
-## Puts the panel on the side of the screen the machine is not on, with the
-## inventory next to it.
-func _dock_away_from(view: MachineView, panel: GamePanel) -> void:
-	var on_screen: Vector2 = get_viewport().get_camera_3d().unproject_position(view.global_position)
-	if on_screen.x < size.x * 0.5:
-		_row.alignment = BoxContainer.ALIGNMENT_END
-		_row.move_child(panel, -1)
-	else:
-		_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-		_row.move_child(_inventory_panel, -1)
+func _on_move_requested() -> void:
+	close_all()
+	move_requested.emit(_machine)
 
 
 func _on_items_taken(item: ItemDef, amount: int, from: Vector2) -> void:
@@ -110,13 +106,11 @@ func _toggle_inventory() -> void:
 
 
 func _update_open() -> void:
-	var is_open: bool = _panels.any(func(panel: GamePanel) -> bool: return panel.visible)
-	if is_open != _was_open:
-		_was_open = is_open
-		_backdrop.visible = is_open
-		if not is_open:
-			_center_panels()
-		open_changed.emit(is_open)
+	var is_any_open: bool = _panels.any(func(panel: GamePanel) -> bool: return panel.visible)
+	if is_any_open != _was_open:
+		_was_open = is_any_open
+		_backdrop.visible = is_any_open
+		open_changed.emit(is_any_open)
 	_update_lift()
 
 

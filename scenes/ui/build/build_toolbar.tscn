@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dd5whksl80f6l"]
+
+[ext_resource type="Script" path="res://scenes/ui/build/build_toolbar.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build/build_slot.tscn" id="2"]
+[ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="4"]
+
+[node name="BuildToolbar" type="VBoxContainer"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("3")
+theme_override_constants/separation = 8
+script = ExtResource("1")
+slot_scene = ExtResource("2")
+
+[node name="Hint" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Status" parent="Hint" instance=ExtResource("4")]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+
+[node name="KeysBox" type="PanelContainer" parent="Hint"]
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"HintBox"
+
+[node name="Keys" type="Label" parent="Hint/KeysBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+
+[node name="Bar" type="PanelContainer" parent="."]
+size_flags_horizontal = 4
+theme_type_variation = &"BuildBar"
+
+[node name="Slots" type="HBoxContainer" parent="Bar"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 8

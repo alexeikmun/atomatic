@@ -45,9 +45,9 @@ func test_debug_speed_runs_more_steps_with_the_same_result() -> void:
 ## Plays 60 seconds with the given repeating frame times.
 func _play_with_frames(frame_times: Array[float]) -> Dictionary:
 	var config: GameConfig = editable_config()
-	config.starting_coins = 10.0
+	config.starting_coins = 900.0
 	var simulation: Simulation = new_simulation(config)
-	simulation.buy(&"electron_generator")
+	simulation.build(GENERATOR, Vector2i(3, 1), 0, ALIEN)
 	var elapsed: float = 0.0
 	var frame: int = 0
 	while elapsed < 60.0 - 1.0e-6:

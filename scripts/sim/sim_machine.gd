@@ -4,7 +4,9 @@ extends RefCounted
 ## frame time, so results do not depend on the frame rate.
 
 var instance_id: StringName
-var slot_id: StringName
+var footprint: Footprint
+## Part of the ship, so it cannot be moved.
+var is_fixed: bool = false
 ## The machine's definition ID.
 var machine_id: StringName
 var _ticks_per_second: int

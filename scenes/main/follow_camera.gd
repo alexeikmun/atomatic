@@ -9,11 +9,14 @@ extends Camera3D
 ## Raises the view to leave room above the machines for overhead tubes.
 @export var look_height: float = 1.4
 @export var follow_speed: float = 6.0
-## Area on the floor (x, z) the camera may center on, so it never shows
+@export_group("Room Edges")
+## How far the view's center stays from the walls, in meters, so it never shows
 ## mostly empty space.
-@export var focus_area: Rect2 = Rect2(-3.0, -1.0, 6.0, 1.5)
-## The same, when zoomed in all the way.
-@export var close_focus_area: Rect2 = Rect2(-6.5, -4.0, 13.0, 8.0)
+@export var side_margin: float = 4.0
+@export var back_margin: float = 3.5
+@export var front_margin: float = 4.0
+## The same for every wall, when zoomed in all the way.
+@export var close_margin: float = 0.5
 @export_group("Controls")
 ## Distance from the target, in meters.
 @export var min_distance: float = 5.0
@@ -40,7 +43,12 @@ var is_dragging: bool = false
 ## the starting distance.
 var lift: float = 0.0
 
+var _room: Vector2 = Vector2.ZERO
 var _focus: Vector3
+## A place to show instead of the target, and how much of it, from 0 to 1.
+var _framed: Vector3
+var _is_framing: bool = false
+var _framing: float = 0.0
 var _start_distance: float
 # What the controls ask for, and what is shown now. Angles in radians.
 var _wanted_turn: float = 0.0
@@ -64,6 +72,24 @@ func _ready() -> void:
 	_place()
 
 
+## Tells the camera how big the room is, in meters.
+func fit_room(room: Vector2) -> void:
+	_room = room
+	_focus = _clamp_to_area(target.global_position)
+	_place()
+
+
+## Moves smoothly to show a place from far enough. The angle stays.
+func frame(place: Vector3) -> void:
+	_framed = place
+	_is_framing = true
+
+
+## Goes back to where the camera was.
+func stop_framing() -> void:
+	_is_framing = false
+
+
 func _process(delta: float) -> void:
 	if controls_enabled:
 		_wanted_turn += Input.get_axis(&"camera_rotate_left", &"camera_rotate_right") \
@@ -77,7 +103,8 @@ func _process(delta: float) -> void:
 	var weight: float = 1.0 - exp(-follow_speed * delta)
 	_focus = _focus.lerp(
 			_clamp_to_area(target.get_global_transform_interpolated().origin), weight)
-	v_offset = lerpf(v_offset, -lift * _distance / _start_distance, weight)
+	_framing = lerpf(_framing, 1.0 if _is_framing else 0.0, weight)
+	v_offset = lerpf(v_offset, -lift * _shown_distance() / _start_distance, weight)
 	_place()
 
 
@@ -115,14 +142,21 @@ func _zoom(factor: float) -> void:
 
 
 func _place() -> void:
-	var pivot: Vector3 = _focus + Vector3.UP * look_height
-	var arm: Vector3 = Vector3(0.0, sin(_tilt), cos(_tilt)) * _distance
+	var pivot: Vector3 = _focus.lerp(_framed, _framing) + Vector3.UP * look_height
+	var arm: Vector3 = Vector3(0.0, sin(_tilt), cos(_tilt)) * _shown_distance()
 	look_at_from_position(pivot + arm.rotated(Vector3.UP, _turn), pivot)
+
+
+## A framed place is never closer than at the start.
+func _shown_distance() -> float:
+	return lerpf(_distance, maxf(_distance, _start_distance), _framing)
 
 
 func _clamp_to_area(point: Vector3) -> Vector3:
 	var closeness: float = clampf(
 			inverse_lerp(_start_distance, min_distance, _distance), 0.0, 1.0)
-	var start: Vector2 = focus_area.position.lerp(close_focus_area.position, closeness)
-	var end: Vector2 = focus_area.end.lerp(close_focus_area.end, closeness)
-	return Vector3(clampf(point.x, start.x, end.x), point.y, clampf(point.z, start.y, end.y))
+	var half: Vector2 = _room * 0.5
+	var side: float = maxf(0.0, half.x - lerpf(side_margin, close_margin, closeness))
+	var back: float = maxf(0.0, half.y - lerpf(back_margin, close_margin, closeness))
+	var front: float = maxf(0.0, half.y - lerpf(front_margin, close_margin, closeness))
+	return Vector3(clampf(point.x, -side, side), point.y, clampf(point.z, -back, front))

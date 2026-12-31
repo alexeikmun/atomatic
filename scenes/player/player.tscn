@@ -94,13 +94,13 @@ surface_material_override/0 = ExtResource("6")
 
 [node name="HandLeft" type="MeshInstance3D" parent="Visual"]
 layers = 4
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.55, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.55, 0.08)
 mesh = SubResource("mesh_limb")
 surface_material_override/0 = ExtResource("3")
 
 [node name="HandRight" type="MeshInstance3D" parent="Visual"]
 layers = 4
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.55, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.55, 0.08)
 mesh = SubResource("mesh_limb")
 surface_material_override/0 = ExtResource("3")
 

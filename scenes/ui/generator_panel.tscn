@@ -16,6 +16,7 @@
 [node name="GeneratorPanel" instance=ExtResource("1")]
 custom_minimum_size = Vector2(548, 0)
 script = ExtResource("2")
+view_lift = 2.3
 locked_icon = ExtResource("10")
 unlocked_icon = ExtResource("11")
 
