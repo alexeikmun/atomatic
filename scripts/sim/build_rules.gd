@@ -72,13 +72,44 @@ static func find_place(
 	return null
 
 
+## Where the alien can stand and walk to every machine, closest to a point. All
+## positions are in meters.
+static func nearest_free_spot(
+		wanted: Vector2, machines: Array[Footprint], grid: FloorGrid, alien_radius: float
+) -> Vector2:
+	var is_blocked: bool = machines.any(func(machine: Footprint) -> bool:
+		return _touches(machine.area(), grid.to_cells(wanted), alien_radius / grid.cell_size))
+	if not is_blocked and _reaches_all(
+			Vector2i(grid.to_cells(wanted).floor()), machines, grid):
+		return wanted
+	var best: Vector2 = wanted
+	var best_distance: float = INF
+	for cell: Vector2i in _reachable(machines[0].access_cells()[0], machines, grid):
+		var spot: Vector2 = grid.to_meters(Vector2(cell) + Vector2(0.5, 0.5))
+		if spot.distance_to(wanted) < best_distance:
+			best = spot
+			best_distance = spot.distance_to(wanted)
+	return best
+
+
 static func _touches(area: Rect2i, point: Vector2, radius: float) -> bool:
 	var nearest: Vector2 = point.clamp(Vector2(area.position), Vector2(area.end))
 	return nearest.distance_to(point) < radius
 
 
-## Walks over free cells, never diagonally between two machines.
 static func _reaches_all(start: Vector2i, machines: Array[Footprint], grid: FloorGrid) -> bool:
+	var reached: Dictionary[Vector2i, bool] = _reachable(start, machines, grid)
+	for machine: Footprint in machines:
+		for cell: Vector2i in machine.access_cells():
+			if not reached.has(cell):
+				return false
+	return true
+
+
+## Walks over free cells, never diagonally between two machines.
+static func _reachable(
+		start: Vector2i, machines: Array[Footprint], grid: FloorGrid
+) -> Dictionary[Vector2i, bool]:
 	var closed: Dictionary[Vector2i, bool] = {}
 	for machine: Footprint in machines:
 		var area: Rect2i = machine.area()
@@ -94,8 +125,4 @@ static func _reaches_all(start: Vector2i, machines: Array[Footprint], grid: Floo
 			if grid.has_cell(next) and not closed.has(next) and not reached.has(next):
 				reached[next] = true
 				waiting.append(next)
-	for machine: Footprint in machines:
-		for cell: Vector2i in machine.access_cells():
-			if not reached.has(cell):
-				return false
-	return true
+	return reached

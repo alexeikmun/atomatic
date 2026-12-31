@@ -15,7 +15,7 @@ const _DEBUG_SPEED_SCENE: String = "res://scenes/debug/debug_speed.tscn"
 @onready var _build: BuildMode = %BuildMode
 @onready var _toolbar: BuildToolbar = %BuildToolbar
 @onready var _research: ResearchWindow = %ResearchWindow
-@onready var _toast: ResearchToast = %ResearchToast
+@onready var _toast: Toast = %Toast
 
 
 func _ready() -> void:
@@ -43,9 +43,25 @@ func _ready() -> void:
 	simulation.research.completed.connect(_on_research_completed)
 	_ship.machine_used.connect(_on_machine_used)
 	_ship.show_simulation(simulation)
+	_place_player(simulation)
 	simulation.leftovers_collected.connect(_on_leftovers_collected)
+	Game.save_problem_found.connect(_show_save_problem)
+	if not Game.load_problem.is_empty():
+		_show_save_problem(Game.load_problem)
 	if OS.is_debug_build():
 		_ui.add_child((load(_DEBUG_SPEED_SCENE) as PackedScene).instantiate())
+
+
+## A machine may stand where the alien starts.
+func _place_player(simulation: Simulation) -> void:
+	var start: Vector2 = Vector2(_player.position.x, _player.position.z)
+	var spot: Vector2 = BuildRules.nearest_free_spot(start, simulation.footprints(),
+			simulation.grid, simulation.config.layout.alien_radius)
+	_player.position = Vector3(spot.x, _player.position.y, spot.y)
+
+
+func _show_save_problem(text_key: StringName) -> void:
+	_toast.show_problem(null, tr(text_key))
 
 
 func _on_machine_used(machine: SimMachine) -> void:
@@ -82,7 +98,7 @@ func _on_research_toggled(is_open: bool) -> void:
 
 func _on_research_completed(node: ResearchNodeDef, level: int) -> void:
 	if not _research.visible:
-		_toast.show_completed(node, level)
+		_toast.show_done(node.icon, ResearchText.completed(node, level))
 
 
 ## Choosing something else puts back what was being placed.

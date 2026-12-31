@@ -1,10 +1,74 @@
 extends Node
-## Owns the running simulation and drives it from the frame loop.
+## Owns the running simulation, drives it from the frame loop and keeps it on
+## disk.
+
+## Something about saving went wrong. The text is a translation key.
+signal save_problem_found(text_key: StringName)
 
 const CONFIG: GameConfig = preload("res://data/game_config.tres")
+const SAVE_PATH: String = "user://save.json"
+const AUTOSAVE_SECONDS: float = 30.0
+## Plays with another save: godot --path . -- --save=user://other.json
+const _SAVE_ARGUMENT: String = "--save="
 
 var simulation: Simulation = Simulation.new(CONFIG, randi())
+## What went wrong while loading, or empty.
+var load_problem: StringName = &""
+
+var _save_file: SaveFile
+var _seconds_since_save: float = 0.0
+var _is_failing: bool = false
+
+
+func _ready() -> void:
+	# Tests and other scripts that run the tree must not touch the player's save.
+	if get_tree().get_script() == null:
+		start_saving(_chosen_path())
 
 
 func _process(delta: float) -> void:
 	simulation.advance(delta)
+	_seconds_since_save += delta
+	if _seconds_since_save >= AUTOSAVE_SECONDS:
+		save()
+
+
+## Closing the window ends here too.
+func _exit_tree() -> void:
+	save()
+
+
+## Continues the game in this file, if there is one, and keeps saving to it.
+func start_saving(path: String) -> void:
+	_save_file = SaveFile.new(path)
+	var state: Dictionary = _save_file.read()
+	if not state.is_empty():
+		simulation = Simulation.new(CONFIG, randi())
+		simulation.load_state(state)
+	match _save_file.read_result:
+		SaveFile.ReadResult.USED_BACKUP:
+			load_problem = &"SAVE_USED_BACKUP"
+		SaveFile.ReadResult.UNREADABLE:
+			load_problem = &"SAVE_UNREADABLE"
+		_:
+			load_problem = &""
+
+
+func save() -> void:
+	_seconds_since_save = 0.0
+	if _save_file == null:
+		return
+	var error: Error = _save_file.write(simulation.save_state())
+	if error != OK:
+		push_warning("Could not save the game: %s" % error_string(error))
+	# Said once, not every time it is tried again.
+	if error != OK and not _is_failing:
+		save_problem_found.emit(&"SAVE_FAILED")
+	_is_failing = error != OK
+
+
+func _chosen_path() -> String:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(_SAVE_ARGUMENT):
+			return argument.trim_prefix(_SAVE_ARGUMENT)
+	return SAVE_PATH

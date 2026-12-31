@@ -404,3 +404,12 @@ msgstr "Automatic"
 
 msgid "CRAFT_AUTOMATIC"
 msgstr "Crafts by itself."
+
+msgid "SAVE_FAILED"
+msgstr "Could not save. Is the disk full? It will try again soon."
+
+msgid "SAVE_USED_BACKUP"
+msgstr "The last save was damaged, so an older one was loaded."
+
+msgid "SAVE_UNREADABLE"
+msgstr "The saved game could not be read. It was kept aside and a new one started."

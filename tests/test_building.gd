@@ -224,6 +224,21 @@ func test_random_building_never_breaks_the_rules() -> void:
 	check(done > 60 and refused > 100, "covers enough: %d done, %d refused" % [done, refused])
 
 
+func test_the_alien_starts_where_it_can_walk() -> void:
+	var radius: float = CONFIG.layout.alien_radius
+	var simulation: Simulation = _rich_simulation()
+	check_equal(BuildRules.nearest_free_spot(ALIEN, simulation.footprints(), simulation.grid,
+			radius), ALIEN, "a free start is kept")
+	# A machine on the starting place, bought while the alien was elsewhere.
+	var cell: Vector2i = Vector2i(simulation.grid.to_cells(ALIEN).floor()) - Vector2i.ONE
+	check_equal(simulation.build(GENERATOR, cell, 0, Vector2(-5.5, 3.5)), Result.OK, "build")
+	var spot: Vector2 = BuildRules.nearest_free_spot(
+			ALIEN, simulation.footprints(), simulation.grid, radius)
+	check(spot.distance_to(ALIEN) > 0.1 and spot.distance_to(ALIEN) < 3.0, "moved to %s" % spot)
+	var machine: SimMachine = simulation.machines().back()
+	check_equal(simulation.check_move(machine, cell, 0, spot), Result.OK, "not inside the machine")
+
+
 ## Plenty of coins, and the Exchange Tube at the back wall of any room.
 func _rich_simulation(size: Vector2i = CONFIG.layout.grid_size) -> Simulation:
 	var config: GameConfig = editable_config()
