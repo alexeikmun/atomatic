@@ -127,18 +127,18 @@ mesh = SubResource("s6")
 surface_material_override/0 = ExtResource("5")
 
 [node name="Stand" type="MeshInstance3D" parent="Visual/Face"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, -0.34)
 mesh = SubResource("s7")
 surface_material_override/0 = ExtResource("4")
 
 [node name="Core" type="MeshInstance3D" parent="Visual/Face"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -0.34)
 mesh = SubResource("s8")
 surface_material_override/0 = ExtResource("7")
 
 [node name="Orbits" type="Node3D" parent="Visual/Face"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -0.34)
 
 [node name="Orbit1" type="Node3D" parent="Visual/Face/Orbits"]
 transform = Transform3D(0.9063, -0.4226, 0, 0.4226, 0.9063, 0, 0, 0, 1, 0, 0, 0)
@@ -168,12 +168,12 @@ surface_material_override/0 = ExtResource("7")
 
 [node name="Electron" parent="Visual/Face" instance=ExtResource("8")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -0.34)
 visible = false
 
 [node name="Outlet" parent="Visual/Face" instance=ExtResource("9")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -0.34)
 burst_radius = 0.8
 
 [node name="Lamp" type="MeshInstance3D" parent="Visual/Face"]
@@ -187,7 +187,7 @@ blocked_material = ExtResource("12")
 [node name="OutPort" parent="Visual/Face" instance=ExtResource("port")]
 unique_name_in_owner = true
 port_id = &"out"
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0.84, 1.92, -0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.97, 0.54)
 color = Color(1, 0.85, 0.25, 1)
 
 [node name="Badge" type="Label3D" parent="."]

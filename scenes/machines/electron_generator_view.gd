@@ -1,13 +1,14 @@
 class_name ElectronGeneratorView
 extends MachineView
 ## Shows stored electrons in a tube. New ones jump off the glowing core and drop
-## into it, unless a tube to another machine takes them. The orbits around the core
-## stop when it is full.
+## through the output into it, unless a tube to another machine takes them. The
+## orbits around the core stop when it is full.
 
 const _TURN_SPEED: float = 1.6
 const _RISE_SECONDS: float = 0.28
 const _FALL_SECONDS: float = 0.42
-const _HOP_TOP: Vector3 = Vector3(0.0, 2.75, 0.3)
+## Above the output, which is right over the tube.
+const _HOP_TOP: Vector3 = Vector3(0.0, 2.75, 0.54)
 ## Low enough that the electron always sinks into what is already stored.
 const _HOP_END: Vector3 = Vector3(0.0, 0.62, 0.46)
 const _ELECTRON_RADIUS: float = 0.21
