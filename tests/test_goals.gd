@@ -81,7 +81,7 @@ func test_the_first_goals_lead_outside_and_back() -> void:
 	check_equal(simulation.goals.current().id, &"load_proton", "a neutron is no proton")
 	simulation.deposit(bay, &"proton")
 	check_equal(simulation.goals.current().id, &"sell_proton", "fifth, which needs his visit")
-	run_seconds(simulation, 20.0)
+	run_seconds(simulation, 30.0)
 	check_equal(simulation.goals.current().id, &"place_generator", "then the old goals")
 
 

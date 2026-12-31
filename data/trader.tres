@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 visit_interval = 90.0
-docked_seconds = 10.0
+docked_seconds = 30.0
 first_visit_delay = 10.0
 warning_seconds = 10.0
 offer_chance = 0.25

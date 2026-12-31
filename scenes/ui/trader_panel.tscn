@@ -61,7 +61,7 @@ stretch_mode = 5
 [node name="VisitTitle" type="Label" parent="Body/Columns/Right/Visit/Row"]
 custom_minimum_size = Vector2(60, 0)
 size_flags_horizontal = 3
-text = "VISIT_LEAVES"
+text = "VISIT_WAITS"
 theme_type_variation = &"SmallLabel"
 autowrap_mode = 3
 

@@ -617,8 +617,8 @@ msgstr "{minutes}:{seconds}"
 msgid "VISIT_NEXT"
 msgstr "Next visit in"
 
-msgid "VISIT_LEAVES"
-msgstr "Leaves in"
+msgid "VISIT_WAITS"
+msgstr "He waits. Time left after closing"
 
 # {offer} is one of the first two texts.
 msgid "OFFER_NONE"

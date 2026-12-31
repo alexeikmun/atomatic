@@ -17,7 +17,7 @@ func test_he_pays_for_everything_in_the_bay() -> void:
 	check_equal(simulation.deposit(bay, &"neutron", -1, 3), 3, "and three neutrons")
 	check_number(simulation.trader.load_value(), "1e2", "what the panel says")
 	check(simulation.wallet.coins.is_zero(), "no coins yet")
-	run_seconds(simulation, 9.95)
+	run_seconds(simulation, 29.95)
 	check(simulation.wallet.coins.is_zero() and bay.storage.total() == 10, "not before he leaves")
 	run_steps(simulation, 1)
 	check_number(simulation.wallet.coins, "1e2", "10 coins each")
@@ -65,7 +65,7 @@ func test_he_takes_nothing_while_away() -> void:
 	simulation.deposit_did_not_fit.connect(func(_machine: SimMachine, _count: int) -> void:
 		check(false, "nothing to say about space"))
 	simulation.inventory.add(&"proton", 5)
-	for seconds: float in [0.0, 5.0, 20.0]:
+	for seconds: float in [0.0, 5.0, 40.0]:
 		run_seconds(simulation, seconds)
 		check(not simulation.trader.is_docked(), "away")
 		check_equal(simulation.deposit(bay, &"proton") + simulation.deposit_all(bay), 0, "closed")
@@ -73,14 +73,14 @@ func test_he_takes_nothing_while_away() -> void:
 	check(simulation.wallet.total_earned.is_zero(), "nothing sold by itself")
 
 
-func test_every_90_seconds_for_10() -> void:
+func test_every_90_seconds_for_30() -> void:
 	var simulation: Simulation = _new_trade()
 	var times: Array[int] = []
 	simulation.trader.arrived.connect(func() -> void: times.append(simulation.tick_count))
 	simulation.trader.left.connect(func(_sale: TraderSale) -> void: times.append(simulation.tick_count))
 	simulation.inventory.add(&"proton", 1)
-	run_seconds(simulation, 205.0)
-	check_equal(times, [201, 401, 2001, 2201, 3801, 4001] as Array[int], "in steps of 1/20 s")
+	run_seconds(simulation, 225.0)
+	check_equal(times, [201, 801, 2001, 2601, 3801, 4401] as Array[int], "in steps of 1/20 s")
 
 
 func test_an_empty_visit() -> void:
@@ -89,11 +89,11 @@ func test_an_empty_visit() -> void:
 	dock_trader(simulation)
 	bay.storage.add(&"proton", 1)
 	simulation.take_back(bay, &"proton")
-	run_seconds(simulation, 10.0)
+	run_seconds(simulation, 30.0)
 	check_equal(_sales.size(), 1, "he came anyway")
 	check(_sales[0].total() == 0 and _sales[0].earned.is_zero(), "and paid nothing")
 	check(simulation.wallet.total_earned.is_zero(), "no coins")
-	check_equal(simulation.trader.seconds_left(), 80.0, "he comes back")
+	check_equal(simulation.trader.seconds_left(), 60.0, "he comes back")
 
 
 func test_deposits_while_docked() -> void:
@@ -106,8 +106,29 @@ func test_deposits_while_docked() -> void:
 	check_equal(simulation.trader.phase, Phase.DOCKED, "he is here")
 	check_equal(simulation.deposit_all(bay), 8, "still time")
 	check_equal(simulation.take_back(bay, &"proton", -1, 2), 2, "also to change your mind")
-	run_seconds(simulation, 5.0)
+	run_seconds(simulation, 25.0)
 	check_number(simulation.wallet.coins, "7e1", "he pays for what is there when he leaves")
+
+
+func test_he_waits_while_the_player_trades() -> void:
+	var simulation: Simulation = _new_trade()
+	var trader: TraderSim = simulation.trader
+	trader.is_waiting = true
+	simulation.inventory.add(&"proton", 6)
+	run_seconds(simulation, 10.1)
+	check(trader.is_docked(), "only his departure waits, not his arrival")
+	run_seconds(simulation, 3.0)
+	var left: float = trader.seconds_left()
+	run_seconds(simulation, 300.0)
+	check(trader.is_docked() and trader.seconds_left() == left, "he waits for minutes")
+	check_equal(simulation.deposit_all(bay_of(simulation)), 6, "and still trades")
+	check(not _reload(simulation).trader.is_waiting, "a loaded game has no panel open")
+	trader.is_waiting = false
+	run_seconds(simulation, left - 0.05)
+	check(trader.is_docked(), "the rest of his time is left")
+	run_steps(simulation, 1)
+	check(not trader.is_docked(), "then he leaves")
+	check_number(simulation.wallet.coins, "6e1", "and pays")
 
 
 func test_offers_are_known_one_visit_ahead() -> void:
@@ -141,17 +162,17 @@ func test_an_offer_doubles_only_its_item() -> void:
 		var trader: TraderSim = simulation.trader
 		var bay: LoadingBaySim = bay_of(simulation)
 		dock_trader(simulation)
-		run_seconds(simulation, 10.0)
+		run_seconds(simulation, 30.0)
 		trader.next_offer = CONFIG.find_item(item_id)
 		check_equal(trader.nearest_offer().id, item_id, "%s: announced" % item_id)
-		run_seconds(simulation, 80.0)
+		run_seconds(simulation, 60.0)
 		trader.next_offer = null
 		check_equal(trader.nearest_offer().id, item_id, "%s: now" % item_id)
 		bay.storage.add(&"proton", 4)
 		bay.storage.add(&"neutron", 5)
 		var expected: String = "1.3e2" if item_id == &"proton" else "1.4e2"
 		check_number(trader.load_value(), expected, "%s: what the panel says" % item_id)
-		run_seconds(simulation, 10.0)
+		run_seconds(simulation, 30.0)
 		check_number(simulation.wallet.total_earned, expected, "%s: paid" % item_id)
 		check_equal(_sales.back().offer.id, item_id, "and said so")
 
@@ -192,12 +213,12 @@ func test_frequent_route() -> void:
 		var simulation: Simulation = _new_trade()
 		var trader: TraderSim = simulation.trader
 		dock_trader(simulation)
-		run_seconds(simulation, 10.0)
+		run_seconds(simulation, 30.0)
 		learn(simulation, ROUTE, level)
-		check_equal(trader.seconds_left(), 80.0, "level %d: this countdown stays" % level)
-		run_seconds(simulation, 80.0)
+		check_equal(trader.seconds_left(), 60.0, "level %d: this countdown stays" % level)
+		run_seconds(simulation, 60.0)
 		var arrival: int = simulation.tick_count
-		run_seconds(simulation, 10.0)
+		run_seconds(simulation, 30.0)
 		run_seconds(simulation, trader.seconds_left())
 		check_equal(trader.phase, Phase.DOCKED, "level %d" % level)
 		check_equal((simulation.tick_count - arrival) / 20.0, 90.0 - 10.0 * level,
@@ -251,7 +272,7 @@ func test_old_and_damaged_saves() -> void:
 	restored.inventory.add(&"proton", 1)
 	run_seconds(restored, 12.0)
 	restored.deposit_all(bay_of(restored))
-	run_seconds(restored, 10.0)
+	run_seconds(restored, 30.0)
 	check_number(restored.wallet.total_earned, "1e1", "and then he comes")
 	dock_trader(simulation)
 	bay_of(simulation).storage.add(&"proton", 3)

@@ -24,6 +24,8 @@ var current_offer: ItemDef = null
 ## The same for his next visit. Known one full visit ahead.
 var next_offer: ItemDef = null
 var visit_count: int = 0
+## While the player trades with him, he does not leave. Not saved.
+var is_waiting: bool = false
 
 var _config: GameConfig
 var _inventory: Inventory
@@ -52,6 +54,8 @@ func _init(
 func tick() -> void:
 	if phase == Phase.NOT_STARTED:
 		_start_if_needed()
+		return
+	if is_docked() and is_waiting:
 		return
 	_ticks_left -= 1
 	if _ticks_left > 0:

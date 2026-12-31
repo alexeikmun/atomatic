@@ -19,6 +19,7 @@ var _refusal: String = ""
 func _ready() -> void:
 	super()
 	_load.items_taken.connect(items_taken.emit)
+	visibility_changed.connect(_update_waiting)
 	_load.all_deposited.connect(_on_all_deposited)
 
 
@@ -99,6 +100,12 @@ func _refresh_status() -> void:
 		_status.show_status(tr(&"BAY_FULL"), true)
 	else:
 		_status.show_status(tr(&"BAY_FREE").format({"count": free}), false)
+
+
+## He waits as long as the panel is open.
+func _update_waiting() -> void:
+	if _trader != null:
+		_trader.is_waiting = visible
 
 
 func _refresh_visit() -> void:
