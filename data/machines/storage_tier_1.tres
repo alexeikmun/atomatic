@@ -8,12 +8,10 @@
 script = ExtResource("port")
 id = &"in"
 is_input = true
-max_tubes = 3
 
 [sub_resource type="Resource" id="port_out"]
 script = ExtResource("port")
 id = &"out"
-max_tubes = 3
 
 [resource]
 script = ExtResource("1")

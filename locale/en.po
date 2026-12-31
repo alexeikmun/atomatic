@@ -295,10 +295,10 @@ msgid "TUBE_WRONG_ITEM"
 msgstr "It does not take these items"
 
 msgid "TUBE_OUTPUT_FULL"
-msgstr "This output has no room for another tube"
+msgstr "This output already has a tube"
 
 msgid "TUBE_INPUT_FULL"
-msgstr "This input has no room for another tube"
+msgstr "This input already has a tube"
 
 msgid "TUBE_LOOP"
 msgstr "Splitters cannot send items in a circle"

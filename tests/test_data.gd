@@ -80,7 +80,6 @@ func test_every_port_is_in_the_data_and_in_a_scene() -> void:
 					"%s: %s has the right shape" % [definition.id, port.port_id])
 		for port_def: PortDef in definition.ports:
 			check_equal(shown.count(port_def.id), 1, "%s: %s is there" % [definition.id, port_def.id])
-			check(port_def.max_tubes > 0, "%s: %s takes tubes" % [definition.id, port_def.id])
 			for item: ItemDef in port_def.items:
 				check(item == CONFIG.find_item(item.id), "%s uses the listed item" % port_def.id)
 		view.free()

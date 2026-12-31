@@ -28,14 +28,12 @@ script = ExtResource("port")
 id = &"up_in"
 is_input = true
 items = Array[ExtResource("item")]([ExtResource("91_up")])
-max_tubes = 3
 
 [sub_resource type="Resource" id="port_down_in"]
 script = ExtResource("port")
 id = &"down_in"
 is_input = true
 items = Array[ExtResource("item")]([ExtResource("92_down")])
-max_tubes = 3
 
 [sub_resource type="Resource" id="port_out"]
 script = ExtResource("port")

@@ -1,6 +1,6 @@
 class_name PortDef
 extends Resource
-## Where tubes can be connected to a machine.
+## Where a tube can be connected to a machine. Each port has room for one.
 
 ## Stable ID used by save files. Never change it once released.
 @export var id: StringName
@@ -8,7 +8,6 @@ extends Resource
 @export var is_input: bool = false
 ## What passes through it. Empty for anything.
 @export var items: Array[ItemDef] = []
-@export var max_tubes: int = 1
 
 
 func accepts(item_id: StringName) -> bool:

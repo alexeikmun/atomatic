@@ -97,18 +97,41 @@ func test_either_end_can_be_first() -> void:
 		return goal.id == &"connect_tube")[0]), "and the goal is done")
 
 
-func test_port_limits() -> void:
-	var simulation: Simulation = _simulation_with_boxes(4)
+func test_one_tube_for_each_port() -> void:
+	var simulation: Simulation = _simulation_with_boxes(3)
 	var network: LinkNetwork = simulation.network
 	var box: StorageSim = _box(simulation, 1)
-	for i: int in 3:
-		check(network.add(_box(simulation, i + 2), &"out", box, &"in") != null, "input: %d" % (i + 1))
-	check_equal(network.check(assembler_of(simulation), &"out", box, &"in"), Result.INPUT_FULL,
-			"an input takes three")
+	var generator: GeneratorSim = generator_of(simulation)
+	check(network.add(generator, &"up_out", box, &"in") != null, "the first tube")
+	check_equal(network.check(generator, &"down_out", box, &"in"), Result.INPUT_FULL,
+			"an input takes one")
+	check(network.add(generator, &"down_out", box, &"in") == null, "no second one")
 	check_equal(network.check_port(box, &"in"), Result.INPUT_FULL, "it cannot start there either")
-	for i: int in 3:
-		check(network.add(box, &"out", _box(simulation, i + 2), &"in") != null, "output: %d" % (i + 1))
-	check_equal(network.check_port(box, &"out"), Result.OUTPUT_FULL, "a storage sends to three")
+	check(network.add(box, &"out", _box(simulation, 2), &"in") != null, "its output is still free")
+	check_equal(network.check(box, &"out", _box(simulation, 3), &"in"), Result.OUTPUT_FULL,
+			"an output has one too")
+	check(network.remove(network.links()[0]), "removed")
+	check(network.add(generator, &"down_out", box, &"in") != null, "now the other one can")
+
+
+## Ports could have several tubes before.
+func test_extra_tubes_from_older_saves() -> void:
+	var simulation: Simulation = _simulation_with_boxes(1)
+	var box: StorageSim = _box(simulation, 1)
+	var down: Dictionary = {"from": "quark_generator_1", "from_port": "down_out",
+			"to": "box_1", "to_port": "in", "inside": [{"item": "quark_down", "ticks": 5}]}
+	var up: Dictionary = {"from": "quark_generator_1", "from_port": "up_out",
+			"to": "box_1", "to_port": "in", "inside": [
+				{"item": "quark_up", "ticks": 5}, {"item": "quark_up", "ticks": 15}]}
+	simulation.network.load_state([down, up], simulation.machines())
+	var links: Array[LinkSim] = simulation.network.links()
+	check_equal(links.size(), 1, "one is left")
+	check_equal(links[0].from_port.id, &"down_out", "the first")
+	check_equal(links[0].item_ids(), [DOWN] as Array[StringName], "with its item")
+	check_equal(box.contents.count(UP), 2, "the items of the other one arrived")
+	check_equal(simulation.network.check_port(generator_of(simulation), &"up_out"), Result.OK,
+			"its output is free again")
+	check_equal(_reload(simulation).network.links().size(), 1, "the same after saving again")
 
 
 func test_connected_output_cannot_be_taken() -> void:
@@ -189,27 +212,7 @@ func test_blocked_tubes_wait() -> void:
 	check(not link.is_blocked, "and it moves again")
 
 
-func test_tubes_share_an_input_fairly() -> void:
-	var simulation: Simulation = _simulation_with_boxes(3)
-	var assembler: AssemblerSim = assembler_of(simulation)
-	var given: Array[int] = [0, 0, 0]
-	for i: int in 3:
-		_box(simulation, i + 1).contents.add(UP, 500)
-		simulation.network.add(_box(simulation, i + 1), &"out", assembler, &"up_in")
-	var most: int = 0
-	for turn: int in 900:
-		_tick(simulation, 1)
-		most = maxi(most, assembler.inputs.count(UP))
-		# The same rhythm as the tubes, which would favor one of them.
-		if turn % 6 == 0:
-			assembler.inputs.remove(UP, 1)
-	for i: int in 3:
-		given[i] = 500 - _box(simulation, i + 1).contents.count(UP)
-	check(given.min() >= 40 and given.max() - given.min() <= 2, "the same from each: %s" % [given])
-	check_equal(most, 20, "never more than fits")
-
-
-func test_a_storage_feeds_both_inputs() -> void:
+func test_a_storage_only_sends_what_the_other_end_takes() -> void:
 	var simulation: Simulation = _simulation_with_boxes(1)
 	var box: StorageSim = _box(simulation, 1)
 	var assembler: AssemblerSim = assembler_of(simulation)
@@ -217,31 +220,13 @@ func test_a_storage_feeds_both_inputs() -> void:
 	box.contents.add(ELECTRON, 9)
 	box.contents.add(UP, 30)
 	var up: LinkSim = simulation.network.add(box, &"out", assembler, &"up_in")
-	var down: LinkSim = simulation.network.add(assembler, &"down_in", box, &"out")
-	check(up != null and down != null, "two tubes from one output")
-	_tick(simulation, 100)
-	check_equal(assembler.inputs.count(UP), assembler.inputs.count(DOWN), "both at the same pace")
-	check(assembler.inputs.count(UP) > 5, "and they arrive")
-	_tick(simulation, 600)
+	_tick(simulation, 700)
 	check_equal(assembler.inputs.count(UP), 20, "up is full")
-	check_equal(assembler.inputs.count(DOWN), 20, "down is full")
-	check_equal(box.contents.count(ELECTRON), 9, "nothing the other end does not take")
-	for link: LinkSim in [up, down]:
-		check(not link.item_ids().has(ELECTRON), "nor inside a tube")
+	check_equal(box.contents.count(DOWN), 30, "down stays")
+	check_equal(box.contents.count(ELECTRON), 9, "and so do the electrons")
+	check(not up.item_ids().has(ELECTRON) and not up.item_ids().has(DOWN), "nor inside the tube")
 	check_equal(simulation.move_between(box.contents, 0, simulation.inventory, 2), 2,
 			"still usable by hand")
-
-
-func test_a_storage_shares_its_last_items() -> void:
-	var simulation: Simulation = _simulation_with_boxes(4)
-	for i: int in 3:
-		simulation.network.add(_box(simulation, 1), &"out", _box(simulation, i + 2), &"in")
-	for i: int in 30:
-		_box(simulation, 1).contents.add(PROTON)
-		_tick(simulation, 20)
-	_tick(simulation, 60)
-	for i: int in 3:
-		check_equal(_box(simulation, i + 2).contents.count(PROTON), 10, "tube %d" % (i + 1))
 
 
 ## What does not fit must not stop what does.
@@ -349,23 +334,20 @@ func test_changing_the_recipe_while_connected() -> void:
 	check_equal(assembler.tray.count(NEUTRON), 0, "also when changing back")
 
 
-## 2 generators > assembler > storage for 10 minutes.
+## Generator > assembler > storage for 10 minutes.
 func test_a_full_chain_accounts_for_every_quark() -> void:
 	var simulation: Simulation = _simulation_with_boxes(1)
 	simulation.wallet.earn(BigNumber.from_float(5000.0))
-	simulation.build(GENERATOR, Vector2i(1, 5), 0, ALIEN)
+	var generator: GeneratorSim = generator_of(simulation)
 	var assembler: AssemblerSim = assembler_of(simulation)
 	var made: Dictionary[StringName, int] = {UP: 0, DOWN: 0}
 	var crafted: Array[int] = [0]
-	for i: int in 2:
-		var generator: GeneratorSim = simulation.find_machine(
-				StringName("quark_generator_%d" % (i + 1))) as GeneratorSim
-		generator.quark_spawned.connect(func(id: StringName, count: int) -> void: made[id] += count)
-		simulation.network.add(generator, &"up_out", assembler, &"up_in")
-		simulation.network.add(generator, &"down_out", assembler, &"down_in")
+	generator.quark_spawned.connect(func(id: StringName, count: int) -> void: made[id] += count)
+	simulation.network.add(generator, &"up_out", assembler, &"up_in")
+	simulation.network.add(generator, &"down_out", assembler, &"down_in")
 	simulation.network.add(assembler, &"out", _box(simulation, 1), &"in")
 	assembler.craft_finished.connect(func(_id: StringName, count: int) -> void: crafted[0] += count)
-	check_equal(simulation.network.links().size(), 5, "five tubes")
+	check_equal(simulation.network.links().size(), 3, "three tubes")
 	var mistakes: int = 0
 	for second: int in 600:
 		run_steps(simulation, 20)
@@ -418,7 +400,7 @@ func test_tubes_from_older_saves() -> void:
 	simulation.goals.load_state({})
 	simulation.network.load_state([up, protons, neutrons, closed], simulation.machines())
 	var links: Array[LinkSim] = simulation.network.links()
-	check_equal(links.size(), 3, "the closed one is gone")
+	check_equal(links.size(), 2, "the closed one is gone, and one carries both nucleons")
 	check_equal(links[0].item_ids(), [UP, UP] as Array[StringName], "with its items")
 	check_equal(links[1].from_port.id, &"out", "at the right port")
 	check_equal(assembler_of(simulation).inputs.count(DOWN), 2, "what was in it arrived")

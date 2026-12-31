@@ -75,7 +75,7 @@ func check_port(machine: SimMachine, port_id: StringName) -> Result:
 	var port: PortDef = _port(machine, port_id)
 	if port == null:
 		return Result.NO_PORT
-	if links_at(machine, port).size() >= port.max_tubes:
+	if not links_at(machine, port).is_empty():
 		return Result.INPUT_FULL if port.is_input else Result.OUTPUT_FULL
 	return Result.OK
 
@@ -260,8 +260,8 @@ func save_state() -> Array[Dictionary]:
 	return data
 
 
-## Call it after the machines and the inventory were loaded. Older saves may have
-## more tubes at a port than new ones can get; they stay.
+## Call it after the machines and the inventory were loaded. In older saves, ports
+## could have several tubes. Only the first stays, and the others are emptied.
 func load_state(data: Array[Dictionary], machines: Array[SimMachine]) -> void:
 	for entry: Dictionary in data:
 		var from: SimMachine = _find(machines, SaveReader.get_text(entry, "from"))
@@ -276,14 +276,16 @@ func load_state(data: Array[Dictionary], machines: Array[SimMachine]) -> void:
 		var link: LinkSim = LinkSim.new(from, from_port, to, to_port, _config)
 		link.load_state(entry)
 		_turn = maxi(_turn, maxi(link.delivery_turn, link.send_turn))
-		if not SaveReader.get_bool(entry, "closed") or not _empty_closed(link):
+		var is_extra: bool = SaveReader.get_bool(entry, "closed") \
+				or not links_at(from, from_port).is_empty() or not links_at(to, to_port).is_empty()
+		if not is_extra or not _empty_out(link):
 			_links.append(link)
 	_update_routes()
 
 
-## Tubes removed in older versions stayed until they were empty. False if
-## something in it still has no place, and then it stays as a normal tube.
-func _empty_closed(link: LinkSim) -> bool:
+## For tubes in older saves that are not allowed any more, or that were waiting to
+## be empty. False if something in it has no place, and then it stays as it is.
+func _empty_out(link: LinkSim) -> bool:
 	var items: Array[StringName] = link.item_ids()
 	var left: int = ItemContainer.hand_out(items, _places_for(link)).count(-1)
 	link.keep_last(left)
