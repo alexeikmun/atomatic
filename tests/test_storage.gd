@@ -3,13 +3,13 @@ extends TestCase
 
 const STORAGE: StringName = &"storage_tier_1"
 const ELECTRONS: StringName = &"electron_generator"
+const LOGISTICS: StringName = &"quark_tubes"
 
 
 func test_research_comes_in_order() -> void:
 	var simulation: Simulation = _rich_simulation()
 	simulation.research.load_state({})
-	for step: Array in [[GENERATOR, ASSEMBLER], [ASSEMBLER, ELECTRONS],
-			[ELECTRONS, STORAGE]]:
+	for step: Array in [[GENERATOR, ASSEMBLER], [ASSEMBLER, ELECTRONS], [LOGISTICS, STORAGE]]:
 		check_equal(simulation.research.check(step[1]), ResearchSim.Result.LOCKED,
 				"%s waits for %s" % [step[1], step[0]])
 		_research(simulation, step[0])
@@ -37,7 +37,7 @@ func test_the_menu_only_shows_what_is_researched() -> void:
 	check_equal(_visible_ids(simulation), expected, "a new game hints at the first one")
 	learn(simulation, GENERATOR, 1)
 	check_equal(_visible_ids(simulation), expected, "still alone")
-	for machine_id: StringName in [ASSEMBLER, ELECTRONS, STORAGE]:
+	for machine_id: StringName in [ASSEMBLER, ELECTRONS]:
 		learn(simulation, machine_id, 1)
 		expected.append(machine_id)
 		check_equal(_visible_ids(simulation), expected, "with %s" % machine_id)
@@ -127,9 +127,39 @@ func test_old_saves_keep_what_they_have() -> void:
 	check_equal(simulation.research.level_of(&"quark_flow"), 0, "no free upgrades")
 
 
-func _visible_ids(simulation: Simulation) -> Array[StringName]:
+## The box is next to the tubes, and comes after them.
+func test_the_box_is_in_logistics() -> void:
+	var simulation: Simulation = Simulation.new(CONFIG, SEED)
+	check(not simulation.is_category_unlocked(&"logistics"), "hidden in a new game")
+	learn(simulation, LOGISTICS, 1)
+	check(simulation.is_category_unlocked(&"logistics"), "there with the tubes")
+	check(_visible_ids(simulation, &"logistics").is_empty(), "but without the box")
+	learn(simulation, STORAGE, 1)
+	check_equal(_visible_ids(simulation, &"logistics"), [STORAGE] as Array[StringName], "now with it")
+	check(not _visible_ids(simulation).has(STORAGE), "and not in facilities")
+
+
+## The box did not always need Logistics. Whoever has it can still build it, but
+## gets no free tubes.
+func test_a_box_from_older_saves() -> void:
+	var simulation: Simulation = _with_storage()
+	check_equal(simulation.research.level_of(LOGISTICS), 0, "no logistics")
+	check(not simulation.tubes_unlocked, "no tubes")
+	check(simulation.is_category_unlocked(&"logistics"), "the category is there")
+	var place: Footprint = BuildRules.find_place(
+			definition_of(CONFIG, STORAGE), simulation.footprints(), simulation.grid)
+	check_equal(simulation.build(STORAGE, place.cell, place.turns, BuildRules.NO_ALIEN),
+			BuildRules.Result.OK, "one more")
+	simulation.research.load_state({"active": String(STORAGE), "ticks_left": 20})
+	run_seconds(simulation, 1.0)
+	check_equal(simulation.research.level_of(STORAGE), 1, "one in progress finishes")
+
+
+func _visible_ids(
+		simulation: Simulation, category_id: StringName = &"facilities"
+) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	for offer: ShopOfferDef in simulation.visible_offers(&"facilities"):
+	for offer: ShopOfferDef in simulation.visible_offers(category_id):
 		ids.append(offer.machine.id)
 	return ids
 

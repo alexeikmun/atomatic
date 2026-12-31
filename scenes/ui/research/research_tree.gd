@@ -9,7 +9,7 @@ signal start_requested(node: ResearchNodeDef)
 signal node_hovered(node: ResearchNodeDef)
 
 ## Distance from one column or row to the next.
-const _STEP: Vector2 = Vector2(300.0, 184.0)
+const _STEP: Vector2 = Vector2(300.0, 176.0)
 ## Tubes that leave the same node start this far apart.
 const _PORT_GAP: float = 30.0
 

@@ -22,6 +22,6 @@ id = &"storage_tier_1"
 name_key = &"MACHINE_STORAGE_TIER_1"
 icon = ExtResource("icon")
 description_key = &"MACHINE_STORAGE_TIER_1_INFO"
-category_id = &"facilities"
+category_id = &"logistics"
 needed_research = &"storage_tier_1"
 ports = Array[ExtResource("port")]([SubResource("port_in"), SubResource("port_out")])

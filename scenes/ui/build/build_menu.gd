@@ -17,6 +17,8 @@ const _HOTKEY_COUNT: int = 9
 
 var _simulation: Simulation
 var _category: BuildCategoryDef
+## Whether the open menu has the card for tubes.
+var _has_tube: bool = false
 var _button: Control
 ## The bar the button is on.
 var _bar: Control
@@ -61,7 +63,8 @@ func open(category: BuildCategoryDef, button: Control, bar: Control) -> void:
 	_bar = bar
 	_icon.texture = category.icon
 	_title.text = category.name_key
-	if _simulation.config.tube.category_id == category.id:
+	_has_tube = _offers_tube()
+	if _has_tube:
 		_add_tube_card()
 	for offer: ShopOfferDef in _simulation.visible_offers(category.id):
 		var card: BuildCard = _add_card()
@@ -114,13 +117,18 @@ func refresh() -> void:
 	var offers: Array[ShopOfferDef] = _simulation.visible_offers(_category.id)
 	var unlocked: int = offers.filter(func(offer: ShopOfferDef) -> bool:
 		return _simulation.is_unlocked(offer.machine)).size()
-	if unlocked != _cards.filter(func(card: BuildCard) -> bool: return card.offer != null).size():
+	if _has_tube != _offers_tube() or unlocked != _cards.filter(
+			func(card: BuildCard) -> bool: return card.offer != null).size():
 		open(_category, _button, _bar)
 		return
 	for card: BuildCard in _cards:
 		card.refresh()
 	if _hovered != null and _hovered.offer != null:
 		_details.show_missing(_simulation.shop.missing_coins(_hovered.offer))
+
+
+func _offers_tube() -> bool:
+	return _simulation.tubes_unlocked and _simulation.config.tube.category_id == _category.id
 
 
 func _add_tube_card() -> void:

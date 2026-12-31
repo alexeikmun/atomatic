@@ -36,13 +36,12 @@ func test_logistics_unlocks_tubes() -> void:
 	check_equal(restored.network.links().size(), 1, "with its tube")
 
 
-## Logistics did not always need Gluon Binding. Whoever has it keeps it.
+## Logistics is a main node: it needs nothing else. Whoever has it keeps it.
 func test_logistics_from_older_saves() -> void:
 	var simulation: Simulation = new_simulation()
 	simulation.wallet.earn(BigNumber.from_float(5000.0))
 	var coins: BigNumber = simulation.wallet.coins
 	simulation.research.load_state({"levels": {"quark_tubes": 1}})
-	check_equal(simulation.research.level_of(&"gluon_binding"), 0, "without gluon binding")
 	check(simulation.tubes_unlocked, "tubes stay unlocked")
 	check_equal(simulation.research.start(&"quark_tubes"), ResearchSim.Result.MAX_LEVEL,
 			"it cannot be bought again")
@@ -56,8 +55,9 @@ func test_logistics_from_older_saves() -> void:
 	check(restored.wallet.coins.is_equal(coins), "without paying again")
 	var fresh: Simulation = new_simulation()
 	fresh.wallet.earn(BigNumber.from_float(5000.0))
-	check_equal(fresh.research.start(&"quark_tubes"), ResearchSim.Result.LOCKED,
-			"new games need gluon binding")
+	fresh.research.load_state({})
+	check_equal(fresh.research.start(&"quark_tubes"), ResearchSim.Result.OK,
+			"a new game only needs the coins")
 
 
 func test_every_refusal() -> void:
@@ -490,6 +490,8 @@ func _simulation_with_boxes(
 		boxes.append({"machine": "storage_tier_1", "instance": "box_%d" % (i + 1),
 				"place": {}, "state": {}})
 	simulation.load_state({"machines": boxes})
+	learn(simulation, GENERATOR, 1)
+	learn(simulation, ASSEMBLER, 1)
 	return simulation
 
 

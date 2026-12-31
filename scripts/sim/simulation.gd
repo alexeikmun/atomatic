@@ -216,10 +216,11 @@ func visible_offers(category_id: StringName) -> Array[ShopOfferDef]:
 		return needed != null and needed.requirements.is_empty())
 
 
-## Whether the toolbar shows it. A category with machines is always there.
+## Whether the toolbar shows it. The one with the tubes comes with its research,
+## or with a machine in it that an older save already has.
 func is_category_unlocked(category_id: StringName) -> bool:
 	return tubes_unlocked or config.tube.category_id != category_id \
-			or not config.offers_in(category_id).is_empty()
+			or not visible_offers(category_id).is_empty()
 
 
 ## What build() would return right now. The alien's position is in meters from

@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://tidbkb8pu7wk"]
 
 [ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_tubes.svg" id="icon"]
 
@@ -11,10 +10,6 @@ kind = 9
 amount_per_level = 1
 label_key = &"EFFECT_TUBES"
 
-[sub_resource type="Resource" id="requirement_0"]
-script = ExtResource("2")
-node_id = &"gluon_binding"
-
 [resource]
 script = ExtResource("1")
 id = &"quark_tubes"
@@ -22,8 +17,7 @@ name_key = &"RESEARCH_LOGISTICS"
 description_key = &"RESEARCH_LOGISTICS_INFO"
 icon = ExtResource("icon")
 tab_id = &"subatomic"
-position = Vector2(3, 2)
+position = Vector2(0, 3.5)
 base_cost = 1000.0
 seconds = 60.0
 effects = Array[ExtResource("3")]([SubResource("effect_0")])
-requirements = Array[ExtResource("2")]([SubResource("requirement_0")])

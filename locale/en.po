@@ -443,7 +443,7 @@ msgid "RESEARCH_STORAGE_TIER_1"
 msgstr "Storage Tier 1"
 
 msgid "RESEARCH_STORAGE_TIER_1_INFO"
-msgstr "Unlocks a storage box in Facilities. It has 10 slots and holds anything."
+msgstr "Unlocks a storage box in Logistics. It has 10 slots and holds anything."
 
 # Labels of what a research changes. Keep them short.
 msgid "EFFECT_SPAWN_RATE"

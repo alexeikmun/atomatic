@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="requirement_0"]
 script = ExtResource("2")
-node_id = &"electron_generator"
+node_id = &"quark_tubes"
 
 [resource]
 script = ExtResource("1")
@@ -16,7 +16,7 @@ name_key = &"RESEARCH_STORAGE_TIER_1"
 description_key = &"RESEARCH_STORAGE_TIER_1_INFO"
 icon = ExtResource("icon")
 tab_id = &"subatomic"
-position = Vector2(3, 3)
+position = Vector2(1, 3.5)
 base_cost = 1200.0
 seconds = 60.0
 requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
