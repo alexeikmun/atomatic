@@ -11,6 +11,8 @@ var _checks: int = 0
 
 
 func _initialize() -> void:
+	# From then on, nodes that a test adds to the root are ready at once.
+	await process_frame
 	OS.add_logger(_errors)
 	TranslationServer.set_locale("en")
 	for file_name: String in DirAccess.get_files_at(TEST_DIR):

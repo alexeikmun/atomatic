@@ -54,6 +54,7 @@ func _ready() -> void:
 	_toolbar.menu_toggled.connect(_on_build_menu_toggled)
 	_toolbar.research_pressed.connect(_research.toggle)
 	_research.bind(simulation)
+	_research.coin_source = _coin_counter.coin_position
 	_research.toggled.connect(_on_research_toggled)
 	_research_moment.bind(simulation)
 	_indicator.bind(simulation)

@@ -97,12 +97,7 @@ func _show_needs(is_hidden: bool) -> void:
 	if is_hidden:
 		return
 	for requirement: ResearchRequirement in node.requirements:
-		var needed: ResearchNodeDef = _research.tree.find_node(requirement.node_id)
-		var key: StringName = &"RESEARCH_NEEDS_NODE" if needed.shows_levels() \
-				else &"RESEARCH_NEEDS_UNLOCK"
-		_add_need(tr(key).format({
-			"name": tr(needed.name_key), "level": requirement.level,
-		}), _research.is_met(requirement))
+		_add_need(ResearchText.requirement(requirement, _research), _research.is_met(requirement))
 
 
 ## What is missing for a locked one is already in the list above.
@@ -110,16 +105,8 @@ func _show_reason() -> void:
 	var result: ResearchSim.Result = _research.check(node.id)
 	_button.disabled = result != ResearchSim.Result.OK
 	_reason.text = ""
-	match result:
-		ResearchSim.Result.MAX_LEVEL:
-			_reason.text = tr(&"RESEARCH_COMPLETE")
-		ResearchSim.Result.NOT_ENOUGH_COINS:
-			_reason.text = tr(&"BUILD_MISSING_COINS").format({
-				"amount": NumberFormatter.format(_research.missing_coins(node))})
-		ResearchSim.Result.BUSY:
-			if _research.active != node:
-				_reason.text = tr(&"RESEARCH_BUSY").format(
-						{"name": tr(_research.active.name_key)})
+	if result != ResearchSim.Result.LOCKED and _research.active != node:
+		_reason.text = ResearchText.refusal(node, _research)
 	_reason.visible = not _reason.text.is_empty()
 
 

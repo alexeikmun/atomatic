@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/research/research_pill.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="2"]
+
+[node name="ResearchPill" type="Button"]
+custom_minimum_size = Vector2(100, 28)
+focus_mode = 0
+theme_type_variation = &"ResearchPill"
+script = ExtResource("1")
+
+[node name="Halo" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+show_behind_parent = true
+mouse_filter = 2
+theme_type_variation = &"ResearchHalo"
+
+[node name="Row" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Verb" type="Label" parent="Row"]
+unique_name_in_owner = true
+visible = false
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"
+text_overrun_behavior = 3
+
+[node name="Coin" parent="Row" instance=ExtResource("2")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+size_flags_vertical = 4
+
+[node name="Price" type="Label" parent="Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"ValueLabel"

@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/research/research_tab.tscn" id="11"]
 [ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="12"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/close.svg" id="13"]
+[ext_resource type="Script" path="res://scenes/ui/kit/coin_flights.gd" id="flights"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/coin_icon.tscn" id="coin"]
+[ext_resource type="AudioStream" path="res://scenes/ui/kit/denied.wav" id="denied"]
 
 [sub_resource type="StyleBoxFlat" id="inner"]
 bg_color = Color(0.106, 0.092, 0.212, 1)
@@ -151,3 +154,17 @@ icon = ExtResource("13")
 icon_alignment = 1
 script = ExtResource("12")
 is_squashy = true
+
+[node name="CoinFlights" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("flights")
+coin_scene = ExtResource("coin")
+
+[node name="Denied" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("denied")
+volume_db = -8.0

@@ -8,6 +8,8 @@ const _SQUASH_SCALE: Vector2 = Vector2(1.04, 0.88)
 const _RELEASE_SECONDS: float = 0.18
 const _BUMP_SCALE: float = 1.12
 const _BUMP_SECONDS: float = 0.16
+const _SHAKE: Array[float] = [5.0, -5.0, 3.5, -3.0, 1.5, 0.0]
+const _SHAKE_SECONDS: float = 0.045
 ## Scale and seconds.
 const _BOUNCE: Array[Array] = [[Vector2(1.14, 0.78), 0.08], [Vector2(0.92, 1.16), 0.12],
 		[Vector2(1.04, 0.95), 0.1], [Vector2.ONE, 0.12]]
@@ -45,6 +47,15 @@ static func bounce(control: Control) -> void:
 	for step: Array in _BOUNCE:
 		tween.tween_property(control, ^"offset_transform_scale", step[0], step[1]) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## A small "no": it trembles sideways.
+static func shake(control: Control) -> void:
+	control.offset_transform_enabled = true
+	var tween: Tween = control.create_tween()
+	for x: float in _SHAKE:
+		tween.tween_property(control, ^"offset_transform_position", Vector2(x, 0.0), _SHAKE_SECONDS) \
+				.set_trans(Tween.TRANS_SINE)
 
 
 ## A quick beat, for something that just received something.

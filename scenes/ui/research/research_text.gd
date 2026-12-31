@@ -44,6 +44,28 @@ static func level(current: int, highest: int) -> String:
 	return _tr(&"RESEARCH_LEVEL").format({"level": current, "max": highest})
 
 
+## Why it cannot start right now, or empty. Of several missing requirements, it
+## names the first.
+static func refusal(node: ResearchNodeDef, research: ResearchSim) -> String:
+	match research.check(node.id):
+		ResearchSim.Result.MAX_LEVEL:
+			return _tr(&"RESEARCH_MAX_LEVEL")
+		ResearchSim.Result.LOCKED:
+			return requirement(research.missing_requirements(node)[0], research)
+		ResearchSim.Result.BUSY:
+			return _tr(&"RESEARCH_BUSY").format({"name": _tr(research.active.name_key)})
+		ResearchSim.Result.NOT_ENOUGH_COINS:
+			return _tr(&"BUILD_MISSING_COINS").format(
+					{"amount": NumberFormatter.format(research.missing_coins(node))})
+	return ""
+
+
+static func requirement(needed: ResearchRequirement, research: ResearchSim) -> String:
+	var node: ResearchNodeDef = research.tree.find_node(needed.node_id)
+	var key: StringName = &"RESEARCH_NEEDS_NODE" if node.shows_levels() else &"RESEARCH_NEEDS_UNLOCK"
+	return _tr(key).format({"name": _tr(node.name_key), "level": needed.level})
+
+
 ## What kind of research it is, and the level if it has any.
 static func type(node: ResearchNodeDef, current_level: int) -> String:
 	if not node.is_known:

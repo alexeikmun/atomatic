@@ -13,11 +13,16 @@ const _SOCKET: Vector2 = Vector2(9.0, 24.0)
 @export var socket_color: Color
 @export var dash_color: Color
 @export var dash_lit_color: Color
+## While the player looks at a node that waits for this.
+@export var missing_color: Color
 
 var requirement: ResearchRequirement
+## The one that waits for it.
+var node: ResearchNodeDef
 
 var _is_dashed: bool = false
 var _is_met: bool = false
+var _is_marked: bool = false
 var _path: PackedVector2Array = []
 var _tween: Tween
 
@@ -25,6 +30,8 @@ var _tween: Tween
 @onready var _empty: Line2D = %Empty
 @onready var _light: Line2D = %Light
 @onready var _level_box: Control = %LevelBox
+@onready var _case_color: Color = _case.default_color
+@onready var _case_width: float = _case.width
 
 
 func setup(
@@ -57,6 +64,14 @@ func show_met(is_met: bool, is_animated: bool) -> void:
 		_fill_to(1.0 if is_met else 0.0)
 
 
+## Shows that this is what is missing: wider, and in another color.
+func set_marked(is_marked: bool) -> void:
+	_is_marked = is_marked
+	_case.default_color = missing_color if is_marked else _case_color
+	_case.width = _case_width + (6.0 if is_marked else 0.0)
+	queue_redraw()
+
+
 ## Sends a bright pulse along it.
 func pulse() -> void:
 	if not _is_met or _is_dashed:
@@ -69,9 +84,12 @@ func pulse() -> void:
 func _draw() -> void:
 	if not _is_dashed:
 		for end: Vector2 in [_path[0], _path[-1]]:
-			draw_rect(Rect2(end - _SOCKET * 0.5, _SOCKET), socket_color)
+			draw_rect(Rect2(end - _SOCKET * 0.5, _SOCKET),
+					missing_color if _is_marked else socket_color)
 		return
 	var color: Color = dash_lit_color if _is_met else dash_color
+	if _is_marked:
+		color = missing_color
 	var walked: float = 0.0
 	for i: int in _path.size() - 1:
 		# Long straight parts are cut into dashes, short curved ones follow along.

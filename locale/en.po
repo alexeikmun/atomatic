@@ -414,10 +414,10 @@ msgid "RESEARCH_NEEDS_LEVEL"
 msgstr "LVL {level}"
 
 msgid "RESEARCH_NEEDS_UNLOCK"
-msgstr "Needs {name}"
+msgstr "Requires {name}"
 
 msgid "RESEARCH_NEEDS_NODE"
-msgstr "Needs {name} LVL {level}"
+msgstr "Requires {name} {level}"
 
 msgid "RESEARCH_START"
 msgstr "Research"
@@ -427,6 +427,9 @@ msgstr "Researching..."
 
 msgid "RESEARCH_COMPLETE"
 msgstr "Complete"
+
+msgid "RESEARCH_MAX_LEVEL"
+msgstr "Maximum level"
 
 # {name} is what is being researched now
 msgid "RESEARCH_BUSY"

@@ -8,11 +8,16 @@ const _POP_SECONDS: float = 0.16
 
 @export var tab_scene: PackedScene
 
+## Where the player's coins are on the screen.
+var coin_source: Callable
+
 var _simulation: Simulation
 var _research: ResearchSim
 var _tabs: Array[Button] = []
 var _tab: ResearchTabDef
 var _refresh_queued: bool = false
+## The details show it, unless the mouse is over another node.
+var _selected: ResearchNodeDef = null
 
 @onready var _window: Control = %Window
 @onready var _frame: ResearchFrame = %Frame
@@ -20,6 +25,8 @@ var _refresh_queued: bool = false
 @onready var _tab_row: HBoxContainer = %Tabs
 @onready var _tree: ResearchTree = %Tree
 @onready var _details: ResearchDetails = %Details
+@onready var _coins: CoinFlights = %CoinFlights
+@onready var _denied: AudioStreamPlayer = %Denied
 
 
 func _ready() -> void:
@@ -27,7 +34,10 @@ func _ready() -> void:
 	(%Backdrop as PanelBackdrop).clicked.connect(close)
 	(%CloseButton as Button).pressed.connect(close)
 	_tree.node_chosen.connect(_select)
-	_details.research_requested.connect(_on_research_requested)
+	_tree.node_hovered.connect(_preview)
+	# The same way for both buttons.
+	_tree.start_requested.connect(_start)
+	_details.research_requested.connect(_start)
 	_header.resized.connect(_fit_title_tab)
 	_fit_title_tab()
 
@@ -76,7 +86,7 @@ func open(node: ResearchNodeDef = null) -> void:
 	if node == null:
 		node = _research.active
 	if node == null:
-		node = _details.node
+		node = _selected
 	_show_tab(_tab_of(node) if node != null else _research.tree.tabs[0], node)
 	UiMotion.pop_in(_window, _POP_SECONDS)
 	toggled.emit(true)
@@ -105,12 +115,31 @@ func _tab_of(node: ResearchNodeDef) -> ResearchTabDef:
 
 
 func _select(node: ResearchNodeDef) -> void:
+	_selected = node
 	_tree.select(node)
 	_details.show_node(node)
 
 
-func _on_research_requested(node: ResearchNodeDef) -> void:
-	_research.start(node.id)
+## Null goes back to the selected one.
+func _preview(node: ResearchNodeDef) -> void:
+	_details.show_node(_selected if node == null else node)
+
+
+## Only the simulation decides if it can start, and it only charges once.
+func _start(node: ResearchNodeDef) -> void:
+	if _research.active == node:
+		# The second click of a double click.
+		return
+	_select(node)
+	var cost: BigNumber = _research.next_cost(node)
+	if _research.start(node.id) != ResearchSim.Result.OK:
+		_tree.refuse(node)
+		_denied.play()
+		return
+	# At once, so the next click finds the new state.
+	_refresh()
+	if coin_source.is_valid():
+		_coins.fly(cost, coin_source.call(), _tree.price_position(node), _tree.receive.bind(node))
 
 
 func _on_completed(node: ResearchNodeDef, _level: int) -> void:
