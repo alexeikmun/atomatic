@@ -63,7 +63,7 @@ func test_a_full_inventory_leaves_the_rest_in_the_bay() -> void:
 	check_equal(simulation.inventory.count(&"proton"), 99, "a full stack")
 
 
-func test_sell_all_skips_what_is_locked() -> void:
+func test_load_all_skips_what_is_locked() -> void:
 	var simulation: Simulation = _docked()
 	var trader: TraderSim = simulation.trader
 	var changes: Array[int] = [0]
@@ -103,7 +103,7 @@ func test_damaged_locks() -> void:
 	check(not kept.trader.is_locked(&"neutron"), "a repeated one unlocks at once")
 
 
-func test_sell_all_loads_the_best_paid_first() -> void:
+func test_load_all_loads_the_best_paid_first() -> void:
 	for item_id: StringName in [&"proton", &"neutron"]:
 		var simulation: Simulation = _docked()
 		simulation.trader.current_offer = CONFIG.find_item(item_id)
@@ -127,6 +127,31 @@ func test_he_leaves_during_a_drag() -> void:
 	check_equal(simulation.take_back(from_bay.machine, from_bay.item_id), 0, "nothing comes back")
 	check_equal(simulation.inventory.count(&"proton"), 3, "the rest is still there")
 	check_number(simulation.wallet.total_earned, "5e1", "and he paid for five")
+
+
+## Selling at once pays the same, and his next visit comes when it always would.
+func test_sending_him_off() -> void:
+	for seconds: float in [0.0, 12.35, 29.95]:
+		var simulation: Simulation = _docked()
+		var patient: Simulation = _docked()
+		for game: Simulation in [simulation, patient]:
+			game.inventory.add(&"proton", 6)
+			run_seconds(game, seconds)
+			game.deposit_all(bay_of(game))
+		simulation.trader.send_off()
+		check(not simulation.trader.is_docked(), "%s s: gone" % seconds)
+		check_number(simulation.wallet.coins, "6e1", "%s s: paid at once" % seconds)
+		check_equal(bay_of(simulation).storage.total(), 0, "%s s: and took it all" % seconds)
+		simulation.trader.send_off()
+		check_number(simulation.wallet.coins, "6e1", "%s s: only once" % seconds)
+		check_equal(_reload(simulation).trader.seconds_left(), simulation.trader.seconds_left(),
+				"%s s: saved" % seconds)
+		run_seconds(simulation, 90.0 - seconds - 0.05)
+		run_seconds(patient, 90.0 - seconds - 0.05)
+		check(not simulation.trader.is_docked() and not patient.trader.is_docked(), "not sooner")
+		run_steps(simulation, 1)
+		run_steps(patient, 1)
+		check(simulation.trader.is_docked() and patient.trader.is_docked(), "nor later")
 
 
 func test_the_receipt_adds_up() -> void:

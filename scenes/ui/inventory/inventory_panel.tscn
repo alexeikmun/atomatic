@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/kit/bag_slot.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/backpack.svg" id="4"]
 [ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="5"]
-[ext_resource type="Texture2D" path="res://scenes/ui/icons/deposit_all.svg" id="6"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/deposit.svg" id="6"]
 [ext_resource type="Texture2D" path="res://scenes/ui/icons/locked.svg" id="7"]
 
 [node name="InventoryPanel" instance=ExtResource("1")]
@@ -45,19 +45,19 @@ theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="SellAllButton" type="Button" parent="Body/Column/TradeFooter"]
+[node name="LoadAllButton" type="Button" parent="Body/Column/TradeFooter"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 focus_mode = 0
-theme_type_variation = &"PrimaryButton"
-text = "SELL_ALL"
+theme_type_variation = &"SecondaryButton"
+text = "LOAD_ALL"
 icon = ExtResource("6")
 script = ExtResource("5")
 is_icon_beside_text = true
 is_squashy = true
 
 [node name="Note" type="Label" parent="Body/Column/TradeFooter"]
-text = "SELL_ALL_NOTE"
+text = "LOAD_ALL_NOTE"
 theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 

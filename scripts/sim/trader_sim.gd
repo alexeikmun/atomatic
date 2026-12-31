@@ -33,7 +33,7 @@ var _config: GameConfig
 var _inventory: Inventory
 var _wallet: Wallet
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## Types that "Sell all" leaves alone. They can still be moved by hand.
+## Types that "Load all" leaves alone. They can still be moved by hand.
 var _locked: Array[StringName] = []
 ## Until he arrives, or leaves if he is here.
 var _ticks_left: int = 0
@@ -68,6 +68,13 @@ func tick() -> void:
 		_arrive()
 	else:
 		_leave()
+
+
+## The player is done, so he pays and leaves right away. The time he did not stay
+## is added to his trip, so his next visit is not any sooner.
+func send_off() -> void:
+	if is_docked():
+		_leave(_ticks_left)
 
 
 func seconds_left() -> float:
@@ -107,7 +114,7 @@ func set_locked(item_id: StringName, is_now_locked: bool) -> void:
 	locks_changed.emit()
 
 
-## What "Sell all" loads: everything that is not locked, the best paid first,
+## What "Load all" loads: everything that is not locked, the best paid first,
 ## in case not all of it fits.
 func items_to_sell() -> Array[ItemDef]:
 	var items: Array[ItemDef] = bay.input_items().filter(
@@ -192,7 +199,7 @@ func _arrive() -> void:
 	arrived.emit()
 
 
-func _leave() -> void:
+func _leave(unused_ticks: int = 0) -> void:
 	var sale: TraderSale = TraderSale.new()
 	sale.offer = current_offer
 	sale.earned = _price_of_load(current_offer)
@@ -202,7 +209,7 @@ func _leave() -> void:
 	# He is gone before the first signal, so no listener can see a visit that
 	# was already paid.
 	phase = Phase.AWAY
-	_ticks_left = _to_ticks(visit_interval() - definition.docked_seconds)
+	_ticks_left = _to_ticks(visit_interval() - definition.docked_seconds) + unused_ticks
 	current_offer = null
 	for item_id: StringName in sale.counts:
 		bay.storage.remove(item_id, sale.counts[item_id])

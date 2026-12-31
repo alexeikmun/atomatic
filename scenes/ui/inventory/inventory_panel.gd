@@ -11,7 +11,7 @@ signal stack_picked(stack: StackDrag)
 signal move_requested(stack: StackDrag, choice: MoveAmount.Choice)
 ## A stack dropped here did not fit completely.
 signal left_behind(count: int)
-signal sell_all_pressed
+signal load_all_pressed
 
 enum Mode {
 	ALONE,  ## A stack can be selected to see its details.
@@ -48,14 +48,14 @@ var _refresh_queued: bool = false
 
 @onready var _grid: GridContainer = %Grid
 @onready var _footer: Control = %TradeFooter
-@onready var _sell_all: Button = %SellAllButton
+@onready var _load_all: Button = %LoadAllButton
 @onready var _body: Control = $Body
 
 
 func _ready() -> void:
 	super()
 	_footer.hide()
-	_sell_all.pressed.connect(sell_all_pressed.emit)
+	_load_all.pressed.connect(load_all_pressed.emit)
 
 
 func bind(simulation: Simulation) -> void:
@@ -212,7 +212,7 @@ func _refresh() -> void:
 				_select(selected_item, i)
 				break
 	_show_selection()
-	_refresh_sell_all()
+	_refresh_load_all()
 
 
 ## Null for an empty slot.
@@ -224,18 +224,18 @@ func _show_trade(slot: ItemSlot, item: ItemDef) -> void:
 	slot.show_lock(item != null and _simulation.trader.is_locked(item.id), false, locked_icon)
 
 
-func _refresh_sell_all() -> void:
+func _refresh_load_all() -> void:
 	if mode != Mode.TRADING:
 		return
 	var trader: TraderSim = _simulation.trader
 	var has_any: bool = trader.items_to_sell().any(func(item: ItemDef) -> bool:
 			return _simulation.inventory.count(item.id) > 0)
-	_sell_all.disabled = not trader.is_docked() or not has_any
-	_sell_all.tooltip_text = ""
+	_load_all.disabled = not trader.is_docked() or not has_any
+	_load_all.tooltip_text = ""
 	if not trader.is_docked():
-		_sell_all.tooltip_text = tr(&"TRADER_NOT_HERE")
+		_load_all.tooltip_text = tr(&"TRADER_NOT_HERE")
 	elif not has_any:
-		_sell_all.tooltip_text = tr(&"SELL_ALL_NOTHING")
+		_load_all.tooltip_text = tr(&"LOAD_ALL_NOTHING")
 
 
 func _add_slot() -> void:

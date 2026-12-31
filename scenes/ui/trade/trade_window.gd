@@ -23,12 +23,13 @@ func _ready() -> void:
 	trader_panel.stack_picked.connect(_pick)
 	trader_panel.move_requested.connect(_move)
 	trader_panel.take_all_pressed.connect(_take_all_back)
+	trader_panel.sell_pressed.connect(_sell)
 	trader_panel.content_changed.connect(_match_heights)
 	inventory_panel.closed.connect(close)
 	inventory_panel.stack_picked.connect(_pick)
 	inventory_panel.move_requested.connect(_move)
 	inventory_panel.left_behind.connect(_on_left_in_bay)
-	inventory_panel.sell_all_pressed.connect(_sell_all)
+	inventory_panel.load_all_pressed.connect(_load_all)
 	picker.chosen.connect(func(choice: MoveAmount.Choice) -> void: _move(_picked, choice))
 
 
@@ -122,6 +123,7 @@ func _rect_of(stack: StackDrag) -> Rect2:
 func _move(stack: StackDrag, choice: MoveAmount.Choice) -> void:
 	if not is_open() or stack == null:
 		return
+	trader_panel.clear_notice()
 	var item: ItemDef = _simulation.config.find_item(stack.item_id)
 	var amount: int = MoveAmount.of(choice, _count(stack))
 	var from: Vector2 = _rect_of(stack).get_center()
@@ -146,6 +148,7 @@ func _take_back(item: ItemDef, amount: int, from: Vector2) -> int:
 
 
 func _take_all_back() -> void:
+	trader_panel.clear_notice()
 	var stayed: int = 0
 	for item: ItemDef in _trader.bay.input_items():
 		stayed += _take_back(item, _trader.bay.storage.count(item.id),
@@ -154,7 +157,15 @@ func _take_all_back() -> void:
 		_on_left_in_bay(stayed)
 
 
-func _sell_all() -> void:
+## He pays at once and leaves. The window closes, so the coins and the receipt
+## can be seen.
+func _sell() -> void:
+	_trader.send_off()
+	close()
+
+
+func _load_all() -> void:
+	trader_panel.clear_notice()
 	var before: Dictionary[ItemDef, int] = {}
 	var from: Dictionary[ItemDef, Vector2] = {}
 	for item: ItemDef in _trader.items_to_sell():

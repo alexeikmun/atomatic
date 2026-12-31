@@ -525,7 +525,7 @@ msgid "GOAL_MINE_QUARKS"
 msgstr "Mine 3 quarks from a meteorite. It has plenty."
 
 msgid "GOAL_SELL_PROTON"
-msgstr "Get paid when the trader leaves. He pays on the way out."
+msgstr "Press Sell to get paid. The trader also pays if he just leaves."
 
 msgid "SPACE_BUTTON"
 msgstr "Space"
@@ -686,26 +686,14 @@ msgstr "His ship is full: {count} stayed behind"
 msgid "INVENTORY_DID_NOT_FIT"
 msgstr "Inventory full: {count} stayed behind"
 
-msgid "SELL_ALL"
-msgstr "Sell all"
-
-msgid "SELL_ALL_NOTE"
-msgstr "Paid when he leaves."
-
-msgid "SELL_ALL_NOTHING"
-msgstr "Nothing unlocked that he buys."
-
 msgid "TAKE_ALL_BACK"
 msgstr "Take all back"
 
-msgid "TAKE_ALL_BACK_NOTE"
-msgstr "He pretends not to care."
-
 msgid "LOCK_ON"
-msgstr "Locked: \"Sell all\" skips it. Click to unlock."
+msgstr "Locked: \"Load all\" skips it. Click to unlock."
 
 msgid "LOCK_OFF"
-msgstr "Click to lock, so \"Sell all\" skips it."
+msgstr "Click to lock, so \"Load all\" skips it."
 
 # What the trader took and paid, after he leaves.
 msgid "RECEIPT_TITLE"
@@ -716,3 +704,30 @@ msgstr "Offer bonus"
 
 msgid "RECEIPT_TOTAL"
 msgstr "Total"
+
+# Puts everything he buys into his ship. He pays with the Sell button, or when he
+# leaves.
+msgid "LOAD_ALL"
+msgstr "Load all into his ship"
+
+msgid "LOAD_ALL_NOTE"
+msgstr "Then press Sell to get paid."
+
+msgid "LOAD_ALL_NOTHING"
+msgstr "Nothing unlocked that he buys."
+
+# The button that gets the player paid. {value} is an amount of coins.
+msgid "SELL"
+msgstr "Sell"
+
+msgid "SELL_FOR"
+msgstr "Sell for {value}"
+
+msgid "SELL_NOTE_EMPTY"
+msgstr "Move protons or neutrons here to sell them."
+
+msgid "SELL_NOTE_LOADED"
+msgstr "He pays now and flies off."
+
+msgid "SELL_NOTE_AWAY"
+msgstr "You can sell when he docks."

@@ -145,9 +145,13 @@ autowrap_mode = 3
 [node name="Bottom" type="VBoxContainer" parent="Body/Column"]
 theme_override_constants/separation = 4
 
-[node name="TakeAllButton" type="Button" parent="Body/Column/Bottom"]
+[node name="Buttons" type="HBoxContainer" parent="Body/Column/Bottom"]
+theme_override_constants/separation = 8
+
+[node name="TakeAllButton" type="Button" parent="Body/Column/Bottom/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "TAKE_ALL_BACK"
@@ -156,8 +160,20 @@ script = ExtResource("11")
 is_icon_beside_text = true
 is_squashy = true
 
+[node name="SellButton" type="Button" parent="Body/Column/Bottom/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+focus_mode = 0
+auto_translate_mode = 2
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("11")
+is_squashy = true
+
 [node name="Note" type="Label" parent="Body/Column/Bottom"]
-text = "TAKE_ALL_BACK_NOTE"
+unique_name_in_owner = true
+auto_translate_mode = 2
 theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 

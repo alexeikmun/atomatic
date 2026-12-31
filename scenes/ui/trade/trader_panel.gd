@@ -7,6 +7,8 @@ extends GamePanel
 signal stack_picked(stack: StackDrag)
 signal move_requested(stack: StackDrag, choice: MoveAmount.Choice)
 signal take_all_pressed
+## He should pay now and go.
+signal sell_pressed
 ## The content may need another height.
 signal content_changed
 
@@ -38,11 +40,14 @@ var _shown_status: String = ""
 @onready var _value: CountingLabel = %Value
 @onready var _notice: Label = %Notice
 @onready var _take_all: Button = %TakeAllButton
+@onready var _sell: Button = %SellButton
+@onready var _note: Label = %Note
 
 
 func _ready() -> void:
 	super()
 	_take_all.pressed.connect(take_all_pressed.emit)
+	_sell.pressed.connect(sell_pressed.emit)
 	_body.minimum_size_changed.connect(content_changed.emit)
 
 
@@ -94,6 +99,12 @@ func say(text: String) -> void:
 	UiMotion.bump(_notice)
 
 
+## For when something else happened since.
+func clear_notice() -> void:
+	_notice.text = ""
+	_notice_left = 0.0
+
+
 ## Numbers run to their new value, except when the panel has just opened.
 func refresh(is_instant: bool = false) -> void:
 	for item: ItemDef in _trader.bay.input_items():
@@ -102,12 +113,13 @@ func refresh(is_instant: bool = false) -> void:
 			{"count": _storage.total(), "capacity": _storage.capacity()})
 	_value.show_number(_trader.load_value(), is_instant)
 	_take_all.disabled = _storage.total() == 0
+	_refresh_sell()
 	_line.text = tr(&"TRADER_LINE_HERE" if _trader.is_docked() else &"TRADER_LINE_AWAY")
 	_refresh_offer()
 	_refresh_status()
 	if is_instant:
 		_meter.progress = _fullness()
-		_notice.text = ""
+		clear_notice()
 
 
 func _refresh_slot(slot: ItemSlot, item: ItemDef) -> void:
@@ -117,6 +129,18 @@ func _refresh_slot(slot: ItemSlot, item: ItemDef) -> void:
 	TradeText.mark_slot(slot, item, _trader)
 	var is_locked: bool = _trader.is_locked(item.id)
 	slot.show_lock(is_locked, true, locked_icon if is_locked else unlocked_icon)
+
+
+## The button says what he pays, and the note what is missing or what else works.
+func _refresh_sell() -> void:
+	var is_empty: bool = _storage.total() == 0
+	_sell.disabled = is_empty
+	_sell.text = tr(&"SELL") if is_empty else tr(&"SELL_FOR").format(
+			{"value": NumberFormatter.format(_trader.load_value())})
+	if not _trader.is_docked():
+		_note.text = tr(&"SELL_NOTE_AWAY")
+	else:
+		_note.text = tr(&"SELL_NOTE_EMPTY" if is_empty else &"SELL_NOTE_LOADED")
 
 
 ## The one that counts now, or else the next one.
