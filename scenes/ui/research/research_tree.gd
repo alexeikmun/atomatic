@@ -12,6 +12,9 @@ signal node_hovered(node: ResearchNodeDef)
 const _STEP: Vector2 = Vector2(300.0, 176.0)
 ## Tubes that leave the same node start this far apart.
 const _PORT_GAP: float = 30.0
+## Free space around all the nodes.
+const _MARGIN: float = 14.0
+const _SMALLEST: float = 0.6
 
 @export var card_scene: PackedScene
 @export var link_scene: PackedScene
@@ -139,10 +142,13 @@ func _mark_missing(node: ResearchNodeDef) -> void:
 		link.set_marked(link.node == node and missing.has(link.requirement))
 
 
+## In the middle, and smaller if it does not fit.
 func _center() -> void:
 	if _cards.is_empty():
 		return
 	var area: Rect2 = (_cards.values()[0] as Control).get_rect()
 	for card: ResearchCard in _cards.values():
 		area = area.merge(card.get_rect())
-	_board.position = (size * 0.5 - area.get_center()).round()
+	var room: Vector2 = (size - Vector2.ONE * _MARGIN * 2.0) / area.size
+	_board.scale = Vector2.ONE * clampf(minf(room.x, room.y), _SMALLEST, 1.0)
+	_board.position = (size * 0.5 - area.get_center() * _board.scale).round()

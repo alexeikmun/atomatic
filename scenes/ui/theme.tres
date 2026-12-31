@@ -630,6 +630,18 @@ shadow_color = Color(0.498, 0.910, 0.690, 0.333)
 shadow_size = 4
 shadow_offset = Vector2(0, 0)
 
+[sub_resource type="StyleBoxFlat" id="kit_neutral"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.7, 0.67, 0.86, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+corner_detail = 12
+
 [sub_resource type="StyleBoxFlat" id="kit_warning"]
 content_margin_left = 8.0
 content_margin_top = 2.0
@@ -2060,6 +2072,8 @@ PillLabel/base_type = &"Label"
 PillLabel/colors/font_color = Color(0.086, 0.208, 0.184, 1)
 PillLabel/fonts/font = ExtResource("font_bold")
 PillLabel/font_sizes/font_size = 13
+NeutralPill/base_type = &"PanelContainer"
+NeutralPill/styles/panel = SubResource("kit_neutral")
 WorkingPill/base_type = &"PanelContainer"
 WorkingPill/styles/panel = SubResource("kit_working")
 WarningPill/base_type = &"PanelContainer"

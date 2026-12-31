@@ -29,6 +29,8 @@ const _NO_HIGHLIGHT_GROUP: StringName = &"no_highlight"
 @export var standing_offset: Vector3 = Vector3(0.0, 0.0, 1.65)
 ## How close to that point the alien must be.
 @export var reach: float = 0.6
+## Whether a click uses it at once, without walking to it.
+@export var is_remote: bool = false
 ## Height of the name label above this node.
 @export var label_height: float = 2.4
 ## Shapes that can be clicked. If empty, all shapes of the parent body.

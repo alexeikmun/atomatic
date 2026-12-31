@@ -5,6 +5,7 @@ extends RefCounted
 
 signal machine_added(machine: SimMachine)
 signal machine_moved(machine: SimMachine)
+signal machine_removed(machine: SimMachine)
 ## The trader took this much of an item and paid for it.
 signal matter_sold(item_id: StringName, count: int)
 ## A deposit left this many items behind, because the machine is full.
@@ -60,7 +61,7 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	space.went_outside.connect(goals.on_went_outside)
 	space.drill.quarks_mined.connect(goals.on_mined)
 	network = LinkNetwork.new(config, inventory)
-	network.link_added.connect(goals.on_tube_connected.unbind(1))
+	network.link_added.connect(_on_link_added.unbind(1))
 	research = ResearchSim.new(config.research, wallet, config.ticks_per_second)
 	research.levels_changed.connect(_apply_research)
 	tubes_unlocked = config.tubes_unlocked
@@ -284,6 +285,31 @@ func move(
 	return result
 
 
+## Takes a machine away for good, if its kind can be. Its items go to other places;
+## if they do not fit, nothing changes and it returns false.
+func remove(machine: SimMachine) -> bool:
+	if not _machines.has(machine) or machine.is_fixed or not machine is SplitterSim \
+			or not machine.footprint.definition.is_removable \
+			or not network.remove_splitter(machine as SplitterSim):
+		return false
+	_machines.erase(machine)
+	shop.remove_copy(machine.machine_id)
+	machine_removed.emit(machine)
+	return true
+
+
+## Builds a Splitter and puts it into a tube at once. The tube goes on from this
+## output.
+func build_into(
+		link: LinkSim, output_id: StringName, machine_id: StringName, cell: Vector2i, turns: int,
+		alien: Vector2
+) -> BuildRules.Result:
+	var result: BuildRules.Result = build(machine_id, cell, turns, alien)
+	if result == BuildRules.Result.OK and _machines[-1] is SplitterSim:
+		network.insert(link, _machines[-1] as SplitterSim, output_id)
+	return result
+
+
 ## Where every machine stands, except one that is being moved.
 func footprints(except: SimMachine = null) -> Array[Footprint]:
 	var result: Array[Footprint] = []
@@ -347,7 +373,7 @@ func load_state(data: Dictionary) -> void:
 			research.grant(machine.footprint.definition.needed_research)
 	network.load_state(SaveReader.get_dictionaries(data, "links"), _machines)
 	if not network.links().is_empty():
-		goals.on_tube_connected()
+		_on_link_added()
 	seen_categories.assign(SaveReader.get_texts(data, "seen_categories"))
 
 
@@ -371,6 +397,8 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 	machine.footprint = place
 	_machines.append(machine)
 	machine.apply_research(research)
+	if machine is SplitterSim:
+		network.add_splitter(machine as SplitterSim)
 	if machine is AssemblerSim:
 		var assembler: AssemblerSim = machine as AssemblerSim
 		assembler.craft_finished.connect(goals.on_crafted)
@@ -378,6 +406,12 @@ func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 		assembler.recipe_changed.connect(_collect_leftovers.bind(instance_id))
 		assembler.craft_finished.connect(_on_craft_finished.bind(instance_id))
 	return machine
+
+
+func _on_link_added() -> void:
+	goals.on_tube_connected()
+	if network.feeds_two_machines():
+		goals.on_two_machines_fed()
 
 
 func _apply_research() -> void:

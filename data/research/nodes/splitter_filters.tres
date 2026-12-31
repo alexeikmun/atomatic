@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://3jjteurj4a38"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="3"]
+[ext_resource type="Resource" path="res://data/machines/splitter.tres" id="machine"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_splitter_filters.svg" id="icon"]
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"splitter"
+
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("3")
+kind = 10
+machine = ExtResource("machine")
+amount_per_level = 1
+label_key = &"EFFECT_SPLITTER_FILTERS"
+
+[resource]
+script = ExtResource("1")
+id = &"splitter_filters"
+name_key = &"RESEARCH_SPLITTER_FILTERS"
+description_key = &"RESEARCH_SPLITTER_FILTERS_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(2, 4.5)
+base_cost = 3000.0
+seconds = 90.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
+effects = Array[ExtResource("3")]([SubResource("effect_0")])

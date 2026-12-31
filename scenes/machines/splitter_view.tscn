@@ -1,0 +1,177 @@
+[gd_scene format=3 uid="uid://dujewqqqup2tt"]
+
+[ext_resource type="Script" path="res://scenes/machines/splitter_view.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/machines/contact_shadow.tscn" id="shadow"]
+[ext_resource type="PackedScene" path="res://scenes/machines/tube_port.tscn" id="port"]
+[ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="interactable"]
+[ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="particle"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="cream"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_lilac.tres" id="lilac"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_mint.tres" id="mint"]
+[ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="cyan"]
+[ext_resource type="Material" path="res://scenes/materials/neon_yellow.tres" id="yellow"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/tube_blocked.svg" id="blocked"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 2.1
+radius = 0.45
+
+[sub_resource type="CylinderMesh" id="base"]
+top_radius = 0.46
+bottom_radius = 0.49
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="foot"]
+top_radius = 0.13
+bottom_radius = 0.2
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="post"]
+top_radius = 0.1
+bottom_radius = 0.12
+height = 1.5
+
+[sub_resource type="TorusMesh" id="collar"]
+inner_radius = 0.08
+outer_radius = 0.18
+
+[sub_resource type="SphereMesh" id="hub"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="CapsuleMesh" id="arm"]
+radius = 0.12
+height = 0.56
+
+[sub_resource type="PrismMesh" id="arrow"]
+size = Vector3(0.2, 0.15, 0.04)
+
+[node name="SplitterView" type="StaticBody3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+particle_scene = ExtResource("particle")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("shape")
+
+[node name="ContactShadow" parent="." instance=ExtResource("shadow")]
+unique_name_in_owner = true
+transform = Transform3D(0.45, 0, 0, 0, 1, 0, 0, 0, 0.45, 0, 0.012, 0)
+
+[node name="Visual" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Face" type="Node3D" parent="Visual"]
+unique_name_in_owner = true
+
+[node name="Base" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("base")
+surface_material_override/0 = ExtResource("cream")
+
+[node name="Foot" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("foot")
+surface_material_override/0 = ExtResource("mint")
+
+[node name="Post" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("post")
+surface_material_override/0 = ExtResource("cream")
+
+[node name="Collar" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
+mesh = SubResource("collar")
+surface_material_override/0 = ExtResource("mint")
+
+[node name="ArrowIn" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0.0, 0.12, -0.35)
+cast_shadow = 0
+mesh = SubResource("arrow")
+surface_material_override/0 = ExtResource("yellow")
+
+[node name="ArrowLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, -0.35, 0.12, 0.0)
+cast_shadow = 0
+mesh = SubResource("arrow")
+surface_material_override/0 = ExtResource("cyan")
+
+[node name="ArrowFront" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0.0, 0.12, 0.35)
+cast_shadow = 0
+mesh = SubResource("arrow")
+surface_material_override/0 = ExtResource("cyan")
+
+[node name="ArrowRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0.35, 0.12, 0.0)
+cast_shadow = 0
+mesh = SubResource("arrow")
+surface_material_override/0 = ExtResource("cyan")
+
+[node name="Cross" type="Node3D" parent="Visual/Face"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+
+[node name="Hub" type="MeshInstance3D" parent="Visual/Face/Cross"]
+mesh = SubResource("hub")
+surface_material_override/0 = ExtResource("lilac")
+
+[node name="ArmIn" type="MeshInstance3D" parent="Visual/Face/Cross"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0, 0, -0.175)
+mesh = SubResource("arm")
+surface_material_override/0 = ExtResource("lilac")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Visual/Face/Cross"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.175, 0, 0.0)
+mesh = SubResource("arm")
+surface_material_override/0 = ExtResource("lilac")
+
+[node name="ArmFront" type="MeshInstance3D" parent="Visual/Face/Cross"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0, 0, 0.175)
+mesh = SubResource("arm")
+surface_material_override/0 = ExtResource("lilac")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Visual/Face/Cross"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.175, 0, 0.0)
+mesh = SubResource("arm")
+surface_material_override/0 = ExtResource("lilac")
+
+[node name="PortIn" parent="Visual/Face/Cross" instance=ExtResource("port")]
+transform = Transform3D(0.66, 0, 0, 0, 0.66, 0, 0, 0, 0.66, 0.0, 0.42, -0.35)
+port_id = &"in"
+is_input = true
+color = Color(1, 0.83, 0.42, 1)
+
+[node name="PortLeft" parent="Visual/Face/Cross" instance=ExtResource("port")]
+transform = Transform3D(0.66, 0, 0, 0, 0.66, 0, 0, 0, 0.66, -0.35, 0.42, 0.0)
+port_id = &"out_left"
+color = Color(0.5, 0.95, 0.85, 1)
+
+[node name="PortFront" parent="Visual/Face/Cross" instance=ExtResource("port")]
+transform = Transform3D(0.66, 0, 0, 0, 0.66, 0, 0, 0, 0.66, 0.0, 0.42, 0.35)
+port_id = &"out_front"
+color = Color(0.5, 0.95, 0.85, 1)
+
+[node name="PortRight" parent="Visual/Face/Cross" instance=ExtResource("port")]
+transform = Transform3D(0.66, 0, 0, 0, 0.66, 0, 0, 0, 0.66, 0.35, 0.42, 0.0)
+port_id = &"out_right"
+color = Color(0.5, 0.95, 0.85, 1)
+
+[node name="Blocked" type="Sprite3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+visible = false
+cast_shadow = 0
+pixel_size = 0.0052
+billboard = 1
+no_depth_test = true
+render_priority = 6
+texture = ExtResource("blocked")
+
+[node name="Interactable" parent="." node_paths=PackedStringArray("highlight_root") instance=ExtResource("interactable")]
+unique_name_in_owner = true
+name_key = &"MACHINE_SPLITTER"
+label_height = 2.8
+is_remote = true
+highlight_root = NodePath("../Visual")

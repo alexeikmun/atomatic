@@ -83,6 +83,7 @@ func start() -> void:
 			end.view = ship.view_of(machine).port(port.id)
 			end.mouth = ship.view_of(machine).mouth_in_world(port.id)
 			end.marker = overlay.add_marker(port)
+			end.marker.is_small = machine is SplitterSim
 			_ends.append(end)
 	_dim(_DIM)
 	_refresh_ends()

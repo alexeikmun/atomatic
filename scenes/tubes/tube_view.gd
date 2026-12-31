@@ -61,6 +61,19 @@ func lay(from: Vector3, to: Vector3, lane: int, is_final: bool = true) -> void:
 		target.follow(_curve)
 
 
+## How far it passes from a point, seen from above.
+func floor_distance(point: Vector2) -> float:
+	var closest: float = INF
+	var before: Vector2 = Vector2.INF
+	for place: Vector3 in _curve.get_baked_points():
+		var here: Vector2 = Vector2(place.x, place.z)
+		if before.is_finite():
+			closest = minf(closest, point.distance_to(
+					Geometry2D.get_closest_point_to_segment(point, before, here)))
+		before = here
+	return closest
+
+
 ## Swells for a moment.
 func pop() -> void:
 	var tween: Tween = create_tween()

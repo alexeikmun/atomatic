@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://brtirjab2bjx2"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_splitter.svg" id="icon"]
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"quark_tubes"
+
+[resource]
+script = ExtResource("1")
+id = &"splitter"
+name_key = &"RESEARCH_SPLITTER"
+description_key = &"RESEARCH_SPLITTER_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(1, 4.5)
+base_cost = 1500.0
+seconds = 60.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])

@@ -32,6 +32,19 @@ func place(target: Transform3D, is_instant: bool) -> void:
 		transform = target
 
 
+## The output whose mouth would be closest to a point, if it stood here.
+func output_toward(point: Vector3, place_there: Transform3D) -> StringName:
+	var best: StringName = &""
+	var closest: float = INF
+	for node: Node in _copy.find_children("*", "TubePort", true, false):
+		var port: TubePort = node as TubePort
+		var away: float = (place_there * to_local(port.mouth())).distance_to(point)
+		if not port.is_input and away < closest:
+			best = port.port_id
+			closest = away
+	return best
+
+
 func set_good(is_good: bool) -> void:
 	for node: Node in _copy.find_children("*", "MeshInstance3D", true, false):
 		(node as MeshInstance3D).material_override = good_material if is_good else bad_material

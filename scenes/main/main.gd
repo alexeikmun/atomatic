@@ -50,6 +50,7 @@ func _ready() -> void:
 	_build.bind(simulation)
 	_build.changed.connect(_on_build_changed)
 	_build.result_changed.connect(_toolbar.show_result)
+	_build.insertion_offered.connect(_toolbar.show_insertion)
 	_build.refused.connect(_toolbar.show_refused)
 	_tubes.bind(simulation)
 	_tubes.changed.connect(_on_tubes_changed)
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_tube_menu.toggled.connect(_update_pointer.unbind(1))
 	simulation.network.removal_refused.connect(_on_removal_refused)
 	simulation.network.items_returned.connect(_on_tube_items_returned)
+	simulation.network.strays_returned.connect(_on_strays_returned)
 	_toolbar.bind(simulation, _ship.machine_scenes)
 	_toolbar.offer_chosen.connect(_build.start_building)
 	_toolbar.tube_chosen.connect(_tubes.start)
@@ -115,6 +117,9 @@ func _put_tools_away() -> void:
 func _on_target_clicked(target: Interactable) -> void:
 	if target is TubeTarget:
 		_tube_menu.open(target as TubeTarget)
+	elif target.is_remote:
+		_player.stop()
+		target.interact()
 	else:
 		_player.use(target)
 
@@ -221,6 +226,15 @@ func _on_removal_refused(_link: LinkSim) -> void:
 func _on_tube_items_returned(link: LinkSim, item_id: StringName, count: int) -> void:
 	_panels.show_collected(Game.simulation.config.find_item(item_id), count,
 			_ship.view_of(link.from).outlet_position())
+
+
+## One message for all of them.
+func _on_strays_returned(_splitter: SplitterSim, counts: Dictionary[StringName, int]) -> void:
+	var total: int = 0
+	for item_id: StringName in counts:
+		total += counts[item_id]
+	_toast.show_done(null, tr(&"SPLITTER_RETURNED" if total == 1 else &"SPLITTER_RETURNED_PLURAL") \
+			.format({"count": total}))
 
 
 func _on_space_pressed() -> void:

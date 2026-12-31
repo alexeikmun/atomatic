@@ -50,6 +50,7 @@ godot --headless -d --path . --quit-after 120 -- --save=user://dev.json
 - Coins are `BigNumber`, shown with `NumberFormatter`.
 - The only way to sell is the trader (`TraderSim`). His bay is a `SimMachine` that stands nowhere in the ship and belongs to `simulation.trader`, not to `simulation.machines()`. It can only be loaded while he is docked, and he pays when he leaves.
 - Tubes (`LinkSim`) join two ports. `LinkNetwork` (`simulation.network`) holds all of them and every rule: what can be connected, taking turns, and where the items of a removed tube go. The Logistics research turns them on. Ports are data (`PortDef` in `MachineDef.ports`), and each needs a `TubePort` with the same `port_id` in the machine's view. `TubeMode` lets the player connect them.
+- A Splitter (`SplitterSim`) is a machine whose buffer only takes what its outputs can. It knows nothing about tubes: `LinkNetwork` works out the routes (`SplitterRoutes`) and hands them to it. Items that no route takes any more go to the inventory. It is the only machine with `is_removable`; use `Simulation.remove()` and `build_into()`.
 
 ### Saves
 

@@ -14,6 +14,7 @@ enum Kind {
 	DRILL_SPEED,  ## Percent of the normal pace.
 	VISIT_INTERVAL,  ## Seconds less between the trader's visits.
 	UNLOCK_TUBES,  ## Machines can be linked.
+	SPLITTER_FILTERS,  ## Outputs can be limited to some items.
 }
 
 @export var kind: Kind = Kind.SPAWN_RATE

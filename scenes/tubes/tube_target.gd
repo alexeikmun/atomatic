@@ -45,7 +45,10 @@ func name_text() -> String:
 func hint_text() -> String:
 	var text: String = tr(&"TUBE_FLOW").format({
 		"items": TubeText.cargo(link, _simulation.config), "rate": String.num(link.rate(), 1)})
-	return "%s\n%s" % [text, tr(&"TUBE_BLOCKED")] if link.is_blocked else text
+	if not link.is_blocked:
+		return text
+	var is_unwanted: bool = link.to is SplitterSim and link.is_unwanted()
+	return "%s\n%s" % [text, tr(&"TUBE_NO_WAY_OUT" if is_unwanted else &"TUBE_BLOCKED")]
 
 
 func label_point() -> Vector3:

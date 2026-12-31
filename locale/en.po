@@ -24,6 +24,9 @@ msgstr "Electron Generator"
 msgid "MACHINE_STORAGE_TIER_1"
 msgstr "Storage Tier 1"
 
+msgid "MACHINE_SPLITTER"
+msgstr "Splitter"
+
 msgid "ITEM_QUARK_UP"
 msgstr "Up quark"
 
@@ -230,8 +233,47 @@ msgstr "{items}, {rate}/s"
 msgid "TUBE_BLOCKED"
 msgstr "Blocked: the other end is full"
 
+msgid "TUBE_NO_WAY_OUT"
+msgstr "Blocked: the Splitter has no output for these items"
+
 msgid "TUBE_NO_ROOM"
 msgstr "This tube cannot be removed: there is no room for the items inside. Empty a slot of your inventory."
+
+msgid "SPLITTER_NO_ROOM"
+msgstr "It cannot be removed: there is no room for the items inside. Empty a slot of your inventory."
+
+# Items that no output of a Splitter takes any more
+msgid "SPLITTER_RETURNED"
+msgstr "{count} item went to your inventory"
+
+msgid "SPLITTER_RETURNED_PLURAL"
+msgstr "{count} items went to your inventory"
+
+msgid "SPLITTER_REMOVE"
+msgstr "Remove"
+
+# The outputs of a Splitter
+msgid "SPLITTER_NO_TUBE"
+msgstr "No tube"
+
+msgid "SPLITTER_FLOWING"
+msgstr "Flowing"
+
+msgid "SPLITTER_BLOCKED"
+msgstr "Blocked"
+
+msgid "SPLITTER_IDLE"
+msgstr "No items"
+
+msgid "SPLITTER_UNCONNECTED"
+msgstr "Not connected"
+
+# A filter that lets everything through
+msgid "SPLITTER_ANY"
+msgstr "Any"
+
+msgid "SPLITTER_ANY_TOOLTIP"
+msgstr "Lets every item through"
 
 # Why two ports cannot be connected
 msgid "TUBE_LOCKED"
@@ -258,6 +300,9 @@ msgstr "This output has no room for another tube"
 msgid "TUBE_INPUT_FULL"
 msgstr "This input has no room for another tube"
 
+msgid "TUBE_LOOP"
+msgstr "Splitters cannot send items in a circle"
+
 # On a category of the toolbar that was just unlocked
 msgid "CATEGORY_NEW"
 msgstr "New"
@@ -266,8 +311,15 @@ msgstr "New"
 msgid "BUILD_FREE"
 msgstr "Free"
 
+# While a Splitter is held under a tube
+msgid "BUILD_INTO_TUBE"
+msgstr "Goes into this tube"
+
 msgid "GOAL_CONNECT_TUBE"
 msgstr "Connect your first tube. Then stop carrying things like an animal."
+
+msgid "GOAL_FEED_TWO"
+msgstr "Feed two machines from one output. Sharing is efficient, not nice."
 
 msgid "STORAGE_NO_SPACE"
 msgstr "No space"
@@ -347,6 +399,9 @@ msgstr "Shakes the void until electrons fall out."
 msgid "MACHINE_STORAGE_TIER_1_INFO"
 msgstr "Holds 10 stacks of anything. It does not judge."
 
+msgid "MACHINE_SPLITTER_INFO"
+msgstr "One tube in, three out, everyone gets a turn. Place it under a tube to put it in. Free, and there is no limit."
+
 msgid "BUILD_OWNED"
 msgstr "x{count}"
 
@@ -378,6 +433,10 @@ msgstr "???"
 
 msgid "BUILD_NEEDS_RESEARCH"
 msgstr "Research first: {name}"
+
+# Tubes that can be connected to a Splitter
+msgid "BUILD_PORTS"
+msgstr "{in} in, {out} out"
 
 msgid "BUILD_SLOTS"
 msgstr "{count} slots"
@@ -445,6 +504,18 @@ msgstr "Storage Tier 1"
 msgid "RESEARCH_STORAGE_TIER_1_INFO"
 msgstr "Unlocks a storage box in Logistics. It has 10 slots and holds anything."
 
+msgid "RESEARCH_SPLITTER"
+msgstr "Splitter"
+
+msgid "RESEARCH_SPLITTER_INFO"
+msgstr "Unlocks the Splitter in Logistics. It shares one tube between three."
+
+msgid "RESEARCH_SPLITTER_FILTERS"
+msgstr "Splitter Filters"
+
+msgid "RESEARCH_SPLITTER_FILTERS_INFO"
+msgstr "Choose which items each output of a Splitter lets through."
+
 # Labels of what a research changes. Keep them short.
 msgid "EFFECT_SPAWN_RATE"
 msgstr "Quarks per second"
@@ -475,6 +546,9 @@ msgstr "Unlocked"
 
 msgid "EFFECT_TUBES"
 msgstr "Tubes"
+
+msgid "EFFECT_SPLITTER_FILTERS"
+msgstr "Filters"
 
 msgid "EFFECT_EVERY"
 msgstr "Every {seconds} s"

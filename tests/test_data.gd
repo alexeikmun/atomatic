@@ -51,6 +51,10 @@ func test_every_place_of_use_in_a_scene_is_in_the_data() -> void:
 		var middle: Vector2 = Vector2(definition.footprint_size) * 0.5
 		for node: Node in view.find_children("*", "Interactable", true, false):
 			var used: Interactable = node as Interactable
+			check_equal(used.is_remote, definition.access_cells.is_empty(),
+					"%s needs a place to stand, or none" % definition.id)
+			if used.is_remote:
+				continue
 			var spot: Vector3 = used.position + used.standing_offset
 			# On the line between two cells, both count.
 			for side: float in [-0.1, 0.1]:

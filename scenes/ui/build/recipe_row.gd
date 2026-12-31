@@ -1,6 +1,7 @@
 class_name RecipeRow
 extends HBoxContainer
-## What a machine makes, in icons: "3x u d > p+ or n". For a storage, its slots.
+## What a machine makes, in icons: "3x u d > p+ or n". For a storage, its slots,
+## and for a Splitter, its ports.
 
 @export var icon_scene: PackedScene
 @export var arrow: Texture2D
@@ -16,6 +17,9 @@ func show_machine(machine: MachineDef) -> void:
 	_clear()
 	if machine is StorageDef:
 		_add_text(tr(&"BUILD_SLOTS").format({"count": (machine as StorageDef).slots}))
+	if machine is SplitterDef:
+		var inputs: int = machine.ports.filter(func(port: PortDef) -> bool: return port.is_input).size()
+		_add_text(tr(&"BUILD_PORTS").format({"in": inputs, "out": machine.ports.size() - inputs}))
 	if machine.consumed_count() > 0:
 		_add_text(tr(&"BUILD_COUNT").format({"count": machine.consumed_count()}))
 		for item: ItemDef in machine.consumed_items():

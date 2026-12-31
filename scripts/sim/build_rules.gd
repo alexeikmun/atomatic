@@ -46,7 +46,7 @@ static func check_place(
 	var everything: Array[Footprint] = others.duplicate()
 	everything.append(place)
 	var start: Vector2i = Vector2i(grid.to_cells(alien).floor()) if has_alien \
-			else place.access_cells()[0]
+			else _walkable_cell(everything, grid)
 	return Result.OK if _reaches_all(start, everything, grid) else Result.UNREACHABLE
 
 
@@ -85,12 +85,24 @@ static func nearest_free_spot(
 		return wanted
 	var best: Vector2 = wanted
 	var best_distance: float = INF
-	for cell: Vector2i in _reachable(machines[0].access_cells()[0], machines, grid):
+	for cell: Vector2i in _reachable(_walkable_cell(machines, grid), machines, grid):
 		var spot: Vector2 = grid.to_meters(Vector2(cell) + Vector2(0.5, 0.5))
 		if spot.distance_to(wanted) < best_distance:
 			best = spot
 			best_distance = spot.distance_to(wanted)
 	return best
+
+
+## Where the alien uses the first machine that needs it, or else any free cell.
+static func _walkable_cell(machines: Array[Footprint], grid: FloorGrid) -> Vector2i:
+	for machine: Footprint in machines:
+		if not machine.access_cells().is_empty():
+			return machine.access_cells()[0]
+	for y: int in grid.size.y:
+		for x: int in grid.size.x:
+			if is_free(Vector2i(x, y), machines, grid):
+				return Vector2i(x, y)
+	return Vector2i.ZERO
 
 
 static func _touches(area: Rect2i, point: Vector2, radius: float) -> bool:

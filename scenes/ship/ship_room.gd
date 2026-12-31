@@ -31,6 +31,7 @@ func show_simulation(simulation: Simulation) -> void:
 	tubes.show_simulation(simulation)
 	simulation.machine_added.connect(_on_machine_added)
 	simulation.machine_moved.connect(_on_machine_moved)
+	simulation.machine_removed.connect(_on_machine_removed)
 
 
 func view_of(machine: SimMachine) -> MachineView:
@@ -68,6 +69,14 @@ func _on_machine_moved(machine: SimMachine) -> void:
 	view.place_at(place_of(machine.footprint))
 	tubes.settle(machine)
 	view.squash(_LANDING_SQUASH)
+	_queue_bake()
+
+
+func _on_machine_removed(machine: SimMachine) -> void:
+	var view: MachineView = view_of(machine)
+	_views.erase(machine.instance_id)
+	_machines.remove_child(view)
+	view.queue_free()
 	_queue_bake()
 
 

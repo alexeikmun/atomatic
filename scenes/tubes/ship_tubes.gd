@@ -40,6 +40,30 @@ func follow(machine: SimMachine, place: Transform3D, is_final: bool = false) -> 
 					to_place * ship.view_of(link.to).mouth(link.to_port.id), _lane(link), is_final)
 
 
+## The tube over this point of the floor, the closest one if there are several.
+## Null if there is none within the distance.
+func find_over(point: Vector2, distance: float) -> LinkSim:
+	var closest: LinkSim = null
+	for link: LinkSim in _views:
+		var away: float = _views[link].floor_distance(point)
+		if away < distance:
+			distance = away
+			closest = link
+	return closest
+
+
+## Marks one tube, or none if it is null.
+func highlight(link: LinkSim) -> void:
+	for other: LinkSim in _views:
+		if _views[other].is_highlighted != (other == link):
+			_views[other].is_highlighted = other == link
+
+
+## Where a tube arrives, seen from the middle of the room.
+func end_of(link: LinkSim) -> Vector3:
+	return ship.view_of(link.to).transform * ship.view_of(link.to).mouth(link.to_port.id)
+
+
 ## A tube that is not connected yet. The points are in the world.
 func show_preview(from: Vector3, to: Vector3, color: Color) -> void:
 	_preview.show_color(color)

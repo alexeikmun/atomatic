@@ -91,6 +91,10 @@ func on_tube_connected() -> void:
 	_advance(GoalDef.Kind.CONNECT_TUBE, &"", 1)
 
 
+func on_two_machines_fed() -> void:
+	_advance(GoalDef.Kind.FEED_TWO, &"", 1)
+
+
 func save_state() -> Dictionary:
 	var data: Dictionary = {}
 	for goal_id: StringName in _progress:

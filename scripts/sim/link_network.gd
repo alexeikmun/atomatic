@@ -8,10 +8,13 @@ signal link_removed(link: LinkSim)
 signal removal_refused(link: LinkSim)
 ## A removed tube left this many items in the inventory.
 signal items_returned(link: LinkSim, item_id: StringName, count: int)
+## No output of this Splitter takes these items any more, or it was removed, so
+## they went to the inventory. Of several Splitters, it is the first.
+signal strays_returned(splitter: SplitterSim, counts: Dictionary[StringName, int])
 
 enum Result {
 	OK, LOCKED, NO_PORT, SAME_MACHINE, BOTH_INPUTS, BOTH_OUTPUTS, WRONG_ITEM, OUTPUT_FULL,
-	INPUT_FULL,
+	INPUT_FULL, LOOP,
 }
 
 ## Whether machines can be linked. Research turns this on.
@@ -19,6 +22,7 @@ var is_unlocked: bool = false
 var _config: GameConfig
 var _inventory: Inventory
 var _links: Array[LinkSim] = []
+var _splitters: Array[SplitterSim] = []
 ## Counts deliveries and departures, so that tubes can take turns.
 var _turn: int = 0
 
@@ -32,7 +36,10 @@ func _init(config: GameConfig, inventory: Inventory) -> void:
 func tick() -> void:
 	for link: LinkSim in _links:
 		link.advance()
+	SplitterRoutes.update(_splitters, _links)
+	_collect_strays()
 	_deliver_in_turns()
+	SplitterRoutes.update(_splitters, _links)
 	_send_in_turns()
 	for link: LinkSim in _links:
 		link.update_blocked()
@@ -92,6 +99,10 @@ func check(
 	var input: PortDef = first_port if first_port.is_input else second_port
 	if LinkSim.shared_items(output, input, _config).is_empty():
 		return Result.WRONG_ITEM
+	var from: SimMachine = second if first_port.is_input else first
+	var to: SimMachine = first if first_port.is_input else second
+	if _makes_loop(from, to):
+		return Result.LOOP
 	var first_result: Result = check_port(first, first_port_id)
 	return first_result if first_result != Result.OK else check_port(second, second_port_id)
 
@@ -112,8 +123,101 @@ func add(
 	else:
 		link = LinkSim.new(first, first_port, second, second_port, _config)
 	_links.append(link)
+	_update_routes()
 	link_added.emit(link)
 	return link
+
+
+func add_splitter(splitter: SplitterSim) -> void:
+	_splitters.append(splitter)
+
+
+## The tube that comes into a Splitter, or null.
+func input_of(splitter: SplitterSim) -> LinkSim:
+	var found: Array[LinkSim] = links_at(splitter, splitter.input_port())
+	return null if found.is_empty() else found[0]
+
+
+## Whether a Splitter can be put into this tube.
+func can_insert(link: LinkSim, splitter: SplitterSim = null) -> bool:
+	return is_unlocked and _links.has(link) and (splitter == null
+			or (input_of(splitter) == null and output_links(splitter).is_empty()))
+
+
+## Puts a Splitter without tubes into one. The items inside stay where they are.
+func insert(link: LinkSim, splitter: SplitterSim, output_id: StringName) -> bool:
+	var output: PortDef = _port(splitter, output_id)
+	if not can_insert(link, splitter) or output == null or output.is_input:
+		return false
+	var parts: Array[LinkSim] = LinkSim.split(
+			link, splitter, output, _share_before(link.from, splitter, link.to), _config)
+	link.clear()
+	_replace([link], parts)
+	return true
+
+
+## Takes a Splitter away with its tubes. With only one output, a tube takes its
+## place. Otherwise its items go back to the source or to the inventory, and those
+## that already left it go on. If something fits nowhere, nothing changes.
+func remove_splitter(splitter: SplitterSim) -> bool:
+	if not _splitters.has(splitter):
+		return false
+	var input: LinkSim = input_of(splitter)
+	var outputs: Array[LinkSim] = output_links(splitter)
+	var direct: LinkSim = _direct_link(input, splitter, outputs)
+	var back: Array[ItemContainer] = [_inventory]
+	if input != null:
+		back.push_front(input.from.tube_source())
+	var items: Array[StringName] = []
+	var places: Array[Array] = []
+	var inside: Array[StringName] = splitter.contents.all_items()
+	if input != null:
+		inside.append_array(input.item_ids())
+	for item_id: StringName in inside:
+		if direct == null or not direct.carries(item_id):
+			items.append(item_id)
+			places.append(back)
+	if direct == null:
+		for link: LinkSim in outputs:
+			for item_id: StringName in link.item_ids():
+				items.append(item_id)
+				places.append([link.to.tube_target()] + back)
+	if not ItemContainer.can_hand_out(items, places):
+		return false
+	var old: Array[LinkSim] = outputs.duplicate()
+	if input != null:
+		old.push_front(input)
+	for link: LinkSim in old:
+		link.clear()
+	splitter.contents.clear()
+	_splitters.erase(splitter)
+	var chosen: Array[int] = ItemContainer.hand_out_each(items, places)
+	var new: Array[LinkSim] = []
+	if direct != null:
+		new.append(direct)
+	_replace(old, new)
+	var returned: Dictionary[StringName, int] = {}
+	for i: int in items.size():
+		if places[i][chosen[i]] == _inventory:
+			returned[items[i]] = returned.get(items[i], 0) + 1
+	if not returned.is_empty():
+		strays_returned.emit(splitter, returned)
+	return true
+
+
+## Whether a machine has tubes at its outputs, but nothing can leave through any.
+func is_all_blocked(machine: SimMachine) -> bool:
+	var outputs: Array[LinkSim] = output_links(machine)
+	return not outputs.is_empty() and outputs.all(func(link: LinkSim) -> bool:
+		return link.is_blocked)
+
+
+## Whether one output of a machine reaches two others through Splitters.
+func feeds_two_machines() -> bool:
+	return _links.any(func(link: LinkSim) -> bool:
+		var fed: Array[SimMachine] = SplitterRoutes.machines_after(link, _links)
+		fed.erase(link.from)
+		return not link.from is SplitterSim and fed.size() >= 2)
 
 
 ## Whether everything inside a tube would fit somewhere.
@@ -137,6 +241,7 @@ func remove(link: LinkSim) -> bool:
 	var items: Array[StringName] = link.item_ids()
 	link.clear()
 	_links.erase(link)
+	_update_routes()
 	var chosen: Array[int] = ItemContainer.hand_out(items, _places_for(link))
 	link_removed.emit(link)
 	var returned: Dictionary[StringName, int] = {}
@@ -165,13 +270,15 @@ func load_state(data: Array[Dictionary], machines: Array[SimMachine]) -> void:
 		var from_port: PortDef = _saved_port(from, entry, "from_port", item_id, false)
 		var to_port: PortDef = _saved_port(to, entry, "to_port", item_id, true)
 		if from_port == null or to_port == null or from == to \
-				or LinkSim.shared_items(from_port, to_port, _config).is_empty():
+				or LinkSim.shared_items(from_port, to_port, _config).is_empty() \
+				or _makes_loop(from, to):
 			continue
 		var link: LinkSim = LinkSim.new(from, from_port, to, to_port, _config)
 		link.load_state(entry)
 		_turn = maxi(_turn, maxi(link.delivery_turn, link.send_turn))
 		if not SaveReader.get_bool(entry, "closed") or not _empty_closed(link):
 			_links.append(link)
+	_update_routes()
 
 
 ## Tubes removed in older versions stayed until they were empty. False if
@@ -181,6 +288,63 @@ func _empty_closed(link: LinkSim) -> bool:
 	var left: int = ItemContainer.hand_out(items, _places_for(link)).count(-1)
 	link.keep_last(left)
 	return left == 0
+
+
+func _update_routes() -> void:
+	SplitterRoutes.update(_splitters, _links)
+
+
+## Items that no output takes any more leave the tubes at once, so the others can
+## go on. They wait in the Splitter until they fit in the inventory.
+func _collect_strays() -> void:
+	for link: LinkSim in _links:
+		if link.to is SplitterSim:
+			(link.to as SplitterSim).contents.hold(link.take_strays())
+	var first: SplitterSim = null
+	var returned: Dictionary[StringName, int] = {}
+	for splitter: SplitterSim in _splitters:
+		for item_id: StringName in splitter.contents.stray_ids():
+			var moved: int = ItemContainer.move(splitter.contents, _inventory, item_id)
+			if moved > 0:
+				returned[item_id] = returned.get(item_id, 0) + moved
+				first = splitter if first == null else first
+	if first != null:
+		strays_returned.emit(first, returned)
+
+
+## Whether this tube would close a loop made only of Splitters.
+func _makes_loop(from: SimMachine, to: SimMachine) -> bool:
+	return from is SplitterSim and to is SplitterSim \
+			and SplitterRoutes.leads_to(to as SplitterSim, from as SplitterSim, _links)
+
+
+## New tubes take the place of old ones, which are empty.
+func _replace(old: Array[LinkSim], new: Array[LinkSim]) -> void:
+	for link: LinkSim in old:
+		_links.erase(link)
+	_links.append_array(new)
+	_update_routes()
+	for link: LinkSim in old:
+		link_removed.emit(link)
+	for link: LinkSim in new:
+		link_added.emit(link)
+
+
+## What replaces a Splitter with one output, already with the items it can carry.
+## Null if the two machines cannot be connected.
+func _direct_link(input: LinkSim, splitter: SplitterSim, outputs: Array[LinkSim]) -> LinkSim:
+	if input == null or outputs.size() != 1 or input.from == outputs[0].to \
+			or LinkSim.shared_items(input.from_port, outputs[0].to_port, _config).is_empty():
+		return null
+	return LinkSim.join(input, splitter.contents.all_items(), outputs[0],
+			_share_before(input.from, splitter, outputs[0].to), _config)
+
+
+## How far along the way between two machines a third one stands, from 0 to 1.
+func _share_before(from: SimMachine, middle: SimMachine, to: SimMachine) -> float:
+	var before: float = from.footprint.center().distance_to(middle.footprint.center())
+	var after: float = middle.footprint.center().distance_to(to.footprint.center())
+	return before / (before + after)
 
 
 func _deliver_in_turns() -> void:

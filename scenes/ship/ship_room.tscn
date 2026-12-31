@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ij177audd5ck"]
 
+[ext_resource type="PackedScene" path="res://scenes/machines/splitter_view.tscn" id="splitter_view"]
 [ext_resource type="PackedScene" path="res://scenes/machines/electron_generator_view.tscn" id="electron_view"]
 [ext_resource type="PackedScene" path="res://scenes/machines/storage_view.tscn" id="storage_view"]
 [ext_resource type="Material" path="res://scenes/materials/ship_floor.tres" id="3"]
@@ -49,6 +50,7 @@ machine_scenes = Dictionary[StringName, PackedScene]({
 &"electron_generator": ExtResource("electron_view"),
 &"nucleon_assembler": ExtResource("22"),
 &"quark_generator": ExtResource("21"),
+&"splitter": ExtResource("splitter_view"),
 &"storage_tier_1": ExtResource("storage_view")
 })
 

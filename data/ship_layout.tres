@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/machines/nucleon_assembler.tres" id="5"]
 [ext_resource type="Resource" path="res://data/machines/electron_generator.tres" id="6"]
 [ext_resource type="Resource" path="res://data/machines/storage_tier_1.tres" id="7"]
+[ext_resource type="Resource" path="res://data/machines/splitter.tres" id="8"]
 
 [sub_resource type="Resource" id="offer_generator"]
 script = ExtResource("1")
@@ -32,9 +33,13 @@ machine = ExtResource("7")
 base_cost = 250.0
 cost_growth = 1.5
 
+[sub_resource type="Resource" id="offer_splitter"]
+script = ExtResource("1")
+machine = ExtResource("8")
+
 [resource]
 script = ExtResource("3")
 grid_size = Vector2i(14, 9)
 cell_size = 1.0
 alien_radius = 0.45
-offers = Array[ExtResource("1")]([SubResource("offer_generator"), SubResource("offer_assembler"), SubResource("offer_electrons"), SubResource("offer_storage")])
+offers = Array[ExtResource("1")]([SubResource("offer_generator"), SubResource("offer_assembler"), SubResource("offer_electrons"), SubResource("offer_storage"), SubResource("offer_splitter")])

@@ -81,7 +81,9 @@ func refresh() -> void:
 	var owned: int = _shop.owned_count(machine.id)
 	_owned.text = tr(&"BUILD_OWNED").format({"count": owned})
 	_owned_badge.visible = owned > 0
-	_price.text = NumberFormatter.format(_shop.next_cost(offer))
+	var cost: BigNumber = _shop.next_cost(offer)
+	(%Coin as Control).visible = not cost.is_zero()
+	_price.text = tr(&"BUILD_FREE") if cost.is_zero() else NumberFormatter.format(cost)
 	disabled = not _shop.can_afford(offer)
 	_price.add_theme_color_override(&"font_color", _EXPENSIVE_COLOR if disabled else _PRICE_COLOR)
 	for part: CanvasItem in _dimmed_parts:

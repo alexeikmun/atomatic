@@ -8,6 +8,8 @@ extends Node3D
 signal changed
 ## What clicking right now would do.
 signal result_changed(result: BuildRules.Result)
+## Clicking now would put it into a tube.
+signal insertion_offered
 ## The player tried a place that is not allowed.
 signal refused
 
@@ -28,6 +30,8 @@ var _mouse_position: Vector2
 var _cell: Vector2i
 var _turns: int = 0
 var _result: BuildRules.Result = BuildRules.Result.OK
+## The tube it would go into, or null.
+var _tube: LinkSim = null
 ## What the last check was about, to skip checks that would say the same.
 var _checked: Array = []
 var _cancel_click: ClickOrDrag = ClickOrDrag.new(&"build_cancel")
@@ -120,6 +124,8 @@ func _clear() -> void:
 		ship.tubes.settle(moved_machine)
 	offer = null
 	moved_machine = null
+	_tube = null
+	ship.tubes.highlight(null)
 	_turns = 0
 	_cancel_click.reset()
 	_ghost.clear()
@@ -128,10 +134,18 @@ func _clear() -> void:
 
 func _try_place() -> void:
 	var result: BuildRules.Result
-	if offer != null:
+	# The tube may be gone since the last check.
+	_find_tube()
+	var output: StringName = _output_for_tube()
+	if offer != null and _tube != null:
+		result = _simulation.build_into(
+				_tube, output, offer.machine.id, _cell, _turns, _alien())
+	elif offer != null:
 		result = _simulation.build(offer.machine.id, _cell, _turns, _alien())
 	else:
 		result = _simulation.move(moved_machine, _cell, _turns, _alien())
+		if result == BuildRules.Result.OK and _tube != null:
+			_simulation.network.insert(_tube, moved_machine as SplitterSim, output)
 	if result != BuildRules.Result.OK:
 		_check()
 		refused.emit()
@@ -175,6 +189,31 @@ func _check(is_first: bool = false) -> void:
 	_ghost.set_good(_result == BuildRules.Result.OK)
 	_tiles.show_tiles(_simulation.grid, _tile_kinds(place))
 	result_changed.emit(_result)
+	_find_tube()
+	ship.tubes.highlight(_tube)
+	if _tube != null:
+		insertion_offered.emit()
+
+
+## A Splitter without tubes goes into the one above it.
+func _find_tube() -> void:
+	_tube = null
+	if _result != BuildRules.Result.OK or not _definition() is SplitterDef:
+		return
+	var middle: Vector3 = _place().origin
+	var found: LinkSim = ship.tubes.find_over(
+			Vector2(middle.x, middle.z), _simulation.grid.cell_size * 0.5)
+	if found != null and _simulation.network.can_insert(found, moved_machine as SplitterSim):
+		_tube = found
+
+
+## The one that points the most to where the tube goes.
+func _output_for_tube() -> StringName:
+	return &"" if _tube == null else _ghost.output_toward(ship.tubes.end_of(_tube), _place())
+
+
+func _place() -> Transform3D:
+	return ship.place_of(Footprint.new(_definition(), _cell, _turns))
 
 
 func _tile_kinds(place: Footprint) -> Dictionary[Vector2i, FloorTiles.Kind]:

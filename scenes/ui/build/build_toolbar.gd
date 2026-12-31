@@ -76,7 +76,8 @@ func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedS
 	simulation.wallet.changed.connect(_queue_refresh)
 	simulation.research.levels_changed.connect(_queue_refresh)
 	simulation.research.levels_changed.connect(_show_unlocked)
-	simulation.machine_added.connect(func(_machine: SimMachine) -> void: _queue_refresh())
+	simulation.machine_added.connect(_queue_refresh.unbind(1))
+	simulation.machine_removed.connect(_queue_refresh.unbind(1))
 
 
 ## A click anywhere else only closes the menu, so nothing else may get it. Other
@@ -165,6 +166,11 @@ func show_connecting(is_active: bool, has_first_end: bool) -> void:
 
 func show_result(result: BuildRules.Result) -> void:
 	_status.show_status(tr(_REASONS[result]), result != BuildRules.Result.OK)
+
+
+## The click would also put it into a tube.
+func show_insertion() -> void:
+	_status.show_status(tr(&"BUILD_INTO_TUBE"), false)
 
 
 func show_refused() -> void:

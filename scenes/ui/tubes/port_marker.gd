@@ -13,6 +13,7 @@ const _INPUT_COLOR: Color = Color(0.5, 0.95, 1.0)
 const _DARK_ALPHA: float = 0.3
 const _AIMED_SCALE: float = 1.25
 const _GAP: float = 8.0
+const _SMALL_SCALE: float = 0.62
 ## Markers get smaller when a meter in the room takes fewer pixels than this.
 const _FULL_SIZE_PIXELS: float = 80.0
 const _MIN_SCALE: float = 0.6
@@ -30,6 +31,9 @@ var is_aimed: bool = false:
 		is_aimed = value
 		z_index = 1 if is_aimed else 0
 		queue_redraw()
+
+## Smaller, for ports that are close together.
+var is_small: bool = false
 
 var _is_input: bool = false
 var _mouth: Vector2
@@ -52,6 +56,8 @@ func place(camera: Camera3D, mouth: Vector3) -> void:
 	_mouth = camera.unproject_position(mouth)
 	var side: Vector2 = camera.unproject_position(mouth + camera.global_basis.x)
 	var zoom: float = clampf(_mouth.distance_to(side) / _FULL_SIZE_PIXELS, _MIN_SCALE, 1.0)
+	if is_small and not is_aimed:
+		zoom *= _SMALL_SCALE
 	scale = Vector2.ONE * zoom * (_AIMED_SCALE if is_aimed else 1.0)
 	position = _mouth - Vector2(size.x * 0.5, size.y + _GAP * zoom)
 

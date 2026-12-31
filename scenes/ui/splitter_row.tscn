@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://u5hssmmxxdsv"]
+
+[ext_resource type="Script" path="res://scenes/ui/splitter_row.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/filter_chip.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/arrow.svg" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/minus.svg" id="6"]
+
+[node name="SplitterRow" type="PanelContainer"]
+theme_type_variation = &"Inset"
+script = ExtResource("1")
+chip_scene = ExtResource("2")
+idle_icon = ExtResource("6")
+
+[node name="Column" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Info" type="HBoxContainer" parent="Column"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Arrow" type="TextureRect" parent="Column/Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 26)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Target" type="Label" parent="Column/Info"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"StrongLabel"
+text_overrun_behavior = 3
+
+[node name="Rate" type="Label" parent="Column/Info"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(48, 0)
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 2
+
+[node name="Status" parent="Column/Info" instance=ExtResource("4")]
+unique_name_in_owner = true
+size_flags_vertical = 4
+
+[node name="Filters" type="HBoxContainer" parent="Column"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Any" type="Button" parent="Column/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "SPLITTER_ANY_TOOLTIP"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 13
+toggle_mode = true
+text = "SPLITTER_ANY"
+script = ExtResource("5")
+is_squashy = true
+
+[node name="Items" type="HFlowContainer" parent="Column/Filters"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5

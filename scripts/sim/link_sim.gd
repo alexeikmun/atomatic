@@ -2,7 +2,8 @@ class_name LinkSim
 extends RefCounted
 ## A tube from a machine's output to another machine's input. Items travel in a
 ## queue: if the first one finds no room, it waits at the end and the others stop
-## behind it. LinkNetwork decides which tube goes first.
+## behind it. Only another kind of item that does fit changes places with it, or
+## one kind could stop all the others. LinkNetwork decides which tube goes first.
 
 signal blocked_changed
 
@@ -76,6 +77,47 @@ static func shared_items(output: PortDef, input: PortDef, config: GameConfig) ->
 		return output.accepts(item.id) and input.accepts(item.id))
 
 
+## The two tubes that take the place of one when a Splitter is put into it. The
+## share is how far along it stands, from 0 to 1. Items stay where they are.
+static func split(
+		link: LinkSim, splitter: SplitterSim, output: PortDef, share: float, config: GameConfig
+) -> Array[LinkSim]:
+	var before: LinkSim = LinkSim.new(
+			link.from, link.from_port, splitter, splitter.input_port(), config)
+	var after: LinkSim = LinkSim.new(splitter, output, link.to, link.to_port, config)
+	for parcel: Parcel in link._parcels:
+		var progress: float = link.progress_of(parcel, 1.0)
+		if progress < share:
+			before._insert(parcel.item_id, progress / share)
+		else:
+			after._insert(parcel.item_id, (progress - share) / maxf(1.0 - share, _EPSILON))
+	before._continue_from(link, link)
+	after._continue_from(link, link)
+	return [before, after]
+
+
+## The tube that takes the place of a Splitter with one output. It may hold more
+## than usual until they arrive. What it cannot carry is left out.
+static func join(
+		before: LinkSim, waiting: Array[StringName], after: LinkSim, share: float,
+		config: GameConfig
+) -> LinkSim:
+	var link: LinkSim = LinkSim.new(
+			before.from, before.from_port, after.to, after.to_port, config)
+	for parcel: Parcel in after._parcels:
+		link._insert(parcel.item_id, lerpf(share, 1.0, after.progress_of(parcel, 1.0)))
+	for item_id: StringName in waiting:
+		link._insert(item_id, share)
+	for parcel: Parcel in before._parcels:
+		link._insert(parcel.item_id, share * before.progress_of(parcel, 1.0))
+	link._continue_from(before, after)
+	return link
+
+
+func carries(item_id: StringName) -> bool:
+	return carried.any(func(item: ItemDef) -> bool: return item.id == item_id)
+
+
 ## Moves everything inside by one tick. Nothing passes the item before it.
 func advance() -> void:
 	_age += 1
@@ -91,10 +133,17 @@ func advance() -> void:
 
 ## Puts the first item into the target, if it is there and has room.
 func deliver() -> bool:
-	if _parcels.is_empty() or _parcels[0].ticks_left > 0 \
-			or to.tube_target().add(_parcels[0].item_id) == 0:
+	if _parcels.is_empty() or _parcels[0].ticks_left > 0:
 		return false
+	var target: ItemContainer = to.tube_target()
+	var next: int = _parcels.find_custom(func(parcel: Parcel) -> bool:
+		return target.free_space(parcel.item_id) > 0)
+	if next < 0:
+		return false
+	var item_id: StringName = _parcels[next].item_id
+	_parcels[next].item_id = _parcels[0].item_id
 	_parcels.remove_at(0)
+	target.add(item_id)
 	_count_arrival()
 	return true
 
@@ -115,6 +164,7 @@ func send() -> bool:
 		_parcels.append(Parcel.new(item_id, _travel_ticks))
 		from.tube_source().remove(item_id)
 	_allowance -= 1.0
+	from.on_sent(from_port)
 	return true
 
 
@@ -124,8 +174,7 @@ func update_blocked() -> void:
 	if not _parcels.is_empty():
 		is_waiting = _parcels[0].ticks_left == 0
 	elif _next_item().is_empty():
-		is_waiting = carried.any(func(item: ItemDef) -> bool:
-			return from.tube_source().count(item.id) > 0)
+		is_waiting = _has_what_waits()
 	_waiting_ticks = _waiting_ticks + 1 if is_waiting else 0
 	var is_now_blocked: bool = _waiting_ticks > _BLOCKED_AFTER_SECONDS * _ticks_per_second
 	if is_now_blocked != is_blocked:
@@ -135,7 +184,12 @@ func update_blocked() -> void:
 
 ## Whether nothing more can enter until the other end has room.
 func is_stuck() -> bool:
-	return is_blocked and _parcels.size() >= _capacity
+	return is_blocked and (_parcels.is_empty() or _parcels.size() >= _capacity)
+
+
+## Whether the other end takes none of these items at all, full or not.
+func is_unwanted() -> bool:
+	return not carried.any(func(item: ItemDef) -> bool: return to.tube_target().accepts(item.id))
 
 
 ## What is inside, oldest first.
@@ -165,6 +219,16 @@ func rate() -> float:
 ## Only LinkNetwork may empty it, when it knows where everything goes.
 func clear() -> void:
 	_parcels.clear()
+
+
+## Takes out what the other end does not take any more.
+func take_strays() -> Array[StringName]:
+	var strays: Array[StringName] = []
+	for parcel: Parcel in _parcels.duplicate():
+		if not to.tube_target().accepts(parcel.item_id):
+			strays.append(parcel.item_id)
+			_parcels.erase(parcel)
+	return strays
 
 
 ## Keeps only these last ones, when loading a tube from before items could wait.
@@ -201,8 +265,22 @@ func load_state(data: Dictionary) -> void:
 
 
 func _restore(item_id: StringName, ticks_left: int) -> void:
-	if carried.any(func(item: ItemDef) -> bool: return item.id == item_id):
+	if carries(item_id):
 		_parcels.append(Parcel.new(item_id, clampi(ticks_left, 0, _travel_ticks)))
+
+
+## Adds an item this far along, behind the others.
+func _insert(item_id: StringName, progress: float) -> void:
+	_restore(item_id, roundi(_travel_ticks * (1.0 - progress)))
+
+
+## Keeps the turns and the shown rate of the tubes it takes the place of.
+func _continue_from(start: LinkSim, end: LinkSim) -> void:
+	_allowance = start._allowance
+	send_turn = start.send_turn
+	delivery_turn = end.delivery_turn
+	_age = end._age
+	_arrivals = end._arrivals.duplicate()
 
 
 func _count_arrival() -> void:
@@ -219,13 +297,33 @@ func _has_space_at_start() -> bool:
 ## Prefers what will find room. A tube with only one kind of item sends it anyway
 ## and lets it wait inside; with more, one that does not fit would stop the rest.
 func _next_item() -> StringName:
-	for item: ItemDef in carried:
-		if from.tube_source().count(item.id) > 0 \
-				and to.tube_target().free_space(item.id) > _count_inside(item.id):
-			return item.id
-	if carried.size() == 1 and from.tube_source().count(carried[0].id) > 0:
-		return carried[0].id
-	return &""
+	var ready: Array[StringName] = _ready_items()
+	for item_id: StringName in ready:
+		if to.tube_target().room_ahead(item_id) > _count_inside(item_id):
+			return item_id
+	return ready[0] if carried.size() == 1 and not ready.is_empty() else &""
+
+
+## What the source has and the target takes. A Splitter sends the oldest first.
+func _ready_items() -> Array[StringName]:
+	var source: ItemContainer = from.tube_source()
+	var ready: Array[StringName] = []
+	if from is SplitterSim:
+		ready = source.item_ids().filter(carries)
+	else:
+		for item: ItemDef in carried:
+			if source.count(item.id) > 0:
+				ready.append(item.id)
+	return ready.filter(func(item_id: StringName) -> bool:
+		return from.sends(from_port, item_id) and to.tube_target().accepts(item_id))
+
+
+## Whether the source has something for this tube. What the target never takes
+## only counts if it takes nothing else either.
+func _has_what_waits() -> bool:
+	return not _ready_items().is_empty() or (is_unwanted() and carried.any(
+			func(item: ItemDef) -> bool:
+				return from.tube_source().count(item.id) > 0 and from.sends(from_port, item.id)))
 
 
 func _count_inside(item_id: StringName) -> int:

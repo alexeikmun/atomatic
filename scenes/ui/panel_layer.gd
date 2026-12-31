@@ -31,6 +31,7 @@ var _lift: float = 0.0
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
 @onready var _producer_panel: ProducerPanel = %ProducerPanel
 @onready var _storage_panel: StoragePanel = %StoragePanel
+@onready var _splitter_panel: SplitterPanel = %SplitterPanel
 @onready var _trader_panel: TraderPanel = %TraderPanel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
 @onready var _bag: Control = %Bag
@@ -38,9 +39,10 @@ var _lift: float = 0.0
 @onready var _details: ItemDetails = %ItemDetails
 @onready var _trade: TradeWindow = %TradeWindow
 @onready var _machine_panels: Array[MachinePanel] = [
-	_craft_panel, _generator_panel, _producer_panel, _storage_panel]
+	_craft_panel, _generator_panel, _producer_panel, _storage_panel, _splitter_panel]
 @onready var _panels: Array[GamePanel] = [
-	_craft_panel, _generator_panel, _producer_panel, _storage_panel, _trader_panel, _inventory_panel]
+	_craft_panel, _generator_panel, _producer_panel, _storage_panel, _splitter_panel,
+	_trader_panel, _inventory_panel]
 
 
 func _ready() -> void:
@@ -102,6 +104,8 @@ func open_machine(machine: SimMachine, view: MachineView) -> void:
 		_generator_panel.open(_simulation, machine as GeneratorSim, view)
 	elif machine is ProducerSim:
 		_producer_panel.open(_simulation, machine as ProducerSim, view)
+	elif machine is SplitterSim:
+		_splitter_panel.open(_simulation, machine as SplitterSim, view)
 	elif machine is StorageSim:
 		_storage_panel.open(_simulation, machine as StorageSim)
 		# It can only be filled from there.
@@ -246,7 +250,7 @@ func _update_lift() -> void:
 	var lift: float = 0.0
 	# Beside a machine panel, the inventory is lower and needs no more than it.
 	for panel: GamePanel in [_inventory_panel, _craft_panel, _generator_panel, _producer_panel,
-			_storage_panel, _trader_panel]:
+			_storage_panel, _splitter_panel, _trader_panel]:
 		if panel.visible:
 			lift = panel.view_lift
 	if lift != _lift:

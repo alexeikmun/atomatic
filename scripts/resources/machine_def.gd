@@ -15,11 +15,13 @@ extends Resource
 @export var needed_research: StringName
 ## Where tubes can be connected. Its view needs a TubePort for each.
 @export var ports: Array[PortDef] = []
+## Whether the player can take it away again.
+@export var is_removable: bool = false
 @export_group("Footprint")
 ## Cells it covers, as width and depth, when it faces the front of the ship.
 @export var footprint_size: Vector2i = Vector2i(2, 2)
 ## Cells the alien uses it from, counted from its back left cell. All of them
-## must stay free and reachable.
+## must stay free and reachable. None if it can be used from anywhere.
 @export var access_cells: Array[Vector2i] = [Vector2i(0, 2), Vector2i(1, 2)]
 
 

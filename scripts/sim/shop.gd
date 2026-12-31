@@ -34,3 +34,7 @@ func missing_coins(offer: ShopOfferDef) -> BigNumber:
 ## Counts one more copy as owned, which raises the next cost.
 func add_copy(machine_id: StringName) -> void:
 	_owned[machine_id] = owned_count(machine_id) + 1
+
+
+func remove_copy(machine_id: StringName) -> void:
+	_owned[machine_id] = maxi(0, owned_count(machine_id) - 1)

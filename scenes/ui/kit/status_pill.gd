@@ -18,3 +18,9 @@ func show_status(text: String, is_warning: bool, icon: Texture2D = null) -> void
 		_icon.texture = warning_icon if is_warning else working_icon
 	theme_type_variation = &"WarningPill" if is_warning else &"WorkingPill"
 	reset_size()
+
+
+## Neither good nor bad: nothing happens there.
+func show_neutral(text: String, icon: Texture2D) -> void:
+	show_status(text, false, icon)
+	theme_type_variation = &"NeutralPill"

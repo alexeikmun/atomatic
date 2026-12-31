@@ -10,6 +10,7 @@ const _REASONS: Dictionary[LinkNetwork.Result, StringName] = {
 	LinkNetwork.Result.WRONG_ITEM: &"TUBE_WRONG_ITEM",
 	LinkNetwork.Result.OUTPUT_FULL: &"TUBE_OUTPUT_FULL",
 	LinkNetwork.Result.INPUT_FULL: &"TUBE_INPUT_FULL",
+	LinkNetwork.Result.LOOP: &"TUBE_LOOP",
 }
 
 

@@ -72,6 +72,16 @@ func tube_source() -> ItemContainer:
 	return output_storage()
 
 
+## Whether a tube at this port may take an item out now.
+func sends(_port: PortDef, _item_id: StringName) -> bool:
+	return true
+
+
+## A tube at this port took one item.
+func on_sent(_port: PortDef) -> void:
+	pass
+
+
 func save_state() -> Dictionary:
 	return {}
 

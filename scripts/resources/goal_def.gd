@@ -11,6 +11,7 @@ enum Kind {
 	MINE_ANY,  ## Mine any quarks; target_id is unused.
 	LOAD_ITEM,  ## Put target_id, an item ID, in the loading bay.
 	CONNECT_TUBE,  ## Connect any two machines; target_id is unused.
+	FEED_TWO,  ## One output reaches two machines through Splitters; target_id is unused.
 }
 
 ## Stable ID used by save files. Never change it once released.

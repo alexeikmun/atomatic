@@ -29,17 +29,40 @@ static func move(
 ## Puts each item into the first of these places that has room. Returns which one
 ## took each, or -1 where none did. Listeners only see the end result.
 static func hand_out(items: Array[StringName], places: Array[ItemContainer]) -> Array[int]:
+	var places_of_each: Array[Array] = []
+	places_of_each.resize(items.size())
+	places_of_each.fill(places)
+	return hand_out_each(items, places_of_each)
+
+
+## The same, with other places for each item.
+static func hand_out_each(items: Array[StringName], places_of_each: Array[Array]) -> Array[int]:
 	var chosen: Array[int] = []
-	for item_id: StringName in items:
-		var index: int = places.find_custom(func(place: ItemContainer) -> bool:
-			return place.free_space(item_id) > 0)
-		if index >= 0:
-			places[index]._put(item_id, 1)
+	var filled: Array[ItemContainer] = []
+	for i: int in items.size():
+		var index: int = places_of_each[i].find_custom(func(place: ItemContainer) -> bool:
+			return place.free_space(items[i]) > 0)
 		chosen.append(index)
-	for i: int in places.size():
-		if chosen.has(i):
-			places[i].changed.emit()
+		if index >= 0:
+			var place: ItemContainer = places_of_each[i][index]
+			place._put(items[i], 1)
+			if not filled.has(place):
+				filled.append(place)
+	for place: ItemContainer in filled:
+		place.changed.emit()
 	return chosen
+
+
+## Whether hand_out_each() would find a place for everything.
+static func can_hand_out(items: Array[StringName], places_of_each: Array[Array]) -> bool:
+	var copies: Dictionary[ItemContainer, ItemContainer] = {}
+	var copied_places: Array[Array] = []
+	for places: Array in places_of_each:
+		copied_places.append(places.map(func(place: ItemContainer) -> ItemContainer:
+			if not copies.has(place):
+				copies[place] = place.copy()
+			return copies[place]))
+	return not hand_out_each(items, copied_places).has(-1)
 
 
 ## A separate one with the same contents, to try something out.
@@ -53,6 +76,17 @@ func count(_item_id: StringName) -> int:
 
 func free_space(_item_id: StringName) -> int:
 	return 0
+
+
+## Whether it takes this at all, even if there is no room now. Ports already say
+## it for most machines.
+func accepts(_item_id: StringName) -> bool:
+	return true
+
+
+## Room for an item here and wherever it goes on to by itself.
+func room_ahead(item_id: StringName) -> int:
+	return free_space(item_id)
 
 
 ## IDs of the items inside, each once.

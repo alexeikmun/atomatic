@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://b5q1pfw00hgm8"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/splitter_panel.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/splitter.svg" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/splitter_row.tscn" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/tube_remove.svg" id="6"]
+
+[node name="SplitterPanel" instance=ExtResource("1")]
+custom_minimum_size = Vector2(470, 0)
+script = ExtResource("2")
+row_scene = ExtResource("4")
+view_lift = 2.3
+
+[node name="Column" type="VBoxContainer" parent="Body"]
+theme_override_constants/separation = 7
+
+[node name="HeaderSpace" type="Control" parent="Body/Column"]
+custom_minimum_size = Vector2(0, 36)
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Body/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+[node name="Refusal" type="Label" parent="Body/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+theme_type_variation = &"WarningLabel"
+theme_override_font_sizes/font_size = 15
+text = "SPLITTER_NO_ROOM"
+autowrap_mode = 3
+
+[node name="RemoveButton" type="Button" parent="Body/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "SPLITTER_REMOVE"
+icon = ExtResource("6")
+script = ExtResource("5")
+is_icon_beside_text = true
+is_squashy = true
+
+[node name="Icon" parent="Chrome/Header/Row"]
+texture = ExtResource("3")
+
+[node name="Title" parent="Chrome/Header/Row"]
+text = "MACHINE_SPLITTER"
