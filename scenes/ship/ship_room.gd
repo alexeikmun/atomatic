@@ -29,6 +29,8 @@ func show_simulation(simulation: Simulation) -> void:
 	_walkable.navigation_mesh.agent_radius = simulation.config.layout.alien_radius
 	for machine: SimMachine in simulation.machines():
 		_add_view(machine)
+	# A new game has no machines, but its floor must be walkable too.
+	_queue_bake()
 	for link: LinkSim in simulation.links():
 		_add_tube(link)
 	simulation.machine_added.connect(_on_machine_added)
