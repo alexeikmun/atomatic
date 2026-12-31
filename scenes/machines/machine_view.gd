@@ -12,6 +12,7 @@ var _squash: Tween
 
 @onready var visual: Node3D = %Visual
 @onready var interactable: Interactable = %Interactable
+@onready var _contact_shadow: MeshInstance3D = %ContactShadow
 
 
 ## Connects the view to its machine. Call it after adding the view to the tree.
@@ -46,6 +47,7 @@ func front_direction() -> float:
 func set_faded(is_faded: bool) -> void:
 	for node: Node in visual.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).transparency = _FADED if is_faded else 0.0
+	_contact_shadow.visible = not is_faded
 
 
 ## Where a tube for this item leaves the machine.

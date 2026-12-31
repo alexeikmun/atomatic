@@ -2,7 +2,6 @@
 
 [ext_resource type="Material" path="res://scenes/materials/ship_wall.tres" id="2"]
 [ext_resource type="Material" path="res://scenes/materials/ship_floor.tres" id="3"]
-[ext_resource type="Material" path="res://scenes/materials/ship_floor_inlay.tres" id="4"]
 [ext_resource type="Material" path="res://scenes/materials/ship_trim.tres" id="5"]
 [ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="6"]
 [ext_resource type="Material" path="res://scenes/materials/dark_gloss.tres" id="7"]
@@ -14,6 +13,7 @@
 [ext_resource type="Script" path="res://scenes/ship/room_wall.gd" id="25"]
 [ext_resource type="Script" path="res://scenes/ship/room_pillar.gd" id="26"]
 [ext_resource type="Script" path="res://scenes/ship/room_shell.gd" id="27"]
+[ext_resource type="Script" path="res://scenes/ship/ship_floor.gd" id="28"]
 
 [sub_resource type="BoxShape3D" id="shape_floor"]
 size = Vector3(14.8, 1, 9.8)
@@ -26,11 +26,6 @@ size = Vector3(0.4, 6, 9.8)
 
 [sub_resource type="BoxMesh" id="mesh_floor"]
 size = Vector3(14.8, 1, 9.8)
-
-[sub_resource type="CylinderMesh" id="mesh_inlay"]
-top_radius = 2.6
-bottom_radius = 2.6
-height = 0.02
 
 [sub_resource type="BoxMesh" id="mesh_wall_long"]
 size = Vector3(14.4, 3.4, 0.4)
@@ -50,9 +45,13 @@ height = 9.9
 radius = 0.38
 height = 4.2
 
-[sub_resource type="CapsuleMesh" id="mesh_strip"]
-radius = 0.05
-height = 13.2
+[sub_resource type="CapsuleMesh" id="mesh_strip_long"]
+radius = 0.022
+height = 13.7
+
+[sub_resource type="CapsuleMesh" id="mesh_strip_short"]
+radius = 0.022
+height = 8.7
 
 [sub_resource type="TorusMesh" id="mesh_window_frame"]
 inner_radius = 0.6
@@ -117,11 +116,7 @@ shape = SubResource("shape_wall_z")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 mesh = SubResource("mesh_floor")
 surface_material_override/0 = ExtResource("3")
-
-[node name="FloorInlay" type="MeshInstance3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 1.2)
-mesh = SubResource("mesh_inlay")
-surface_material_override/0 = ExtResource("4")
+script = ExtResource("28")
 
 [node name="Walls" type="Node3D" parent="Shell"]
 
@@ -189,6 +184,12 @@ transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
 mesh = SubResource("mesh_trim_long")
 surface_material_override/0 = ExtResource("5")
 
+[node name="Strip" type="MeshInstance3D" parent="Shell/Walls/Back"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.045, 0.215)
+cast_shadow = 0
+mesh = SubResource("mesh_strip_long")
+surface_material_override/0 = ExtResource("6")
+
 [node name="Front" type="Node3D" parent="Shell/Walls"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 4.7)
 script = ExtResource("25")
@@ -208,6 +209,12 @@ transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
 cast_shadow = 0
 mesh = SubResource("mesh_trim_long")
 surface_material_override/0 = ExtResource("5")
+
+[node name="Strip" type="MeshInstance3D" parent="Shell/Walls/Front"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.045, 0.215)
+cast_shadow = 0
+mesh = SubResource("mesh_strip_long")
+surface_material_override/0 = ExtResource("6")
 
 [node name="Left" type="Node3D" parent="Shell/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, 0, 0)
@@ -229,6 +236,12 @@ cast_shadow = 0
 mesh = SubResource("mesh_trim_short")
 surface_material_override/0 = ExtResource("5")
 
+[node name="Strip" type="MeshInstance3D" parent="Shell/Walls/Left"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.045, 0.215)
+cast_shadow = 0
+mesh = SubResource("mesh_strip_short")
+surface_material_override/0 = ExtResource("6")
+
 [node name="Right" type="Node3D" parent="Shell/Walls"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.2, 0, 0)
 script = ExtResource("25")
@@ -248,6 +261,12 @@ transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.4, 0)
 cast_shadow = 0
 mesh = SubResource("mesh_trim_short")
 surface_material_override/0 = ExtResource("5")
+
+[node name="Strip" type="MeshInstance3D" parent="Shell/Walls/Right"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.045, 0.215)
+cast_shadow = 0
+mesh = SubResource("mesh_strip_short")
+surface_material_override/0 = ExtResource("6")
 
 [node name="PillarBackLeft" type="Node3D" parent="Shell/Walls" node_paths=PackedStringArray("walls")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0, -4.6)
@@ -292,11 +311,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
 cast_shadow = 0
 mesh = SubResource("mesh_pillar")
 surface_material_override/0 = ExtResource("5")
-
-[node name="LightStrip" type="MeshInstance3D" parent="Shell"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.12, -4.47)
-mesh = SubResource("mesh_strip")
-surface_material_override/0 = ExtResource("6")
 
 [node name="Machines" type="Node3D" parent="."]
 unique_name_in_owner = true

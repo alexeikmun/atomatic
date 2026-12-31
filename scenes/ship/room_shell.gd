@@ -6,23 +6,23 @@ extends Node3D
 const _WALL_THICKNESS: float = 0.4
 const _FLOOR_THICKNESS: float = 1.0
 const _TRIM_OVERLAP: float = 0.9
-const _STRIP_GAP: float = 0.8
+const _STRIP_GAP: float = 0.3
 const _PILLAR_INSET: float = 0.1
-const _STRIP_INSET: float = 0.03
 
-@onready var _floor: MeshInstance3D = $Floor
-@onready var _strip: MeshInstance3D = $LightStrip
+@onready var _floor: ShipFloor = $Floor
 @onready var _back: RoomWall = $Walls/Back
 @onready var _front: RoomWall = $Walls/Front
 @onready var _left: RoomWall = $Walls/Left
 @onready var _right: RoomWall = $Walls/Right
 
 
-## The size is the free floor between the walls, in meters.
-func fit(room: Vector2) -> void:
+## The grid is the free floor between the walls.
+func fit(grid: FloorGrid) -> void:
+	var room: Vector2 = grid.size_in_meters()
 	var half: Vector2 = room * 0.5
 	var outer: Vector2 = room + Vector2.ONE * _WALL_THICKNESS * 2.0
 	(_floor.mesh as BoxMesh).size = Vector3(outer.x, _FLOOR_THICKNESS, outer.y)
+	_floor.fit(grid)
 	(($Collision/Floor as CollisionShape3D).shape as BoxShape3D).size = \
 			Vector3(outer.x, _FLOOR_THICKNESS, outer.y)
 	var wall_middle: Vector2 = half + Vector2.ONE * _WALL_THICKNESS * 0.5
@@ -35,8 +35,6 @@ func fit(room: Vector2) -> void:
 	($Walls/PillarBackRight as Node3D).position = Vector3(corner.x, 0.0, -corner.y)
 	($Walls/PillarFrontLeft as Node3D).position = Vector3(-corner.x, 0.0, corner.y)
 	($Walls/PillarFrontRight as Node3D).position = Vector3(corner.x, 0.0, corner.y)
-	(_strip.mesh as CapsuleMesh).height = room.x - _STRIP_GAP
-	_strip.position.z = -half.y + _STRIP_INSET
 
 
 ## Facing walls share their meshes, so they also share their length.
@@ -45,6 +43,7 @@ func _place_wall(wall: RoomWall, body: CollisionShape3D, at: Vector2, length: fl
 	((wall.get_node(^"Body/Mesh") as MeshInstance3D).mesh as BoxMesh).size.x = \
 			length + _WALL_THICKNESS
 	((wall.get_node(^"Trim") as MeshInstance3D).mesh as CapsuleMesh).height = length + _TRIM_OVERLAP
+	((wall.get_node(^"Strip") as MeshInstance3D).mesh as CapsuleMesh).height = length - _STRIP_GAP
 	body.position = Vector3(at.x, body.position.y, at.y)
 	var shape: BoxShape3D = body.shape as BoxShape3D
 	var outer_length: float = length + _WALL_THICKNESS * 2.0

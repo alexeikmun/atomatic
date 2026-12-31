@@ -25,7 +25,7 @@ var _tubes: Dictionary[LinkSim, QuarkTube] = {}
 
 func show_simulation(simulation: Simulation) -> void:
 	_simulation = simulation
-	_shell.fit(simulation.grid.size_in_meters())
+	_shell.fit(simulation.grid)
 	_walkable.navigation_mesh.agent_radius = simulation.config.layout.alien_radius
 	for machine: SimMachine in simulation.machines():
 		_add_view(machine)
