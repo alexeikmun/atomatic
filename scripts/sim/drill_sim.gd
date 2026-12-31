@@ -1,8 +1,10 @@
 class_name DrillSim
 extends RefCounted
 ## Takes quarks out of one meteorite at a time, straight to the inventory.
-## Sometimes a glowing crack appears, which gives extra quarks if it is hit.
+## Now and then it finds a whole nucleon, which uses up as many quarks as it is
+## made of. Sometimes a glowing crack appears, which gives extra quarks if it is hit.
 
+## Quarks, or a nucleon.
 signal quarks_mined(item_id: StringName, count: int)
 ## The next quark does not fit, so it stayed in the meteorite.
 signal inventory_full
@@ -16,7 +18,7 @@ var target: Meteorite = null
 ## How much faster than normal, in percent.
 var extra_pace: int = 0
 var is_crack_open: bool = false
-## Quarks mined in the whole game.
+## Quarks and nucleons mined in the whole game.
 var total_mined: int = 0
 
 var _definition: SpaceDef
@@ -66,7 +68,7 @@ func tick() -> void:
 	_progress += _NORMAL_PACE + extra_pace
 	while target != null and _progress >= _progress_needed:
 		_progress -= _progress_needed
-		if not _mine_one():
+		if not _mine(_roll()):
 			inventory_full.emit()
 			return
 
@@ -78,28 +80,41 @@ func hit_crack() -> int:
 	_wait_for_crack()
 	var mined: int = 0
 	for i: int in _definition.crack_quarks:
-		if target != null and _mine_one():
+		if target != null and _mine(_roll_quark()):
 			mined += 1
 	return mined
 
 
 ## The target may be gone afterwards, if this was its last quark.
-func _mine_one() -> bool:
-	var item: ItemDef = _roll()
+func _mine(item: ItemDef) -> bool:
 	if _inventory.free_space(item.id) < 1:
 		return false
 	total_mined += 1
 	_inventory.add(item.id)
 	var mined_from: Meteorite = target
 	quarks_mined.emit(item.id, 1)
-	_field.take(mined_from, 1)
+	_field.take(mined_from, item.quark_count())
 	return true
 
 
 func _roll() -> ItemDef:
+	if total_mined >= _definition.first_quarks.size() \
+			and _rng.randf() < _definition.nucleon_chance:
+		var nucleon: ItemDef = _pick(_definition.nucleons)
+		# Otherwise it comes out as a normal quark.
+		if target.left >= nucleon.quark_count() and _inventory.free_space(nucleon.id) > 0:
+			return nucleon
+	return _roll_quark()
+
+
+func _roll_quark() -> ItemDef:
 	if total_mined < _definition.first_quarks.size():
 		return _definition.first_quarks[total_mined]
-	return _definition.quarks[_rng.randi_range(0, _definition.quarks.size() - 1)]
+	return _pick(_definition.quarks)
+
+
+func _pick(items: Array[ItemDef]) -> ItemDef:
+	return items[_rng.randi_range(0, items.size() - 1)]
 
 
 func _wait_for_crack() -> void:

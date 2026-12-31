@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/resources/item_def.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/quark_down.tres" id="down"]
 [ext_resource type="Resource" path="res://data/items/quark_up.tres" id="up"]
+[ext_resource type="Resource" path="res://data/items/proton.tres" id="proton"]
+[ext_resource type="Resource" path="res://data/items/neutron.tres" id="neutron"]
 
 [sub_resource type="Resource" id="near"]
 script = ExtResource("2")
@@ -56,6 +58,8 @@ min_gap = 0.3
 respawn_seconds = 20.0
 quarks = Array[ExtResource("3")]([ExtResource("up"), ExtResource("down")])
 first_quarks = Array[ExtResource("3")]([ExtResource("up"), ExtResource("down"), ExtResource("up")])
+nucleon_chance = 0.02
+nucleons = Array[ExtResource("3")]([ExtResource("proton"), ExtResource("neutron")])
 crack_min_wait = 8.0
 crack_max_wait = 15.0
 crack_seconds = 3.0

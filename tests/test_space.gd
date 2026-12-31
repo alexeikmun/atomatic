@@ -90,15 +90,58 @@ func test_after_that_both_kinds_are_as_likely() -> void:
 	drill.total_mined = 3
 	var ups: int = 0
 	for i: int in 4000:
-		ups += 1 if drill._roll().id == &"quark_up" else 0
+		ups += 1 if drill._roll_quark().id == &"quark_up" else 0
 	check(absi(ups - 2000) < 150, "%d of 4000 are up" % ups)
 	var reloaded: Simulation = _reload(simulation)
 	check_equal(reloaded.space.drill.total_mined, 3, "loading does not give the first ones again")
 
 
+func test_nucleons_are_rare_finds() -> void:
+	check_equal(CONFIG.space.nucleon_chance, 0.02, "2 percent")
+	var simulation: Simulation = _new_space(SEED, 0.02)
+	var drill: DrillSim = simulation.space.drill
+	_drill_nearest(simulation)
+	for i: int in 3:
+		check(drill._roll().parts.is_empty(), "never among the first ones")
+	drill.total_mined = 3
+	var found: Dictionary[StringName, int] = {}
+	for i: int in 20000:
+		var id: StringName = drill._roll().id
+		found[id] = found.get(id, 0) + 1
+	for id: StringName in [&"proton", &"neutron"]:
+		check(absi(found.get(id, 0) - 200) < 60, "%d %s of 20000" % [found.get(id, 0), id])
+
+
+func test_a_nucleon_takes_three_quarks() -> void:
+	var simulation: Simulation = _new_space(SEED, 1.0)
+	var meteorite: Meteorite = _drill_nearest(simulation)
+	simulation.space.drill.total_mined = 3
+	meteorite.left = 8
+	run_seconds(simulation, 1.0)
+	check_equal(meteorite.left, 5, "three less")
+	check_equal(_nucleons(simulation), 1, "one nucleon")
+	run_seconds(simulation, 1.0)
+	check_equal(meteorite.left, 2, "three less again")
+	run_seconds(simulation, 1.0)
+	check_equal(meteorite.left, 1, "too few for another, so a quark")
+	check_equal(_nucleons(simulation), 2, "still two")
+
+
+func test_a_nucleon_without_space_comes_out_as_a_quark() -> void:
+	var simulation: Simulation = _new_space(SEED, 1.0)
+	var meteorite: Meteorite = _drill_nearest(simulation)
+	simulation.space.drill.total_mined = 3
+	simulation.inventory.add(&"quark_up", 99 * 8 + 50)
+	simulation.inventory.add(&"quark_down", 50)
+	run_seconds(simulation, 5.0)
+	check_equal(_nucleons(simulation), 0, "no space for them")
+	check_equal(meteorite.left, meteorite.start_amount - 5, "five quarks")
+	check(simulation.space.is_drilling(), "and it goes on")
+
+
 func test_quarks_are_conserved() -> void:
 	for random_seed: int in 5:
-		var simulation: Simulation = _new_space(random_seed)
+		var simulation: Simulation = _new_space(random_seed, 0.2)
 		var space: SpaceSim = simulation.space
 		var arrived: Array[int] = [0]
 		space.field.added.connect(func(meteorite: Meteorite) -> void:
@@ -115,8 +158,10 @@ func test_quarks_are_conserved() -> void:
 			if space.drill.is_crack_open:
 				space.drill.hit_crack()
 			if second % 200 == 199:
-				thrown += simulation.discard(0)
-			check_equal(_in_rocks(space) + simulation.inventory.total() + thrown, before + arrived[0],
+				var carried: int = _in_inventory(simulation)
+				simulation.discard(0)
+				thrown += carried - _in_inventory(simulation)
+			check_equal(_in_rocks(space) + _in_inventory(simulation) + thrown, before + arrived[0],
 					"seed %d, second %d" % [random_seed, second])
 		check(arrived[0] > 0, "some were emptied")
 
@@ -342,8 +387,21 @@ func _on_stopped(reason: Reason) -> void:
 	_reasons.append(reason)
 
 
-func _new_space(random_seed: int = SEED) -> Simulation:
-	return Simulation.new(CONFIG, random_seed)
+## Without nucleons unless asked for, so that every find is one quark.
+func _new_space(random_seed: int = SEED, nucleon_chance: float = 0.0) -> Simulation:
+	var config: GameConfig = CONFIG.duplicate() as GameConfig
+	config.space = CONFIG.space.duplicate() as SpaceDef
+	config.space.nucleon_chance = nucleon_chance
+	return Simulation.new(config, random_seed)
+
+
+func _nucleons(simulation: Simulation) -> int:
+	return simulation.inventory.count(&"proton") + simulation.inventory.count(&"neutron")
+
+
+## In quarks, also those inside nucleons.
+func _in_inventory(simulation: Simulation) -> int:
+	return simulation.inventory.total() + 2 * _nucleons(simulation)
 
 
 ## Goes to the nearest meteorite and returns it when the drill starts.

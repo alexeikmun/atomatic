@@ -9,13 +9,18 @@ extends Resource
 ## Translation key of the short label, so color is never the only cue.
 @export var symbol_key: StringName
 @export var color: Color = Color.WHITE
-## The items its icon shows inside. Empty for elementary particles. Not typed as
+## The items it is made of, shown inside its icon. Empty for elementary particles. Not typed as
 ## ItemDef, because a script that refers to itself here is never freed.
 @export var parts: Array[Resource] = []
 ## Coins paid per unit. 0 means the trader does not buy it.
 @export var sell_value: float = 0.0
 ## Most that fit in one inventory slot.
 @export var max_stack: int = 1
+
+
+## How many quarks of a meteorite it is worth.
+func quark_count() -> int:
+	return maxi(1, parts.size())
 
 
 func is_sellable() -> bool:

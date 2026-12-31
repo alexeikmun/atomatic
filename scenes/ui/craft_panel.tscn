@@ -44,8 +44,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 118)
 size_flags_vertical = 3
 camera_offset = Vector3(0, 2.2, 5.6)
-look_offset = Vector3(0, 1.22, 0)
-view_angle = 27.0
+look_offset = Vector3(0, 1.5, 0)
+view_angle = 32.0
 
 [node name="Status" parent="Body/Columns/Middle/Preview" instance=ExtResource("5")]
 unique_name_in_owner = true
@@ -73,6 +73,7 @@ size_flags_vertical = 3
 [node name="Output" parent="Body/Columns/Right" instance=ExtResource("3")]
 unique_name_in_owner = true
 title_key = &"CRAFT_OUTPUT"
+has_all_button = false
 
 [node name="Icon" parent="Chrome/Header/Row"]
 texture = ExtResource("7")

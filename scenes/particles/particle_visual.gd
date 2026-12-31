@@ -1,22 +1,20 @@
 class_name ParticleVisual
 extends Node3D
-## One glowing particle with its symbol. Purely visual and reusable.
+## One particle in the world, with the same icon as in the inventory. Purely
+## visual and reusable.
 
 const _POP_SECONDS: float = 0.35
+## Radius of the icon inside its picture, in pixels.
+const _ICON_PIXELS: float = 112.0
 
 var _pop: Tween
 
-@onready var _sphere: MeshInstance3D = %Sphere
-@onready var _symbol: Label3D = %Symbol
+@onready var _sign: ItemSign = %Sign
 
 
 func show_item(item: ItemDef, radius: float) -> void:
-	var material: StandardMaterial3D = _sphere.material_override as StandardMaterial3D
-	material.albedo_color = item.color.darkened(0.6)
-	material.emission = item.color
-	_sphere.scale = Vector3.ONE * radius
-	_symbol.text = tr(item.symbol_key)
-	_symbol.scale = Vector3.ONE * radius
+	_sign.pixel_size = radius / _ICON_PIXELS
+	_sign.show_item(item)
 	show()
 
 

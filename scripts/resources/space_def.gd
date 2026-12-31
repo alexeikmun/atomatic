@@ -44,6 +44,10 @@ extends Resource
 @export var quarks: Array[ItemDef] = []
 ## The first quarks of a game are always these, in this order.
 @export var first_quarks: Array[ItemDef] = []
+## Chance from 0 to 1 that the drill finds a whole nucleon instead of a quark.
+@export var nucleon_chance: float = 0.0
+## Which ones, all with the same chance.
+@export var nucleons: Array[ItemDef] = []
 ## Seconds of drilling until a glowing crack appears.
 @export var crack_min_wait: float = 0.0
 @export var crack_max_wait: float = 0.0

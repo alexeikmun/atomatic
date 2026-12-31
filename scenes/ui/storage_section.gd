@@ -18,6 +18,15 @@ enum Kind {
 @export var title_icon: Texture2D
 @export var row_icon: Texture2D
 @export var all_icon: Texture2D
+## Whether one button moves every item at once.
+@export var has_all_button: bool = true
+
+## If set, it comes first, and other items only show while some are stored.
+var main_item: ItemDef:
+	set(value):
+		if value != main_item:
+			main_item = value
+			_queue_refresh()
 
 var _simulation: Simulation
 var _machine: SimMachine
@@ -35,6 +44,7 @@ var _refresh_queued: bool = false
 func _ready() -> void:
 	_all_button.text = "STORAGE_TAKE_ALL" if kind == Kind.OUTPUT else "STORAGE_DEPOSIT_ALL"
 	_all_button.icon = all_icon
+	_all_button.visible = has_all_button
 	_title_icon.texture = title_icon
 	_all_button.pressed.connect(_on_all_pressed)
 
@@ -109,12 +119,18 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
+	if _machine == null:
+		return
 	_title.text = tr(title_key).format({
 		"count": _storage.total(), "capacity": _storage.capacity(),
 	})
 	var can_move_any: bool = false
 	for i: int in _rows.size():
 		_refresh_row(_rows[i], _items[i])
+		_rows[i].visible = main_item == null or _items[i] == main_item \
+				or _storage.count(_items[i].id) > 0
+		if _items[i] == main_item:
+			_row_box.move_child(_rows[i], 0)
 		can_move_any = can_move_any or not _rows[i].button.disabled
 	_all_button.disabled = not can_move_any
 

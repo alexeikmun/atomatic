@@ -18,6 +18,8 @@ func _ready() -> void:
 	super()
 	_output.items_taken.connect(items_taken.emit)
 	_switch.item_chosen.connect(_on_product_chosen)
+	_inputs.resized.connect(_match_heights)
+	_match_heights()
 
 
 func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) -> void:
@@ -25,6 +27,7 @@ func open(simulation: Simulation, assembler: AssemblerSim, view: MachineView) ->
 	if assembler != _assembler:
 		_show_assembler(assembler)
 	_inputs.show_machine(simulation, assembler)
+	_output.main_item = assembler.selected_recipe.output.item
 	_output.show_machine(simulation, assembler)
 	_preview.show_machine(view)
 	_refresh()
@@ -85,8 +88,14 @@ func _queue_refresh() -> void:
 func _refresh() -> void:
 	_refresh_queued = false
 	_switch.select(_assembler.definition.recipes.find(_assembler.selected_recipe))
+	_output.main_item = _assembler.selected_recipe.output.item
 	_card.refresh()
 	_refresh_status()
+
+
+## Keeps both titles on one line, although the output has fewer rows.
+func _match_heights() -> void:
+	_output.custom_minimum_size.y = _inputs.size.y
 
 
 func _refresh_status() -> void:
