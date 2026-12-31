@@ -27,6 +27,18 @@ func tick() -> void:
 		item_produced.emit(definition.item.id)
 
 
+func spawn_progress() -> float:
+	return 1.0 - float(_ticks_left) / _interval_ticks
+
+
+func spawn_progress_per_tick() -> float:
+	return 1.0 / _interval_ticks
+
+
+func is_full() -> bool:
+	return storage.free_space(definition.item.id) == 0
+
+
 func output_storage() -> ItemBuffer:
 	return storage
 

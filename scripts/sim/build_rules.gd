@@ -4,6 +4,7 @@ class_name BuildRules
 enum Result {
 	OK,
 	UNKNOWN_MACHINE,
+	LOCKED,  ## Its research is not finished.
 	FIXED,  ## This machine cannot be moved.
 	NOT_ENOUGH_COINS,
 	OUTSIDE_ROOM,

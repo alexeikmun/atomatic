@@ -34,6 +34,7 @@ func test_500_coins_pay_for_one_of_each_in_any_order() -> void:
 func test_each_price_doubles_by_itself() -> void:
 	var simulation: Simulation = Simulation.new(CONFIG, SEED)
 	simulation.wallet.earn(BigNumber.from_float(10_000.0))
+	learn(simulation, GENERATOR, 1)
 	var x: int = 0
 	for expected: String in ["2e2", "4e2", "8e2", "1.6e3"]:
 		check_number(simulation.shop.next_cost(CONFIG.find_offer(GENERATOR)), expected, "next cost")
@@ -54,14 +55,10 @@ func test_cost_stays_correct_for_many_copies() -> void:
 	check_equal(cost.exponent, 604, "200 * 2^2000 is beyond any float: %s" % cost)
 
 
-## Not for sale yet, but it already works.
 func test_electron_generator_output() -> void:
-	var config: GameConfig = editable_config()
-	var offer: ShopOfferDef = ShopOfferDef.new()
-	offer.machine = load("res://data/machines/electron_generator.tres") as MachineDef
-	config.layout.offers.append(offer)
-	var simulation: Simulation = empty_simulation(config)
-	simulation.build(offer.machine.id, Vector2i(1, 1), 0, ALIEN)
+	var simulation: Simulation = empty_simulation()
+	simulation.research.load_state({"levels": {"electron_generator": 1}})
+	simulation.build(&"electron_generator", Vector2i(1, 1), 0, ALIEN)
 	var producer: ProducerSim = simulation.find_machine(&"electron_generator_1") as ProducerSim
 	run_steps(simulation, 39)
 	check_equal(producer.storage.total(), 0, "nothing before 2 seconds")

@@ -28,7 +28,7 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="Header" type="PanelContainer" parent="Popup/Box/Rows"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 22)
 mouse_filter = 2
 theme_type_variation = &"BuildMenuHeader"
 
@@ -39,7 +39,7 @@ alignment = 1
 
 [node name="Icon" type="TextureRect" parent="Popup/Box/Rows/Header/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(18, 18)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -47,11 +47,12 @@ stretch_mode = 5
 [node name="Title" type="Label" parent="Popup/Box/Rows/Header/Row"]
 unique_name_in_owner = true
 theme_type_variation = &"StrongLabel"
+theme_override_font_sizes/font_size = 13
 
 [node name="Sides" type="MarginContainer" parent="Popup/Box/Rows"]
 mouse_filter = 2
-theme_override_constants/margin_left = 9
-theme_override_constants/margin_right = 9
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
 
 [node name="Scroll" type="ScrollContainer" parent="Popup/Box/Rows/Sides"]
 unique_name_in_owner = true
@@ -61,14 +62,14 @@ vertical_scroll_mode = 0
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_bottom = 6
 
 [node name="Row" type="HBoxContainer" parent="Popup/Box/Rows/Sides/Scroll/List"]
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 6
 
 [node name="Pointer" type="Control" parent="Popup"]
 unique_name_in_owner = true

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/research_tree_def.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/research_tab_def.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="3"]
+[ext_resource type="Resource" path="res://data/research/nodes/quark_generator.tres" id="quark_generator"]
+[ext_resource type="Resource" path="res://data/research/nodes/nucleon_assembler.tres" id="nucleon_assembler"]
 [ext_resource type="Resource" path="res://data/research/nodes/electron_generator.tres" id="electron_generator"]
 [ext_resource type="Resource" path="res://data/research/nodes/flavor_control.tres" id="flavor_control"]
 [ext_resource type="Resource" path="res://data/research/nodes/gluon_binding.tres" id="gluon_binding"]
@@ -17,9 +19,10 @@
 [ext_resource type="Resource" path="res://data/research/tabs/trade.tres" id="trade"]
 [ext_resource type="Resource" path="res://data/research/nodes/bigger_bay.tres" id="bigger_bay"]
 [ext_resource type="Resource" path="res://data/research/nodes/frequent_route.tres" id="frequent_route"]
+[ext_resource type="Resource" path="res://data/research/nodes/storage_tier_1.tres" id="storage_tier_1"]
 [ext_resource type="Resource" path="res://data/research/tabs/subatomic.tres" id="subatomic"]
 
 [resource]
 script = ExtResource("1")
 tabs = Array[ExtResource("2")]([ExtResource("subatomic"), ExtResource("logistics"), ExtResource("space"), ExtResource("trade")])
-nodes = Array[ExtResource("3")]([ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("quark_tubes"), ExtResource("longer_hose"), ExtResource("better_drill"), ExtResource("bigger_bay"), ExtResource("frequent_route")])
+nodes = Array[ExtResource("3")]([ExtResource("quark_generator"), ExtResource("nucleon_assembler"), ExtResource("quark_flow"), ExtResource("quark_storage"), ExtResource("flavor_control"), ExtResource("quark_clusters"), ExtResource("gluon_binding"), ExtResource("electron_generator"), ExtResource("storage_tier_1"), ExtResource("quark_tubes"), ExtResource("longer_hose"), ExtResource("better_drill"), ExtResource("bigger_bay"), ExtResource("frequent_route")])

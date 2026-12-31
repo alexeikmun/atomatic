@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://bidoevyd68feh"]
+
+[ext_resource type="Script" path="res://scenes/machines/storage_view.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/machines/contact_shadow.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/machines/front_step.tscn" id="4"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="5"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_lilac.tres" id="6"]
+[ext_resource type="Material" path="res://scenes/materials/dark_gloss.tres" id="7"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_mint.tres" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="9"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.85, 1.6, 1.6)
+
+[sub_resource type="BoxMesh" id="s2"]
+size = Vector3(1.66, 0.2, 1.4)
+
+[sub_resource type="BoxMesh" id="s3"]
+size = Vector3(1.6, 1.16, 1.34)
+
+[sub_resource type="BoxMesh" id="s4"]
+size = Vector3(1.66, 0.2, 1.4)
+
+[sub_resource type="CapsuleMesh" id="s5"]
+radius = 0.13
+height = 1.5
+
+[sub_resource type="CapsuleMesh" id="s7"]
+radius = 0.13
+height = 1.66
+
+[sub_resource type="CapsuleMesh" id="s6"]
+radius = 0.13
+height = 1.92
+
+[sub_resource type="BoxMesh" id="s8"]
+size = Vector3(1.46, 1.06, 0.04)
+
+[sub_resource type="CapsuleMesh" id="s9"]
+radius = 0.035
+height = 1.5
+
+[sub_resource type="TorusMesh" id="s10"]
+inner_radius = 0.2
+outer_radius = 0.3
+
+[node name="StorageView" type="StaticBody3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+particle_scene = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("s1")
+
+[node name="ContactShadow" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[node name="Visual" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="FrontStep" parent="Visual" instance=ExtResource("4")]
+
+[node name="Face" type="Node3D" parent="Visual"]
+unique_name_in_owner = true
+
+[node name="Base" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.05)
+mesh = SubResource("s2")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Box" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -0.05)
+mesh = SubResource("s3")
+surface_material_override/0 = ExtResource("6")
+
+[node name="Lid" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.05)
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PostFrontLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.76, 0.65)
+mesh = SubResource("s5")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PostBackLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.76, -0.75)
+mesh = SubResource("s5")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeTopLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.83, 1.4, -0.05)
+mesh = SubResource("s7")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeBottomLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.83, 0.13, -0.05)
+mesh = SubResource("s7")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PostFrontRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.76, 0.65)
+mesh = SubResource("s5")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PostBackRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.76, -0.75)
+mesh = SubResource("s5")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeTopRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.83, 1.4, -0.05)
+mesh = SubResource("s7")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeBottomRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.83, 0.13, -0.05)
+mesh = SubResource("s7")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeTopFront" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.4, 0.65)
+mesh = SubResource("s6")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeBottomFront" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.13, 0.65)
+mesh = SubResource("s6")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeTopBack" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.4, -0.75)
+mesh = SubResource("s6")
+surface_material_override/0 = ExtResource("5")
+
+[node name="EdgeBottomBack" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.13, -0.75)
+mesh = SubResource("s6")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Window" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0.63)
+mesh = SubResource("s8")
+surface_material_override/0 = ExtResource("7")
+
+[node name="Shelf" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.77, 0.68)
+mesh = SubResource("s9")
+surface_material_override/0 = ExtResource("6")
+
+[node name="Handle" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.5, -0.05)
+mesh = SubResource("s10")
+surface_material_override/0 = ExtResource("8")
+
+[node name="Slots" type="Node3D" parent="Visual/Face"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0.78)
+
+[node name="Interactable" parent="." node_paths=PackedStringArray("highlight_root") instance=ExtResource("9")]
+unique_name_in_owner = true
+name_key = &"MACHINE_STORAGE_TIER_1"
+label_height = 2.5
+highlight_root = NodePath("../Visual")

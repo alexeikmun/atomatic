@@ -34,6 +34,17 @@ func apply_research(_research: ResearchSim) -> void:
 	pass
 
 
+## How close the next item is, from 0 to 1, for machines that make them at a
+## steady pace.
+func spawn_progress() -> float:
+	return 0.0
+
+
+## How much spawn_progress() grows with each tick.
+func spawn_progress_per_tick() -> float:
+	return 0.0
+
+
 ## Where items can be put in. Null if the machine takes none.
 func input_storage() -> ItemBuffer:
 	return null

@@ -15,6 +15,7 @@ const _HOTKEY_COUNT: int = 9
 @export var gap: float = 3.0
 
 var _simulation: Simulation
+var _category: BuildCategoryDef
 var _button: Control
 ## The bar the button is on.
 var _bar: Control
@@ -54,12 +55,20 @@ func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedS
 
 func open(category: BuildCategoryDef, button: Control, bar: Control) -> void:
 	_clear()
+	_category = category
 	_button = button
 	_bar = bar
 	_icon.texture = category.icon
 	_title.text = category.name_key
-	for offer: ShopOfferDef in _simulation.config.offers_in(category.id):
+	for offer: ShopOfferDef in _simulation.visible_offers(category.id):
 		var card: BuildCard = _add_card()
+		if not _simulation.is_unlocked(offer.machine):
+			var needed: ResearchNodeDef = _simulation.research.tree.find_node(
+					offer.machine.needed_research)
+			card.show_locked(offer.machine, _key_of_last_card())
+			card.tooltip_text = tr(&"BUILD_NEEDS_RESEARCH").format({"name": tr(needed.name_key)})
+			card.show_picture(_thumbnails.picture_of(offer.machine.id))
+			continue
 		card.show_offer(offer, _simulation.shop, _key_of_last_card())
 		card.show_picture(_thumbnails.picture_of(offer.machine.id))
 		card.pressed.connect(offer_chosen.emit.bind(offer))
@@ -98,6 +107,13 @@ func choose(index: int) -> void:
 
 
 func refresh() -> void:
+	# Its research may finish while the menu is open.
+	var offers: Array[ShopOfferDef] = _simulation.visible_offers(_category.id)
+	var unlocked: int = offers.filter(func(offer: ShopOfferDef) -> bool:
+		return _simulation.is_unlocked(offer.machine)).size()
+	if unlocked != _cards.filter(func(card: BuildCard) -> bool: return card.offer != null).size():
+		open(_category, _button, _bar)
+		return
 	for card: BuildCard in _cards:
 		card.refresh()
 	if _hovered != null:

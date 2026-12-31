@@ -20,8 +20,6 @@
 [ext_resource type="Resource" path="res://data/tube.tres" id="14_tube"]
 [ext_resource type="Script" path="res://scripts/resources/build_category_def.gd" id="15"]
 [ext_resource type="Resource" path="res://data/build_categories/facilities.tres" id="16"]
-[ext_resource type="Script" path="res://scripts/resources/machine_def.gd" id="17"]
-[ext_resource type="Resource" path="res://data/machines/electron_generator.tres" id="18"]
 [ext_resource type="Resource" path="res://data/research/research_tree.tres" id="19"]
 [ext_resource type="Script" path="res://scripts/resources/recipe_def.gd" id="20"]
 [ext_resource type="Resource" path="res://data/recipes/proton.tres" id="21"]
@@ -44,7 +42,6 @@ recipes = Array[ExtResource("20")]([ExtResource("21"), ExtResource("22")])
 hand_queue_limit = 99
 layout = ExtResource("12_1eslq")
 build_categories = Array[ExtResource("15")]([ExtResource("16")])
-locked_machines = Array[ExtResource("17")]([ExtResource("18")])
 goals = Array[ExtResource("1_3pxlu")]([ExtResource("30"), ExtResource("31"), ExtResource("3_6ud31"), ExtResource("load"), ExtResource("32"), ExtResource("2_generator"), ExtResource("2_assembler"), ExtResource("4_8hwtl"), ExtResource("5_g4ral"), ExtResource("2_second")])
 research = ExtResource("19")
 space = ExtResource("33")

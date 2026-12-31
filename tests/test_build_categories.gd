@@ -45,8 +45,10 @@ func test_machines_say_what_goes_in_and_out() -> void:
 func test_locked_machines_cannot_be_bought() -> void:
 	var config: GameConfig = editable_config()
 	config.starting_coins = 1.0e9
+	var hinted: MachineDef = _offer(&"facilities").machine
+	hinted.id = &"hinted"
+	config.locked_machines.append(hinted)
 	var simulation: Simulation = empty_simulation(config)
-	check_equal(CONFIG.locked_in(&"facilities").size(), 1, "one locked machine")
 	for machine: MachineDef in config.locked_machines:
 		check(config.find_offer(machine.id) == null, "%s is not for sale" % machine.id)
 		check_equal(simulation.build(machine.id, Vector2i(1, 1), 0, ALIEN),

@@ -1,6 +1,6 @@
 class_name RecipeRow
 extends HBoxContainer
-## What a machine makes, in icons: "3x u d > p+ or n".
+## What a machine makes, in icons: "3x u d > p+ or n". For a storage, its slots.
 
 @export var icon_scene: PackedScene
 @export var arrow: Texture2D
@@ -11,6 +11,8 @@ func show_machine(machine: MachineDef) -> void:
 	for old: Node in get_children():
 		remove_child(old)
 		old.queue_free()
+	if machine is StorageDef:
+		_add_text(tr(&"BUILD_SLOTS").format({"count": (machine as StorageDef).slots}))
 	if machine.consumed_count() > 0:
 		_add_text(tr(&"BUILD_COUNT").format({"count": machine.consumed_count()}))
 		for item: ItemDef in machine.consumed_items():

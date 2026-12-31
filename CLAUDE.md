@@ -41,7 +41,7 @@ godot --headless -d --path . --quit-after 120 -- --save=user://dev.json
 ### Data
 
 - Balance values live in `data/*.tres`, never in code. The classes are in `scripts/resources/`, and everything is reached from `data/game_config.tres` (`GameConfig`) by stable `StringName` ID.
-- A machine needs a `MachineDef` subclass, a `SimMachine` subclass created in `MachineFactory`, a `MachineView` scene listed in `machine_scenes` of `ship_room.tscn`, an offer in `ship_layout.tres` and a build category. Its panel is opened in `PanelLayer.open_machine()`.
+- A machine needs a `MachineDef` subclass, a `SimMachine` subclass created in `MachineFactory`, a `MachineView` scene listed in `machine_scenes` of `ship_room.tscn`, an offer in `ship_layout.tres`, a build category and the research that unlocks it (`needed_research`). Its panel is opened in `PanelLayer.open_machine()`.
 - Research effects are data too: each simulated object reads its bonus from `ResearchSim.bonus(machine_id, kind)` in `apply_research()`. A new kind also needs its text in `research_text.gd`.
 
 ### Items and money

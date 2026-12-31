@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://c6dmqk1ykeocp"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/trade/trader_panel.tscn" id="trader"]
+[ext_resource type="PackedScene" path="res://scenes/ui/producer_panel.tscn" id="producer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/storage_panel.tscn" id="storage"]
 [ext_resource type="Script" path="res://scenes/ui/trade/trade_window.gd" id="trade"]
 [ext_resource type="PackedScene" path="res://scenes/ui/trade/amount_picker.tscn" id="picker"]
 [ext_resource type="PackedScene" path="res://scenes/particles/quark_pop.tscn" id="pop"]
@@ -46,6 +48,12 @@ alignment = 1
 unique_name_in_owner = true
 
 [node name="GeneratorPanel" parent="Row" instance=ExtResource("5")]
+unique_name_in_owner = true
+
+[node name="ProducerPanel" parent="Row" instance=ExtResource("producer")]
+unique_name_in_owner = true
+
+[node name="StoragePanel" parent="Row" instance=ExtResource("storage")]
 unique_name_in_owner = true
 
 [node name="TraderPanel" parent="Row" instance=ExtResource("trader")]

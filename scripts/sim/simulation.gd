@@ -51,7 +51,7 @@ func _init(new_config: GameConfig, random_seed: int) -> void:
 	grid = FloorGrid.new(config.layout.grid_size, config.layout.cell_size)
 	shop = Shop.new(wallet)
 	goals = GoalTracker.new(config.goals, config.max_small_goals)
-	inventory = Inventory.new(config)
+	inventory = Inventory.new(config, config.inventory_slots)
 	hand = HandCrafter.new(config, inventory)
 	hand.crafted.connect(goals.on_crafted)
 	space = SpaceSim.new(config.space, inventory, config.ticks_per_second, random_seed)
@@ -166,6 +166,18 @@ func deposit_all(machine: SimMachine) -> int:
 	return moved
 
 
+## Moves part of a stack between the inventory and a storage, to wherever it
+## fits. Returns how many were moved.
+func move_between(
+		from: Inventory, slot_index: int, to: Inventory,
+		amount: int = ItemContainer.EVERYTHING
+) -> int:
+	var stack: InventorySlot = from.slot(slot_index)
+	if stack == null or stack.is_empty() or from == to:
+		return 0
+	return ItemContainer.move(stack, to, stack.item_id, amount)
+
+
 func links() -> Array[LinkSim]:
 	return _links.duplicate()
 
@@ -211,6 +223,22 @@ func discard(slot_index: int) -> int:
 	return amount
 
 
+## Whether its research is finished. Copies the player already has always work.
+func is_unlocked(definition: MachineDef) -> bool:
+	return definition.needed_research.is_empty() \
+			or research.level_of(definition.needed_research) > 0
+
+
+## What the build menu shows of a category: all that is researched, and what a
+## new player can research first. The rest stays a surprise.
+func visible_offers(category_id: StringName) -> Array[ShopOfferDef]:
+	return config.offers_in(category_id).filter(func(offer: ShopOfferDef) -> bool:
+		if is_unlocked(offer.machine):
+			return true
+		var needed: ResearchNodeDef = research.tree.find_node(offer.machine.needed_research)
+		return needed != null and needed.requirements.is_empty())
+
+
 ## What build() would return right now. The alien's position is in meters from
 ## the middle of the room.
 func check_build(
@@ -219,6 +247,8 @@ func check_build(
 	var offer: ShopOfferDef = config.find_offer(machine_id)
 	if offer == null:
 		return BuildRules.Result.UNKNOWN_MACHINE
+	if not is_unlocked(offer.machine):
+		return BuildRules.Result.LOCKED
 	if not shop.can_afford(offer):
 		return BuildRules.Result.NOT_ENOUGH_COINS
 	return _check_place(Footprint.new(offer.machine, cell, turns), null, alien)
@@ -332,6 +362,7 @@ func load_state(data: Dictionary) -> void:
 		var machine: SimMachine = _find_or_restore(entry)
 		if machine != null:
 			machine.load_state(SaveReader.get_dictionary(entry, "state"), config)
+			research.grant(machine.footprint.definition.needed_research)
 	for entry: Dictionary in SaveReader.get_dictionaries(data, "links"):
 		_restore_link(entry)
 
@@ -351,7 +382,7 @@ func _check_place(place: Footprint, moved: SimMachine, alien: Vector2) -> BuildR
 ## Adds a machine without telling anyone yet.
 func _create_machine(place: Footprint, instance_id: StringName) -> SimMachine:
 	var machine: SimMachine = MachineFactory.create(
-			place.definition, config.ticks_per_second, _rng)
+			place.definition, config, _rng)
 	machine.instance_id = instance_id
 	machine.footprint = place
 	_machines.append(machine)

@@ -28,16 +28,21 @@ machine = ExtResource("nucleon_assembler")
 amount_per_level = 5
 label_key = &"EFFECT_ASSEMBLER_OUTPUT"
 
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"quark_generator"
+
 [resource]
 script = ExtResource("1")
 id = &"quark_storage"
-name_key = &"RESEARCH_QUARK_STORAGE"
-description_key = &"RESEARCH_QUARK_STORAGE_INFO"
+name_key = &"RESEARCH_BIGGER_TUBES"
+description_key = &"RESEARCH_BIGGER_TUBES_INFO"
 icon = ExtResource("icon")
 tab_id = &"subatomic"
-position = Vector2(0, 2)
+position = Vector2(1, 1.5)
 max_level = 3
 base_cost = 100.0
 cost_growth = 2.0
 seconds = 15.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
 effects = Array[ExtResource("3")]([SubResource("effect_0"), SubResource("effect_1"), SubResource("effect_2")])

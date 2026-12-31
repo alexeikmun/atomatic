@@ -13,6 +13,7 @@ signal space_pressed
 const _REASONS: Dictionary[BuildRules.Result, StringName] = {
 	BuildRules.Result.OK: &"BUILD_OK",
 	BuildRules.Result.UNKNOWN_MACHINE: &"BUILD_UNKNOWN",
+	BuildRules.Result.LOCKED: &"BUILD_LOCKED",
 	BuildRules.Result.FIXED: &"BUILD_FIXED",
 	BuildRules.Result.NOT_ENOUGH_COINS: &"BUILD_NOT_ENOUGH_COINS",
 	BuildRules.Result.OUTSIDE_ROOM: &"BUILD_OUTSIDE_ROOM",
@@ -61,6 +62,7 @@ func bind(simulation: Simulation, machine_scenes: Dictionary[StringName, PackedS
 				simulation.config.offers_in(category.id).is_empty())
 		button.pressed.connect(_toggle.bind(button))
 	simulation.wallet.changed.connect(_queue_refresh)
+	simulation.research.levels_changed.connect(_queue_refresh)
 	simulation.machine_added.connect(func(_machine: SimMachine) -> void: _queue_refresh())
 
 

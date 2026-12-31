@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://crkcmvx6sw8mt"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="req"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_nucleon_assembler.svg" id="icon"]
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("req")
+node_id = &"quark_generator"
+
+[resource]
+script = ExtResource("1")
+id = &"nucleon_assembler"
+name_key = &"MACHINE_NUCLEON_ASSEMBLER"
+description_key = &"RESEARCH_NUCLEON_ASSEMBLER_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(1, 2.5)
+base_cost = 150.0
+seconds = 20.0
+requirements = Array[ExtResource("req")]([SubResource("requirement_0")])

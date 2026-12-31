@@ -44,10 +44,11 @@ func show_offer(new_offer: ShopOfferDef, shop: Shop, key: int) -> void:
 	refresh()
 
 
+## Only what research can unlock has a name.
 func show_locked(new_machine: MachineDef, key: int) -> void:
 	machine = new_machine
 	_show_key(key)
-	_name.text = &"BUILD_LOCKED_NAME"
+	_name.text = &"BUILD_LOCKED_NAME" if machine.needed_research.is_empty() else machine.name_key
 	_name.modulate.a = _DIMMED
 	_picture.self_modulate = _OUTLINE_COLOR
 	(%RecipeBox as CanvasItem).modulate.a = 0.0

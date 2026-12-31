@@ -1,0 +1,21 @@
+class_name StorageSim
+extends SimMachine
+## Keeps stacks of any item, in slots like those of the inventory. Items only
+## go in and out by hand.
+
+var definition: StorageDef
+var contents: Inventory
+
+
+func _init(new_definition: StorageDef, config: GameConfig) -> void:
+	super(new_definition, config.ticks_per_second)
+	definition = new_definition
+	contents = Inventory.new(config, definition.slots)
+
+
+func save_state() -> Dictionary:
+	return {"slots": contents.save_state()}
+
+
+func load_state(data: Dictionary, _config: GameConfig) -> void:
+	contents.load_state(SaveReader.get_dictionaries(data, "slots"))

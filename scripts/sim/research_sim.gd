@@ -119,10 +119,22 @@ func bonus(machine_id: StringName, kind: ResearchEffectDef.Kind) -> int:
 	return sum
 
 
+## Finishes the research for a machine that the player already has, for saves
+## from before it was needed.
+func grant(node_id: StringName) -> void:
+	var node: ResearchNodeDef = tree.find_node(node_id)
+	if node == null or not node.is_known or level_of(node_id) > 0:
+		return
+	_levels[node_id] = 1
+	_grant_unlocks_before(node)
+	levels_changed.emit()
+
+
 func save_state() -> Dictionary:
 	var level_data: Dictionary = {}
-	for node_id: StringName in _levels:
-		level_data[String(node_id)] = _levels[node_id]
+	for node: ResearchNodeDef in tree.nodes:
+		if _levels.has(node.id):
+			level_data[String(node.id)] = _levels[node.id]
 	var data: Dictionary = {"levels": level_data}
 	if active != null:
 		data["active"] = String(active.id)
@@ -144,7 +156,22 @@ func load_state(data: Dictionary) -> void:
 		active = saved
 		_ticks_left = clampi(SaveReader.get_int(data, "ticks_left", _total_ticks(saved)),
 				1, _total_ticks(saved))
+	for node: ResearchNodeDef in tree.nodes:
+		if level_of(node.id) > 0 or node == active:
+			_grant_unlocks_before(node)
 	levels_changed.emit()
+
+
+## Older saves can have research whose machine was not in the tree yet. Only
+## unlocks are given: they have no effects, so nothing else changes.
+func _grant_unlocks_before(node: ResearchNodeDef) -> void:
+	for requirement: ResearchRequirement in node.requirements:
+		var needed: ResearchNodeDef = tree.find_node(requirement.node_id)
+		if needed == null or not needed.is_known:
+			continue
+		if needed.effects.is_empty() and level_of(needed.id) == 0:
+			_levels[needed.id] = 1
+		_grant_unlocks_before(needed)
 
 
 func _complete() -> void:

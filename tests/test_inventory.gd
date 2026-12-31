@@ -2,7 +2,7 @@ extends TestCase
 
 
 func test_starts_with_ten_empty_slots() -> void:
-	var inventory: Inventory = Inventory.new(CONFIG)
+	var inventory: Inventory = Inventory.new(CONFIG, CONFIG.inventory_slots)
 	check_equal(inventory.slot_count(), 10, "slots")
 	check_equal(inventory.total(), 0, "empty")
 	check_equal(inventory.free_space(&"proton"), 990, "10 stacks of 99")
@@ -15,7 +15,7 @@ func test_every_item_stacks_to_99() -> void:
 
 
 func test_existing_stacks_fill_before_empty_slots() -> void:
-	var inventory: Inventory = Inventory.new(CONFIG)
+	var inventory: Inventory = Inventory.new(CONFIG, CONFIG.inventory_slots)
 	inventory.slot(3).add(&"proton", 90)
 	inventory.slot(5).add(&"neutron", 5)
 	check_equal(inventory.add(&"proton", 20), 20, "all fit")
@@ -24,7 +24,7 @@ func test_existing_stacks_fill_before_empty_slots() -> void:
 
 
 func test_full_inventory() -> void:
-	var inventory: Inventory = Inventory.new(CONFIG)
+	var inventory: Inventory = Inventory.new(CONFIG, CONFIG.inventory_slots)
 	inventory.add(&"proton", 9 * 99 + 95)
 	check_equal(inventory.add(&"neutron", 1), 0, "no empty slot for another item")
 	check_equal(inventory.add(&"proton", 10), 4, "only the last stack has room")
@@ -36,12 +36,12 @@ func test_max_stack_comes_from_data() -> void:
 	var config: GameConfig = editable_config()
 	config.find_item(&"electron").max_stack = 3
 	config.inventory_slots = 2
-	var inventory: Inventory = Inventory.new(config)
+	var inventory: Inventory = Inventory.new(config, config.inventory_slots)
 	check_equal(inventory.add(&"electron", 10), 6, "two stacks of 3")
 
 
 func test_moving_stacks() -> void:
-	var inventory: Inventory = Inventory.new(CONFIG)
+	var inventory: Inventory = Inventory.new(CONFIG, CONFIG.inventory_slots)
 	inventory.slot(0).add(&"proton", 60)
 	inventory.move_stack(0, 4)
 	check_equal(_stacks(inventory), {4: "proton 60"}, "move to an empty slot")
@@ -60,7 +60,7 @@ func test_moving_stacks() -> void:
 
 
 func test_removing_takes_from_the_last_stacks() -> void:
-	var inventory: Inventory = Inventory.new(CONFIG)
+	var inventory: Inventory = Inventory.new(CONFIG, CONFIG.inventory_slots)
 	inventory.add(&"proton", 120)
 	check(not inventory.remove(&"proton", 121), "cannot remove more than carried")
 	check(inventory.remove(&"proton", 30), "remove 30")
@@ -68,7 +68,7 @@ func test_removing_takes_from_the_last_stacks() -> void:
 
 
 func test_expanding_keeps_the_contents() -> void:
-	var inventory: Inventory = Inventory.new(CONFIG)
+	var inventory: Inventory = Inventory.new(CONFIG, CONFIG.inventory_slots)
 	inventory.add(&"proton", 990)
 	inventory.expand_to(12)
 	inventory.expand_to(4)

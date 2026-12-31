@@ -12,6 +12,10 @@ machine = ExtResource("quark_generator")
 amount_per_level = 20
 label_key = &"EFFECT_SPAWN_RATE"
 
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"quark_generator"
+
 [resource]
 script = ExtResource("1")
 id = &"quark_flow"
@@ -19,9 +23,10 @@ name_key = &"RESEARCH_QUARK_FLOW"
 description_key = &"RESEARCH_QUARK_FLOW_INFO"
 icon = ExtResource("icon")
 tab_id = &"subatomic"
-position = Vector2(0, 0.5)
+position = Vector2(1, 0.5)
 max_level = 5
 base_cost = 150.0
 cost_growth = 1.8
 seconds = 20.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])
 effects = Array[ExtResource("3")]([SubResource("effect_0")])

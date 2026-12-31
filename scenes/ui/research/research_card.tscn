@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="6"]
 
 [node name="ResearchCard" type="Button"]
-custom_minimum_size = Vector2(186, 128)
+custom_minimum_size = Vector2(212, 128)
 focus_mode = 0
 theme_type_variation = &"ResearchOff"
 script = ExtResource("1")

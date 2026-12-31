@@ -21,6 +21,9 @@ msgstr "The Trader"
 msgid "MACHINE_ELECTRON_GENERATOR"
 msgstr "Electron Generator"
 
+msgid "MACHINE_STORAGE_TIER_1"
+msgstr "Storage Tier 1"
+
 msgid "ITEM_QUARK_UP"
 msgstr "Up quark"
 
@@ -63,10 +66,10 @@ msgid "GOAL_SECOND_GENERATOR"
 msgstr "Own a second Quark Generator. One is embarrassing."
 
 msgid "GOAL_PLACE_GENERATOR"
-msgstr "Place a Quark Generator. Mind the paint."
+msgstr "Research and place a Quark Generator. Mind the paint."
 
 msgid "GOAL_PLACE_ASSEMBLER"
-msgstr "Place a Nucleon Assembler. It only bites quarks."
+msgstr "Research and place a Nucleon Assembler. It only bites quarks."
 
 msgid "GOAL_CRAFT_PROTON"
 msgstr "Craft a proton. A nice round one."
@@ -168,6 +171,12 @@ msgstr "Deposit"
 msgid "STORAGE_DEPOSIT_ALL"
 msgstr "Deposit all"
 
+msgid "STORAGE_SLOTS"
+msgstr "{count} of {capacity} slots used"
+
+msgid "STORE_ALL"
+msgstr "Store all"
+
 # Shown on a disabled Take button.
 msgid "STORAGE_IN_TUBE"
 msgstr "In tube"
@@ -181,6 +190,9 @@ msgstr "Working"
 # Label of the bar that fills until the next quark
 msgid "NEXT_QUARK"
 msgstr "Next quark"
+
+msgid "NEXT_ITEM"
+msgstr "Next: {item}"
 
 # {value} is a number such as 0.5; s means seconds
 msgid "RATE_PER_SECOND"
@@ -241,6 +253,12 @@ msgstr "Pops out quarks, up or down at random."
 msgid "MACHINE_NUCLEON_ASSEMBLER_INFO"
 msgstr "Squeezes three quarks into one proton or neutron, all by itself."
 
+msgid "MACHINE_ELECTRON_GENERATOR_INFO"
+msgstr "Shakes the void until electrons fall out."
+
+msgid "MACHINE_STORAGE_TIER_1_INFO"
+msgstr "Holds 10 stacks of anything. It does not judge."
+
 msgid "BUILD_OWNED"
 msgstr "x{count}"
 
@@ -270,6 +288,15 @@ msgstr "or"
 msgid "BUILD_LOCKED_NAME"
 msgstr "???"
 
+msgid "BUILD_NEEDS_RESEARCH"
+msgstr "Research first: {name}"
+
+msgid "BUILD_SLOTS"
+msgstr "{count} slots"
+
+msgid "BUILD_LOCKED"
+msgstr "This must be researched first"
+
 msgid "RESEARCH_TITLE"
 msgstr "Research"
 
@@ -279,17 +306,23 @@ msgstr "Subatomic"
 msgid "RESEARCH_TAB_LOGISTICS"
 msgstr "Logistics"
 
+msgid "RESEARCH_QUARK_GENERATOR_INFO"
+msgstr "Unlocks the Quark Generator in Facilities. No more digging for every quark."
+
+msgid "RESEARCH_NUCLEON_ASSEMBLER_INFO"
+msgstr "Unlocks the Nucleon Assembler in Facilities. Your hands may rest."
+
 msgid "RESEARCH_QUARK_FLOW"
 msgstr "Quark Flow"
 
 msgid "RESEARCH_QUARK_FLOW_INFO"
 msgstr "Quark Generators spit faster. Wear a hat."
 
-msgid "RESEARCH_QUARK_STORAGE"
-msgstr "Quark Storage"
+msgid "RESEARCH_BIGGER_TUBES"
+msgstr "Bigger Tubes"
 
-msgid "RESEARCH_QUARK_STORAGE_INFO"
-msgstr "Bigger tubes. Generators and assemblers hold more quarks, and assemblers hold more finished nucleons."
+msgid "RESEARCH_BIGGER_TUBES_INFO"
+msgstr "Quark Generators and assemblers hold more quarks, and assemblers hold more finished nucleons."
 
 msgid "RESEARCH_FLAVOR_CONTROL"
 msgstr "Flavor Control"
@@ -308,6 +341,18 @@ msgstr "Gluon Binding"
 
 msgid "RESEARCH_GLUON_BINDING_INFO"
 msgstr "Stickier gluons. Assemblers craft much faster."
+
+msgid "RESEARCH_ELECTRON_GENERATOR"
+msgstr "Electron Generator"
+
+msgid "RESEARCH_ELECTRON_GENERATOR_INFO"
+msgstr "Unlocks the Electron Generator in Facilities. It makes electrons, whenever it can find them."
+
+msgid "RESEARCH_STORAGE_TIER_1"
+msgstr "Storage Tier 1"
+
+msgid "RESEARCH_STORAGE_TIER_1_INFO"
+msgstr "Unlocks a storage box in Facilities. It has 10 slots and holds anything."
 
 # Labels of what a research changes. Keep them short.
 msgid "EFFECT_SPAWN_RATE"

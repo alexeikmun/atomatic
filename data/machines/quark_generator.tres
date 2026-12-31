@@ -27,3 +27,4 @@ name_key = &"MACHINE_QUARK_GENERATOR"
 icon = ExtResource("80_icon")
 description_key = &"MACHINE_QUARK_GENERATOR_INFO"
 category_id = &"facilities"
+needed_research = &"quark_generator"

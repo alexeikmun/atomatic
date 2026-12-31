@@ -33,12 +33,14 @@ func editable_config() -> GameConfig:
 	return CONFIG.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameConfig
 
 
-## An empty ship, with the coins for one of each machine. A real new
-## game has none.
+## An empty ship, with the research and the coins for a generator and an
+## assembler. A real new game has none.
 func empty_simulation(config: GameConfig = CONFIG) -> Simulation:
 	var simulation: Simulation = Simulation.new(config, SEED)
 	if config.starting_coins == 0.0:
 		simulation.wallet.earn(BigNumber.from_float(500.0))
+	learn(simulation, GENERATOR, 1)
+	learn(simulation, ASSEMBLER, 1)
 	return simulation
 
 

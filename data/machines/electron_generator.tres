@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/resources/producer_def.gd" id="2_cc2gk"]
 [ext_resource type="Script" path="res://scripts/resources/item_amount.gd" id="90_amount"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/electrons.svg" id="icon"]
+
 [sub_resource type="Resource" id="limit_0"]
 script = ExtResource("90_amount")
 item = ExtResource("1_36131")
@@ -16,4 +18,7 @@ interval = 2.0
 storage = Array[ExtResource("90_amount")]([SubResource("limit_0")])
 id = &"electron_generator"
 name_key = &"MACHINE_ELECTRON_GENERATOR"
+icon = ExtResource("icon")
+description_key = &"MACHINE_ELECTRON_GENERATOR_INFO"
 category_id = &"facilities"
+needed_research = &"electron_generator"

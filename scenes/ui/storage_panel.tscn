@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://hubxhbwayyo7"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/storage_panel.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/bag_slot.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/ui/game_button.gd" id="4"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/deposit_all.svg" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/take_all.svg" id="6"]
+
+[node name="StoragePanel" instance=ExtResource("1")]
+script = ExtResource("2")
+view_lift = 2.3
+slot_scene = ExtResource("3")
+
+[node name="Body" parent="."]
+theme_override_constants/margin_top = 60
+
+[node name="Column" type="VBoxContainer" parent="Body"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Body/Column"]
+unique_name_in_owner = true
+columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Used" type="Label" parent="Body/Column"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Body/Column"]
+theme_override_constants/separation = 8
+
+[node name="StoreAllButton" type="Button" parent="Body/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "STORE_ALL"
+icon = ExtResource("5")
+script = ExtResource("4")
+is_icon_beside_text = true
+is_squashy = true
+
+[node name="TakeAllButton" type="Button" parent="Body/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "STORAGE_TAKE_ALL"
+icon = ExtResource("6")
+script = ExtResource("4")
+is_icon_beside_text = true
+is_squashy = true
+
+[node name="Icon" parent="Chrome/Header/Row"]
+unique_name_in_owner = true
+
+[node name="Title" parent="Chrome/Header/Row"]
+unique_name_in_owner = true

@@ -29,14 +29,18 @@ var _lift: float = 0.0
 @onready var _taken_pop: QuarkPop = %TakenPop
 @onready var _craft_panel: CraftPanel = %CraftPanel
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
+@onready var _producer_panel: ProducerPanel = %ProducerPanel
+@onready var _storage_panel: StoragePanel = %StoragePanel
 @onready var _trader_panel: TraderPanel = %TraderPanel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
 @onready var _bag: Control = %Bag
 @onready var _crafting_bar: CraftingBar = %CraftingBar
 @onready var _details: ItemDetails = %ItemDetails
 @onready var _trade: TradeWindow = %TradeWindow
+@onready var _machine_panels: Array[MachinePanel] = [
+	_craft_panel, _generator_panel, _producer_panel, _storage_panel]
 @onready var _panels: Array[GamePanel] = [
-	_craft_panel, _generator_panel, _trader_panel, _inventory_panel]
+	_craft_panel, _generator_panel, _producer_panel, _storage_panel, _trader_panel, _inventory_panel]
 
 
 func _ready() -> void:
@@ -44,8 +48,9 @@ func _ready() -> void:
 	for panel: GamePanel in _panels:
 		panel.closed.connect(_update_open)
 		panel.items_taken.connect(_on_items_taken)
-	for panel: MachinePanel in [_craft_panel, _generator_panel]:
+	for panel: MachinePanel in _machine_panels:
 		panel.move_requested.connect(_on_move_requested)
+	_storage_panel.store_all_pressed.connect(_on_store_all_pressed)
 	_inventory_panel.selection_changed.connect(_show_details)
 	_inventory_panel.move_requested.connect(_on_stack_move_requested)
 	_backdrop.hide()
@@ -95,6 +100,12 @@ func open_machine(machine: SimMachine, view: MachineView) -> void:
 		_craft_panel.open(_simulation, machine as AssemblerSim, view)
 	elif machine is GeneratorSim:
 		_generator_panel.open(_simulation, machine as GeneratorSim, view)
+	elif machine is ProducerSim:
+		_producer_panel.open(_simulation, machine as ProducerSim, view)
+	elif machine is StorageSim:
+		_storage_panel.open(_simulation, machine as StorageSim)
+		# It can only be filled from there.
+		_show_inventory()
 	_update_open()
 
 
@@ -109,8 +120,8 @@ func toggle_trader() -> void:
 	if _trade.is_open():
 		_trade.close()
 	elif _simulation.trader.phase != TraderSim.Phase.NOT_STARTED:
-		_craft_panel.close()
-		_generator_panel.close()
+		for panel: MachinePanel in _machine_panels:
+			panel.close()
 		_trade.open()
 		_update_open()
 
@@ -148,11 +159,30 @@ func _on_stack_move_requested(stack: StackDrag, choice: MoveAmount.Choice) -> vo
 	var item: ItemDef = _simulation.config.find_item(stack.item_id)
 	var amount: int = MoveAmount.of(
 			choice, _simulation.inventory.slot(stack.slot_index).count(item.id))
+	if _machine is StorageSim:
+		_store(item, stack.slot_index, amount)
+		return
 	var from: Vector2 = _inventory_panel.slot_rect(stack.slot_index).get_center()
 	var moved: int = _simulation.deposit(_machine, item.id, stack.slot_index, amount)
 	if moved > 0:
 		_taken_pop.pop(moved)
 		_flights.fly(item, moved, from, _craft_panel.position_of(item.id))
+
+
+func _on_store_all_pressed() -> void:
+	for i: int in _simulation.inventory.slot_count():
+		var stack: InventorySlot = _simulation.inventory.slot(i)
+		if not stack.is_empty():
+			_store(_simulation.config.find_item(stack.item_id), i, stack.amount)
+
+
+func _store(item: ItemDef, slot_index: int, amount: int) -> void:
+	var moved: int = _simulation.move_between(_simulation.inventory, slot_index,
+			(_machine as StorageSim).contents, amount)
+	if moved > 0:
+		_taken_pop.pop(moved)
+		_flights.fly(item, moved, _inventory_panel.slot_rect(slot_index).get_center(),
+				_storage_panel.position_of(item.id))
 
 
 func _on_items_taken(item: ItemDef, amount: int, from: Vector2) -> void:
@@ -179,13 +209,19 @@ func toggle_inventory() -> void:
 	elif _inventory_panel.visible:
 		_inventory_panel.close()
 	else:
-		_inventory_panel.show()
-		UiMotion.pop_in(_inventory_panel)
+		_show_inventory()
 		_update_open()
 
 
+func _show_inventory() -> void:
+	if not _inventory_panel.visible:
+		_inventory_panel.show()
+		UiMotion.pop_in(_inventory_panel)
+
+
 func _update_open() -> void:
-	var is_machine_open: bool = _craft_panel.visible or _generator_panel.visible
+	var is_machine_open: bool = _machine_panels.any(
+			func(panel: MachinePanel) -> bool: return panel.visible)
 	var mode: InventoryPanel.Mode = InventoryPanel.Mode.ALONE
 	if _trade.is_open():
 		mode = InventoryPanel.Mode.TRADING
@@ -209,7 +245,8 @@ func _update_open() -> void:
 func _update_lift() -> void:
 	var lift: float = 0.0
 	# Beside a machine panel, the inventory is lower and needs no more than it.
-	for panel: GamePanel in [_inventory_panel, _craft_panel, _generator_panel, _trader_panel]:
+	for panel: GamePanel in [_inventory_panel, _craft_panel, _generator_panel, _producer_panel,
+			_storage_panel, _trader_panel]:
 		if panel.visible:
 			lift = panel.view_lift
 	if lift != _lift:

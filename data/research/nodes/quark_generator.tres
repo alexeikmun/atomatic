@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://kqxdbj4wny84"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_quark_generator.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"quark_generator"
+name_key = &"MACHINE_QUARK_GENERATOR"
+description_key = &"RESEARCH_QUARK_GENERATOR_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(0, 1.5)
+base_cost = 50.0
+seconds = 10.0

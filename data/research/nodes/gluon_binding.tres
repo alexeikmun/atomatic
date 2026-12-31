@@ -15,7 +15,7 @@ label_key = &"EFFECT_AUTO_CRAFT"
 
 [sub_resource type="Resource" id="requirement_0"]
 script = ExtResource("2")
-node_id = &"quark_storage"
+node_id = &"nucleon_assembler"
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +24,7 @@ name_key = &"RESEARCH_GLUON_BINDING"
 description_key = &"RESEARCH_GLUON_BINDING_INFO"
 icon = ExtResource("icon")
 tab_id = &"subatomic"
-position = Vector2(1, 2)
+position = Vector2(2, 2)
 base_cost = 800.0
 seconds = 60.0
 requirements = Array[ExtResource("2")]([SubResource("requirement_0")])

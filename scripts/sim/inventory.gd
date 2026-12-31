@@ -1,14 +1,15 @@
 class_name Inventory
 extends ItemContainer
-## What the alien carries, in a fixed row of slots.
+## Stacks in a fixed row of slots: what the alien carries, or what is in a
+## storage.
 
 var _config: GameConfig
 var _slots: Array[InventorySlot] = []
 
 
-func _init(config: GameConfig) -> void:
+func _init(config: GameConfig, new_slot_count: int) -> void:
 	_config = config
-	expand_to(config.inventory_slots)
+	expand_to(new_slot_count)
 
 
 ## Adds empty slots until there are this many. Never removes any.
@@ -55,8 +56,11 @@ func item_ids() -> Array[StringName]:
 
 ## Drops one stack on another: moves it, merges what fits, or swaps the two.
 func move_stack(from_index: int, to_index: int) -> void:
-	var from: InventorySlot = slot(from_index)
-	var to: InventorySlot = slot(to_index)
+	drop_stack(slot(from_index), slot(to_index))
+
+
+## The same between any two slots, also of different inventories.
+static func drop_stack(from: InventorySlot, to: InventorySlot) -> void:
 	if from == null or to == null or from == to or from.is_empty():
 		return
 	if to.is_empty() or to.item_id == from.item_id:

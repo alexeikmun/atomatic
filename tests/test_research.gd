@@ -15,7 +15,7 @@ func test_the_tree_is_sound() -> void:
 				"%s is in a tab" % node.id)
 		check(node.icon != null, "%s has an icon" % node.id)
 		check(not node.is_known or (node.base_cost > 0.0 and node.seconds > 0.0
-				and node.max_level > 0 and not node.effects.is_empty()), "%s is complete" % node.id)
+				and node.max_level > 0 and _does_something(node)), "%s is complete" % node.id)
 		for requirement: ResearchRequirement in node.requirements:
 			var needed: ResearchNodeDef = tree.find_node(requirement.node_id)
 			check(needed != null and needed.is_known and requirement.level <= needed.max_level,
@@ -26,14 +26,24 @@ func test_the_tree_is_sound() -> void:
 			check(other == node or other.position != node.position, "%s has its own place" % node.id)
 
 
+## It changes a number, or lets a machine be built.
+func _does_something(node: ResearchNodeDef) -> bool:
+	return not node.effects.is_empty() or CONFIG.layout.offers.any(
+			func(offer: ShopOfferDef) -> bool: return offer.machine.needed_research == node.id)
+
+
 func test_numbers_from_the_design() -> void:
 	# Cost of each level, then the seconds.
 	var expected: Dictionary[StringName, Array] = {
+		GENERATOR: [50, 10],
+		ASSEMBLER: [150, 20],
 		FLOW: [150, 270, 486, 875, 1575, 20],
 		STORAGE: [100, 200, 400, 15],
 		FLAVOR: [250, 400, 640, 1024, 1638, 30],
 		CLUSTERS: [500, 1250, 3125, 45],
 		GLUON: [800, 60],
+		&"electron_generator": [1000, 60],
+		&"storage_tier_1": [1200, 60],
 		&"longer_hose": [100, 180, 324, 583, 1050, 15],
 		&"better_drill": [150, 270, 486, 875, 1575, 20],
 	}
@@ -51,9 +61,9 @@ func test_numbers_from_the_design() -> void:
 func test_needs_no_machines() -> void:
 	var simulation: Simulation = Simulation.new(CONFIG, SEED)
 	check(simulation.wallet.coins.is_zero(), "a new game has no coins")
-	check_equal(simulation.research.check(STORAGE), Result.NOT_ENOUGH_COINS, "only coins are missing")
-	simulation.wallet.earn(BigNumber.from_float(100.0))
-	check_equal(simulation.research.start(STORAGE), Result.OK, "starts without any machine")
+	check_equal(simulation.research.check(GENERATOR), Result.NOT_ENOUGH_COINS, "only coins are missing")
+	simulation.wallet.earn(BigNumber.from_float(50.0))
+	check_equal(simulation.research.start(GENERATOR), Result.OK, "starts without any machine")
 
 
 func test_costs_coins_at_the_start() -> void:
@@ -90,8 +100,12 @@ func test_one_at_a_time() -> void:
 func test_requirements() -> void:
 	var simulation: Simulation = _rich_simulation()
 	var research: ResearchSim = simulation.research
-	for node_id: StringName in [FLAVOR, CLUSTERS, GLUON]:
+	research.load_state({})
+	for node_id: StringName in [FLOW, STORAGE, FLAVOR, CLUSTERS, ASSEMBLER, GLUON]:
 		check_equal(research.start(node_id), Result.LOCKED, "%s at first" % node_id)
+	learn(simulation, GENERATOR, 1)
+	for node_id: StringName in [FLOW, STORAGE, ASSEMBLER]:
+		check_equal(research.check(node_id), Result.OK, "%s needs the generator" % node_id)
 	learn(simulation, FLOW, 1)
 	check_equal(research.check(FLAVOR), Result.OK, "flavor needs flow 1")
 	learn(simulation, FLOW, 2)
@@ -100,9 +114,9 @@ func test_requirements() -> void:
 			CONFIG.research.find_node(CLUSTERS)).size(), 1, "and says so")
 	learn(simulation, FLOW, 3)
 	check_equal(research.check(CLUSTERS), Result.OK, "clusters need flow 3")
-	check_equal(research.check(GLUON), Result.LOCKED, "gluons need storage")
-	learn(simulation, STORAGE, 1)
-	check_equal(research.check(GLUON), Result.OK, "gluons need storage 1")
+	check_equal(research.check(GLUON), Result.LOCKED, "gluons need the assembler")
+	learn(simulation, ASSEMBLER, 1)
+	check_equal(research.check(GLUON), Result.OK, "and only that")
 
 
 func test_unknown_nodes_cannot_be_researched() -> void:

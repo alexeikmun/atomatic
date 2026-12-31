@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://d18dlhvv7ctbc"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/producer_panel.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/electrons.svg" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/storage_section.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/machine_preview.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/kit/status_pill.tscn" id="6"]
+[ext_resource type="Script" path="res://scenes/ui/kit/meter_bar.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9"]
+
+[node name="ProducerPanel" instance=ExtResource("1")]
+custom_minimum_size = Vector2(548, 0)
+script = ExtResource("2")
+view_lift = 2.3
+
+[node name="Columns" type="HBoxContainer" parent="Body"]
+theme_override_constants/separation = 14
+
+[node name="Left" type="VBoxContainer" parent="Body/Columns"]
+theme_override_constants/separation = 0
+
+[node name="HeaderSpace" type="Control" parent="Body/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_vertical = 3
+
+[node name="Storage" parent="Body/Columns/Left" instance=ExtResource("4")]
+unique_name_in_owner = true
+title_key = &"STORAGE_OUTPUT"
+
+[node name="Right" type="VBoxContainer" parent="Body/Columns"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="Preview" parent="Body/Columns/Right" instance=ExtResource("5")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+size_flags_vertical = 3
+look_offset = Vector3(0, 1.5, 0)
+view_angle = 40.0
+
+[node name="Status" parent="Body/Columns/Right/Preview" instance=ExtResource("6")]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = -9.0
+offset_bottom = -9.0
+grow_vertical = 0
+
+[node name="Production" type="PanelContainer" parent="Body/Columns/Right"]
+theme_type_variation = &"Inset"
+
+[node name="Row" type="HBoxContainer" parent="Body/Columns/Right/Production"]
+theme_override_constants/separation = 9
+
+[node name="ItemIcon" parent="Body/Columns/Right/Production/Row" instance=ExtResource("9")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+is_glossy = true
+
+[node name="Next" type="Label" parent="Body/Columns/Right/Production/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_type_variation = &"SmallLabel"
+
+[node name="Meter" type="Control" parent="Body/Columns/Right/Production/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 15)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+script = ExtResource("7")
+
+[node name="Rate" type="Label" parent="Body/Columns/Right/Production/Row"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(42, 0)
+theme_type_variation = &"StrongLabel"
+horizontal_alignment = 2
+
+[node name="Icon" parent="Chrome/Header/Row"]
+texture = ExtResource("3")
+
+[node name="Title" parent="Chrome/Header/Row"]
+text = "MACHINE_ELECTRON_GENERATOR"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ResearchNodeDef" format=3 uid="uid://cl2kps1lu6i61"]
+
+[ext_resource type="Script" path="res://scripts/resources/research_node_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/research_effect_def.gd" id="1_50nvv"]
+[ext_resource type="Script" path="res://scripts/resources/research_requirement.gd" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/research_storage_tier_1.svg" id="icon"]
+
+[sub_resource type="Resource" id="requirement_0"]
+script = ExtResource("2")
+node_id = &"electron_generator"
+
+[resource]
+script = ExtResource("1")
+id = &"storage_tier_1"
+name_key = &"RESEARCH_STORAGE_TIER_1"
+description_key = &"RESEARCH_STORAGE_TIER_1_INFO"
+icon = ExtResource("icon")
+tab_id = &"subatomic"
+position = Vector2(3, 3)
+base_cost = 1200.0
+seconds = 60.0
+requirements = Array[ExtResource("2")]([SubResource("requirement_0")])

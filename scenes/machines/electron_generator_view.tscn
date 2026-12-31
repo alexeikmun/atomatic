@@ -1,0 +1,209 @@
+[gd_scene format=3 uid="uid://bkwovqalbgvdg"]
+
+[ext_resource type="Script" path="res://scenes/machines/electron_generator_view.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/machines/contact_shadow.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/machines/front_step.tscn" id="3"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="4"]
+[ext_resource type="Material" path="res://scenes/materials/pastel_yellow.tres" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/machines/inner_gauge.tscn" id="6"]
+[ext_resource type="Material" path="res://scenes/materials/neon_yellow.tres" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/particles/particle_visual.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/particles/glow_pop.tscn" id="9"]
+[ext_resource type="Script" path="res://scenes/machines/status_lamp.gd" id="10"]
+[ext_resource type="Material" path="res://scenes/materials/glow_cyan.tres" id="11"]
+[ext_resource type="Material" path="res://scenes/materials/glow_warning.tres" id="12"]
+[ext_resource type="Script" path="res://scenes/machines/status_badge.gd" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/particles/quark_pop.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/machines/interactable.tscn" id="15"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 1.0
+
+[sub_resource type="CylinderMesh" id="s2"]
+top_radius = 0.98
+bottom_radius = 1.05
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="s3"]
+top_radius = 0.85
+bottom_radius = 0.9
+height = 1.2
+
+[sub_resource type="CylinderMesh" id="s4"]
+top_radius = 0.12
+bottom_radius = 0.14
+height = 1.2
+
+[sub_resource type="TorusMesh" id="s5"]
+inner_radius = 0.68
+outer_radius = 0.92
+
+[sub_resource type="SphereMesh" id="s6"]
+radius = 0.76
+height = 0.5
+
+[sub_resource type="CylinderMesh" id="s7"]
+top_radius = 0.16
+bottom_radius = 0.26
+height = 0.3
+
+[sub_resource type="SphereMesh" id="s8"]
+radius = 0.24
+height = 0.48
+
+[sub_resource type="TorusMesh" id="s9"]
+outer_radius = 0.56
+
+[sub_resource type="SphereMesh" id="s10"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="SphereMesh" id="s11"]
+radius = 0.12
+height = 0.24
+
+[node name="ElectronGeneratorView" type="StaticBody3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("s1")
+
+[node name="ContactShadow" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Visual" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="FrontStep" parent="Visual" instance=ExtResource("3")]
+
+[node name="Face" type="Node3D" parent="Visual"]
+unique_name_in_owner = true
+
+[node name="Base" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("s2")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Back" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0.85, -0.42)
+mesh = SubResource("s3")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PostLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.85, 0.2)
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("5")
+
+[node name="PostRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.85, 0.2)
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("5")
+
+[node name="InnerPostLeft" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0.85, 0.5)
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("5")
+
+[node name="InnerPostRight" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 0.85, 0.5)
+mesh = SubResource("s4")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Gauge" parent="Visual/Face" instance=ExtResource("6")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.46)
+
+[node name="Rim" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("s5")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Top" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 0)
+mesh = SubResource("s6")
+surface_material_override/0 = ExtResource("5")
+
+[node name="Stand" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+mesh = SubResource("s7")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Core" type="MeshInstance3D" parent="Visual/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("s8")
+surface_material_override/0 = ExtResource("7")
+
+[node name="Orbits" type="Node3D" parent="Visual/Face"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+
+[node name="Orbit1" type="Node3D" parent="Visual/Face/Orbits"]
+transform = Transform3D(0.9063, -0.4226, 0, 0.4226, 0.9063, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Visual/Face/Orbits/Orbit1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s9")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Dot" type="MeshInstance3D" parent="Visual/Face/Orbits/Orbit1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0, 0)
+mesh = SubResource("s10")
+surface_material_override/0 = ExtResource("7")
+
+[node name="Orbit2" type="Node3D" parent="Visual/Face/Orbits"]
+transform = Transform3D(0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Visual/Face/Orbits/Orbit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s9")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Dot" type="MeshInstance3D" parent="Visual/Face/Orbits/Orbit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.53, 0, 0)
+mesh = SubResource("s10")
+surface_material_override/0 = ExtResource("7")
+
+[node name="Electron" parent="Visual/Face" instance=ExtResource("8")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+visible = false
+
+[node name="Outlet" parent="Visual/Face" instance=ExtResource("9")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+burst_radius = 0.8
+
+[node name="Lamp" type="MeshInstance3D" parent="Visual/Face"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1, 0.62)
+mesh = SubResource("s11")
+script = ExtResource("10")
+ok_material = ExtResource("11")
+blocked_material = ExtResource("12")
+
+[node name="Badge" type="Label3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+layers = 2
+billboard = 1
+no_depth_test = true
+render_priority = 6
+outline_render_priority = 5
+modulate = Color(1, 0.72, 0.25, 1)
+outline_modulate = Color(0.05, 0.04, 0.12, 1)
+font_size = 80
+outline_size = 28
+auto_translate_mode = 2
+script = ExtResource("13")
+
+[node name="QuarkPop" parent="." instance=ExtResource("14")]
+unique_name_in_owner = true
+volume_db = -14.0
+
+[node name="Interactable" parent="." node_paths=PackedStringArray("highlight_root") instance=ExtResource("15")]
+unique_name_in_owner = true
+name_key = &"MACHINE_ELECTRON_GENERATOR"
+label_height = 3.55
+highlight_root = NodePath("../Visual")

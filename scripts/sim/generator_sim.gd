@@ -50,12 +50,10 @@ func tick() -> void:
 		_spawn()
 
 
-## How close the next quark is, from 0 to 1.
 func spawn_progress() -> float:
 	return float(_progress) / _progress_needed
 
 
-## How much spawn_progress() grows with each tick.
 func spawn_progress_per_tick() -> float:
 	return float(_NORMAL_PACE + extra_pace) / _progress_needed
 

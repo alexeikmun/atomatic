@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://ij177audd5ck"]
 
+[ext_resource type="PackedScene" path="res://scenes/machines/electron_generator_view.tscn" id="electron_view"]
+[ext_resource type="PackedScene" path="res://scenes/machines/storage_view.tscn" id="storage_view"]
 [ext_resource type="Material" path="res://scenes/materials/ship_floor.tres" id="3"]
 [ext_resource type="Material" path="res://scenes/materials/wall_trim.tres" id="5"]
 
@@ -44,8 +46,10 @@ region_min_size = 10.0
 [node name="ShipRoom" type="Node3D" groups=["walkable_source"]]
 script = ExtResource("20")
 machine_scenes = Dictionary[StringName, PackedScene]({
+&"electron_generator": ExtResource("electron_view"),
 &"nucleon_assembler": ExtResource("22"),
-&"quark_generator": ExtResource("21")
+&"quark_generator": ExtResource("21"),
+&"storage_tier_1": ExtResource("storage_view")
 })
 tube_scene = ExtResource("24")
 

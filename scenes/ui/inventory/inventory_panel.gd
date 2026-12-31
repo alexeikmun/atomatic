@@ -111,7 +111,8 @@ func _place_of(item_id: StringName) -> Control:
 ## Anywhere on the panel works for items coming from a machine.
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	var drag: StackDrag = data as StackDrag
-	return drag != null and drag.machine != null and _can_receive(drag)
+	return drag != null and drag.machine != null \
+			and _simulation.inventory.free_space(drag.item_id) > 0
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
@@ -119,7 +120,9 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 
 func _can_receive(drag: StackDrag) -> bool:
-	return drag.machine == null or _simulation.inventory.free_space(drag.item_id) > 0
+	# Between slots, two stacks can also swap.
+	return drag.machine == null or drag.machine is StorageSim \
+			or _simulation.inventory.free_space(drag.item_id) > 0
 
 
 func _receive(drag: StackDrag, slot_index: int) -> void:
@@ -127,6 +130,9 @@ func _receive(drag: StackDrag, slot_index: int) -> void:
 		_simulation.inventory.move_stack(drag.slot_index, slot_index)
 		_follow(drag.slot_index, slot_index)
 		_follow(slot_index, drag.slot_index)
+		return
+	if drag.machine is StorageSim:
+		_receive_from_storage((drag.machine as StorageSim).contents, drag.slot_index, slot_index)
 		return
 	var storage: ItemBuffer = drag.machine.input_storage() if drag.is_input \
 			else drag.machine.output_storage()
@@ -136,6 +142,13 @@ func _receive(drag: StackDrag, slot_index: int) -> void:
 		_simulation.take(drag.machine, drag.item_id, slot_index)
 	if storage.count(drag.item_id) > 0:
 		left_behind.emit(storage.count(drag.item_id))
+
+
+func _receive_from_storage(contents: Inventory, from_index: int, to_index: int) -> void:
+	if to_index < 0:
+		_simulation.move_between(contents, from_index, _simulation.inventory)
+	else:
+		Inventory.drop_stack(contents.slot(from_index), _simulation.inventory.slot(to_index))
 
 
 ## The selection goes where its stack went.

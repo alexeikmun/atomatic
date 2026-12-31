@@ -44,8 +44,8 @@ func test_fixed_machines_fit_in_the_room() -> void:
 func test_every_place_of_use_in_a_scene_is_in_the_data() -> void:
 	var room: ShipRoom = (load("res://scenes/ship/ship_room.tscn") as PackedScene) \
 			.instantiate() as ShipRoom
-	for definition: MachineDef in [
-			definition_of(CONFIG, GENERATOR), definition_of(CONFIG, ASSEMBLER)]:
+	for offer: ShopOfferDef in CONFIG.layout.offers:
+		var definition: MachineDef = offer.machine
 		check(definition.icon != null, "icon")
 		var view: Node = room.machine_scenes[definition.id].instantiate()
 		var middle: Vector2 = Vector2(definition.footprint_size) * 0.5
@@ -59,6 +59,13 @@ func test_every_place_of_use_in_a_scene_is_in_the_data() -> void:
 				check(definition.access_cells.has(cell), "%s is used from %s" % [definition.id, cell])
 		view.free()
 	room.free()
+
+
+func test_needed_research_exists() -> void:
+	for offer: ShopOfferDef in CONFIG.layout.offers:
+		var needed: StringName = offer.machine.needed_research
+		check(needed.is_empty() or CONFIG.research.find_node(needed).is_known,
+				"%s can be unlocked" % offer.machine.id)
 
 
 func test_shared_resources_are_linked_not_copied() -> void:

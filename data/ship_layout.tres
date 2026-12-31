@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/resources/ship_layout_def.gd" id="3"]
 [ext_resource type="Resource" path="res://data/machines/quark_generator.tres" id="4"]
 [ext_resource type="Resource" path="res://data/machines/nucleon_assembler.tres" id="5"]
+[ext_resource type="Resource" path="res://data/machines/electron_generator.tres" id="6"]
+[ext_resource type="Resource" path="res://data/machines/storage_tier_1.tres" id="7"]
 
 [sub_resource type="Resource" id="offer_generator"]
 script = ExtResource("1")
@@ -18,9 +20,21 @@ machine = ExtResource("5")
 base_cost = 300.0
 cost_growth = 2.0
 
+[sub_resource type="Resource" id="offer_electrons"]
+script = ExtResource("1")
+machine = ExtResource("6")
+base_cost = 500.0
+cost_growth = 2.0
+
+[sub_resource type="Resource" id="offer_storage"]
+script = ExtResource("1")
+machine = ExtResource("7")
+base_cost = 250.0
+cost_growth = 1.5
+
 [resource]
 script = ExtResource("3")
 grid_size = Vector2i(14, 9)
 cell_size = 1.0
 alien_radius = 0.45
-offers = Array[ExtResource("1")]([SubResource("offer_generator"), SubResource("offer_assembler")])
+offers = Array[ExtResource("1")]([SubResource("offer_generator"), SubResource("offer_assembler"), SubResource("offer_electrons"), SubResource("offer_storage")])

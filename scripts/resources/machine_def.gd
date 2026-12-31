@@ -10,6 +10,9 @@ extends Resource
 @export var description_key: StringName
 ## ID of the build category that lists it.
 @export var category_id: StringName
+## The research that must be finished before it can be built. Named by ID,
+## because research can also name machines. Empty if it is never locked.
+@export var needed_research: StringName
 @export_group("Footprint")
 ## Cells it covers, as width and depth, when it faces the front of the ship.
 @export var footprint_size: Vector2i = Vector2i(2, 2)

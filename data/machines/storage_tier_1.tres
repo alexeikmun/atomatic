@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StorageDef" format=3 uid="uid://dahgssdv5p37w"]
+
+[ext_resource type="Script" path="res://scripts/resources/storage_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/storage_box.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+slots = 10
+id = &"storage_tier_1"
+name_key = &"MACHINE_STORAGE_TIER_1"
+icon = ExtResource("icon")
+description_key = &"MACHINE_STORAGE_TIER_1_INFO"
+category_id = &"facilities"
+needed_research = &"storage_tier_1"

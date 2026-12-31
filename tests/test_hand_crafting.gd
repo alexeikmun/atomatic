@@ -234,10 +234,12 @@ func test_items_are_conserved() -> void:
 ## Tries every way of spending the starting coins, then earns some.
 func test_no_purchase_order_gets_stuck() -> void:
 	var seen: Dictionary[String, bool] = {}
-	var endings: int = _spend_in_every_order(empty_simulation(), "", seen)
+	var start: Simulation = Simulation.new(CONFIG, SEED)
+	start.wallet.earn(BigNumber.from_float(500.0))
+	var endings: int = _spend_in_every_order(start, "", seen)
 	check(endings >= 5, "%d endings" % endings)
-	check(seen.has("GF") and seen.has("GSS") and seen.has("AG") and seen.has("AF")
-			and seen.has("HHF"), "covers research: %s" % [seen.keys()])
+	check(seen.has("QGF") and seen.has("QSS") and seen.has("QNA") and seen.has("QNF")
+			and seen.has("HQHF"), "covers research: %s" % [seen.keys()])
 
 
 ## No coins, no machines and nothing in the inventory.
@@ -303,7 +305,7 @@ func _spend_in_every_order(
 		if next.research.start(node.id) == ResearchSim.Result.OK:
 			is_end = false
 			run_seconds(next, node.seconds)
-			var letter: String = {&"quark_flow": "F", &"quark_storage": "S",
+			var letter: String = {&"quark_generator": "Q", &"nucleon_assembler": "N", &"quark_flow": "F", &"quark_storage": "S",
 					&"longer_hose": "H", &"better_drill": "D",
 					&"bigger_bay": "B", &"frequent_route": "R"}.get(node.id, "x")
 			endings += _spend_in_every_order(next, path + letter, seen)
