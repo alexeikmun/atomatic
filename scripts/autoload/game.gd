@@ -8,6 +8,9 @@ signal save_problem_found(text_key: StringName)
 const CONFIG: GameConfig = preload("res://data/game_config.tres")
 const SAVE_PATH: String = "user://save.json"
 const AUTOSAVE_SECONDS: float = 30.0
+## Godot reports a leak if the game closes before its audio thread has let go of
+## every sound.
+const _SECONDS_TO_FALL_SILENT: float = 0.1
 ## Plays with another save: godot --path . -- --save=user://other.json
 const _SAVE_ARGUMENT: String = "--save="
 
@@ -23,7 +26,15 @@ var _is_failing: bool = false
 func _ready() -> void:
 	# Tests and other scripts that run the tree must not touch the player's save.
 	if get_tree().get_script() == null:
+		get_tree().auto_accept_quit = false
 		start_saving(_chosen_path())
+
+
+## Saves first, so nothing that happens afterwards can lose the game.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save()
+		_close()
 
 
 func _process(delta: float) -> void:
@@ -36,6 +47,15 @@ func _process(delta: float) -> void:
 ## Closing the window ends here too.
 func _exit_tree() -> void:
 	save()
+
+
+## Without the scene there is nothing left that plays sounds.
+func _close() -> void:
+	var scene: Node = get_tree().current_scene
+	if scene != null:
+		scene.queue_free()
+	await get_tree().create_timer(_SECONDS_TO_FALL_SILENT).timeout
+	get_tree().quit()
 
 
 ## Continues the game in this file, if there is one, and keeps saving to it.

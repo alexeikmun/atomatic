@@ -1,7 +1,17 @@
 [gd_scene format=3 uid="uid://xpprbh404ow8"]
 
+[ext_resource type="AudioStream" path="res://scenes/player/step_1.wav" id="step_1"]
+[ext_resource type="AudioStream" path="res://scenes/player/step_2.wav" id="step_2"]
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/alien_body.tscn" id="body"]
+
+[sub_resource type="AudioStreamRandomizer" id="steps"]
+playback_mode = 2
+random_pitch = 1.1
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("step_1")
+stream_1/stream = ExtResource("step_2")
 
 [sub_resource type="CapsuleShape3D" id="shape_body"]
 radius = 0.4
@@ -21,3 +31,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 path_desired_distance = 0.25
 target_desired_distance = 0.15
+
+[node name="Step" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = SubResource("steps")
+volume_db = -10.0
+max_polyphony = 2

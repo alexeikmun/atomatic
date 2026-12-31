@@ -22,6 +22,7 @@ var _hops: Dictionary[ParticleVisual, Tween] = {}
 ## The second one only appears in a cluster.
 @onready var _up_quarks: Array[ParticleVisual] = [%UpQuark, %UpQuark2]
 @onready var _down_quarks: Array[ParticleVisual] = [%DownQuark, %DownQuark2]
+@onready var _quark_pop: QuarkPop = %QuarkPop
 @onready var _up_gauge: StorageGauge = %UpGauge
 @onready var _down_gauge: StorageGauge = %DownGauge
 @onready var _knob: Node3D = %BiasKnob
@@ -53,6 +54,9 @@ func _on_quark_spawned(item_id: StringName, count: int) -> void:
 	for i: int in count:
 		_hop((_up_quarks if is_up else _down_quarks)[i], item, i * _CLUSTER_GAP)
 	squash()
+	# The ship is hidden while the alien is outside, where it cannot be heard.
+	if is_visible_in_tree():
+		_quark_pop.pop(count)
 
 
 ## The new quark jumps out of its nozzle and falls into its tube.

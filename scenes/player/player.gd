@@ -4,6 +4,8 @@ extends CharacterBody3D
 
 ## Radians within which the alien counts as facing something.
 const _FACING_TOLERANCE: float = 0.15
+## Slower than this part of the normal speed, steps make no sound.
+const _QUIET_BELOW: float = 0.2
 
 @export var move_speed: float = 5.0
 @export var acceleration: float = 40.0
@@ -27,6 +29,7 @@ var _wanted_yaw: float = 0.0
 var _waddle_phase: float = 0.0
 
 @onready var _agent: NavigationAgent3D = %NavigationAgent
+@onready var _step: AudioStreamPlayer = %Step
 @onready var _visual: Node3D = %Visual
 
 
@@ -123,7 +126,10 @@ func _on_map_changed(map: RID) -> void:
 func _animate_waddle(delta: float) -> void:
 	var speed: float = Vector2(velocity.x, velocity.z).length()
 	var strength: float = clampf(speed / move_speed, 0.0, 1.0)
-	_waddle_phase = fposmod(
-			_waddle_phase + speed * waddle_steps_per_meter * TAU * 0.5 * delta, TAU)
+	var phase: float = _waddle_phase + speed * waddle_steps_per_meter * TAU * 0.5 * delta
+	# A foot lands at each half turn, when the body is lowest.
+	if floori(phase / PI) != floori(_waddle_phase / PI) and strength > _QUIET_BELOW:
+		_step.play()
+	_waddle_phase = fposmod(phase, TAU)
 	_visual.rotation.z = sin(_waddle_phase) * deg_to_rad(waddle_angle_degrees) * strength
 	_visual.position.y = absf(sin(_waddle_phase)) * waddle_height * strength

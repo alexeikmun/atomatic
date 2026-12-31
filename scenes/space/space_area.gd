@@ -32,6 +32,9 @@ var _views: Dictionary[Meteorite, MeteoriteView] = {}
 @onready var _marker: DestinationMarker = %Marker
 @onready var _hose: HoseView = %Hose
 @onready var _hatch: Node3D = %HoseStart
+@onready var _drill_sound: DrillSound = %DrillSound
+@onready var _float_sound: FloatSound = %FloatSound
+@onready var _quark_pop: QuarkPop = %QuarkPop
 @onready var _meteorites: Node3D = %Meteorites
 
 
@@ -70,6 +73,8 @@ func enter() -> void:
 func leave() -> void:
 	hide()
 	_marker.hide()
+	_drill_sound.silence()
+	_float_sound.silence()
 
 
 func lift_view(meters: float) -> void:
@@ -100,6 +105,8 @@ func _show_state(delta: float) -> void:
 	alien.show_state(_place(_space.previous_position.lerp(_space.position, fraction)),
 			_space.velocity, drilled != null,
 			Vector3.ZERO if drilled == null else _place(drilled.position()), delta)
+	_float_sound.show_state(_space.velocity.length() / _space.definition.move_speed, delta)
+	_drill_sound.show_state(drilled != null, _space.drill.extra_pace, delta)
 	_hose.show_between(_hose.to_local(_hatch.global_position), _hose.to_local(alien.hose_end()),
 			_space.hose_length, delta)
 
@@ -152,6 +159,7 @@ func _on_crack_changed() -> void:
 
 
 func _on_quarks_mined(item_id: StringName, count: int) -> void:
+	_quark_pop.pop(count)
 	quarks_mined.emit(_simulation.config.find_item(item_id), count,
 			to_global(_place(_space.drill.target.position())))
 

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c6dmqk1ykeocp"]
 
+[ext_resource type="PackedScene" path="res://scenes/particles/quark_pop.tscn" id="pop"]
 [ext_resource type="Script" path="res://scenes/ui/panel_layer.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/panel_backdrop.gd" id="2"]
 [ext_resource type="Theme" path="res://scenes/ui/theme.tres" id="3"]
@@ -68,3 +69,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("7")
 icon_scene = ExtResource("8")
+
+[node name="TakenPop" parent="." instance=ExtResource("pop")]
+unique_name_in_owner = true
+volume_db = -9.0

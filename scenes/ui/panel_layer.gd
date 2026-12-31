@@ -26,6 +26,7 @@ var _lift: float = 0.0
 
 @onready var _backdrop: PanelBackdrop = %PanelBackdrop
 @onready var _flights: ItemFlights = %ItemFlights
+@onready var _taken_pop: QuarkPop = %TakenPop
 @onready var _craft_panel: CraftPanel = %CraftPanel
 @onready var _generator_panel: GeneratorPanel = %GeneratorPanel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
@@ -120,6 +121,7 @@ func _on_move_requested() -> void:
 
 
 func _on_items_taken(item: ItemDef, amount: int, from: Vector2) -> void:
+	_taken_pop.pop(amount)
 	_flights.fly(item, amount, from, _inventory_position(item))
 
 

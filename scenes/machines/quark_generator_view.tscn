@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b0vfa5e6ur25p"]
 
+[ext_resource type="PackedScene" path="res://scenes/particles/quark_pop.tscn" id="pop"]
 [ext_resource type="Script" path="res://scenes/machines/quark_generator_view.gd" id="1"]
 [ext_resource type="Material" path="res://scenes/materials/pastel_cream.tres" id="2"]
 [ext_resource type="Material" path="res://scenes/materials/pastel_peach.tres" id="3"]
@@ -228,3 +229,7 @@ unique_name_in_owner = true
 name_key = &"MACHINE_QUARK_GENERATOR"
 label_height = 3.55
 highlight_root = NodePath("../Visual")
+
+[node name="QuarkPop" parent="." instance=ExtResource("pop")]
+unique_name_in_owner = true
+volume_db = -14.0

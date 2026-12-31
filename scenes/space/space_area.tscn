@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://cj6eohdkmwa7v"]
 
+[ext_resource type="Script" path="res://scenes/space/float_sound.gd" id="float_script"]
+[ext_resource type="AudioStream" path="res://scenes/space/float_sound.wav" id="float_sound"]
+[ext_resource type="PackedScene" path="res://scenes/particles/quark_pop.tscn" id="pop"]
+[ext_resource type="Script" path="res://scenes/space/drill_sound.gd" id="drill_script"]
+[ext_resource type="AudioStream" path="res://scenes/space/drill_sound.wav" id="drill_sound"]
 [ext_resource type="Script" path="res://scenes/space/space_area.gd" id="1"]
 [ext_resource type="Material" path="res://scenes/materials/star.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/space/meteorite_view.tscn" id="3"]
@@ -100,6 +105,19 @@ unique_name_in_owner = true
 multimesh = SubResource("hose")
 material_override = SubResource("hose_material")
 script = ExtResource("6")
+
+[node name="DrillSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("drill_sound")
+script = ExtResource("drill_script")
+
+[node name="FloatSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("float_sound")
+script = ExtResource("float_script")
+
+[node name="QuarkPop" parent="." instance=ExtResource("pop")]
+unique_name_in_owner = true
 
 [node name="Alien" parent="." instance=ExtResource("7")]
 unique_name_in_owner = true
